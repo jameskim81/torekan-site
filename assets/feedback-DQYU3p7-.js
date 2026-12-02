@@ -1,0 +1,1 @@
+var e=[`good`,`ok`,`bad`],t={ja:{good:`よかった`,ok:`ふつう`,bad:`いまいち`},ko:{good:`좋았어요`,ok:`보통`,bad:`아쉬워요`}};async function n({db:e,fsMod:t},n){await t.setDoc(t.doc(e,`feedback`,`${n.slot}_${n.uid}`),{slot:n.slot,uid:n.uid,rating:n.rating,text:n.text.trim().slice(0,500),at:t.serverTimestamp()})}export{t as n,n as r,e as t};
