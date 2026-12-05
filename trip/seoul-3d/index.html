@@ -1968,7 +1968,53 @@ function gaze(u, dt, t){
   u.headYaw += (target - u.headYaw) * Math.min(1, dt*4);
   u.head.rotation.y = u.headYaw;
 }
+// Wardrobes for adult travelers. Scene-authored uniforms and handheld props override these options.
+function createTravelWardrobe(random=Math.random){
+  const people = [
+    ['airport',true,'wavy','#b28465','#f6d8c3','#bfd9eb','#718eac','round','smile',{sailor:'#849fbb',skirt:'#8399b3',pleats:true,bag:'cross'}],
+    ['airport',true,'straight','#6e5045','#e1b894','#e8c4af','#787f93','dot','flat',{coat:'#cfc3b1',scarf:'#a3bfba',boots:'#806a5a'}],
+    ['airport',true,'bunHigh','#483735','#c99777','#daccec','#788590','sleepy','smile',{bag:'backpack',glasses:true}],
+    ['airport',false,'sideSwept','#5c463d','#e9c7a9','#bcd5d6','#576a7a','dot','smile',{jacket:'#849aa9',bag:'cross'}],
+    ['airport',false,'curly','#805e4b','#ab795e','#efcfb7','#656a71','round','o',{glasses:true,bag:'backpack'}],
+    ['airport',false,'mash','#b09377','#f3cfba','#d9d4ab','#777064','sleepy','flat',{scarf:'#aec1cf',bag:'shoulder'}],
+    ['commute',true,'bobBang','#483b3b','#d3a380','#c4d1df','#596b7c','round','flat',{jacket:'#8795a5',bag:'shoulder'}],
+    ['commute',true,'straight','#8e705a','#edc6a7','#ded4cb','#737286','sleepy','smile',{coat:'#a998ac',glasses:true}],
+    ['commute',true,'bunHigh','#aaa39a','#ebc9af','#bad4bf','#726459','dot','o',{scarf:'#d5ab8d',bag:'tote'}],
+    ['commute',false,'mash','#433a39','#ebc4a6','#c2c9db','#515e70','dot','flat',{jacket:'#748394',glasses:true}],
+    ['commute',false,'sideSwept','#7f766c','#c69577','#e1d1b8','#676d77','sleepy','smile',{coat:'#b9ad98',bag:'shoulder'}],
+    ['commute',false,'spiky','#634338','#f3ceb1','#c3d5c5','#62716b','round','flat',{bag:'backpack',jacket:'#809e8d'}],
+    ['shops',true,'twin','#715247','#e3b398','#e0c3cd','#7f788e','dot','smile',{bag:'tote',boots:'#886d68'}],
+    ['shops',true,'bobBang','#bda58c','#f1cdb4','#c0cde3','#687f90','round','o',{scarf:'#e1adab',mitten:'#b497af'}],
+    ['shops',true,'wavy','#825d4c','#bf8b6f','#e5d7b7','#8795a2','sleepy','flat',{jacket:'#b4a0ac',bag:'cross'}],
+    ['shops',false,'curly','#544541','#dfb89e','#d4bbe0','#646977','dot','o',{cap:'#8998ac',bag:'tote'}],
+    ['shops',false,'spiky','#976d50','#efc8ac','#c8d9df','#81796e','round','smile',{jacket:'#ae998d'}],
+    ['shops',false,'sideSwept','#58443c','#c28d70','#e4cab7','#6b7c86','sleepy','o',{glasses:true,bag:'cross'}],
+    ['park',true,'twin','#996e52','#e9c0a4','#c8dcce','#87999b','round','smile',{sleeves:'short',bag:'cross'}],
+    ['park',true,'bobBang','#604137','#ae7c60','#f1d4bb','#75857b','dot','flat',{sleeves:'short',cap:'#d5bfa4'}],
+    ['park',true,'bunHigh','#a77b63','#efd1b8','#b9cce1','#9a8c83','round','o',{sleeves:'short',bag:'tote'}],
+    ['park',false,'curly','#95765f','#e7c3a3','#c0d5c8','#788a7d','sleepy','smile',{sleeves:'short',bag:'backpack'}],
+    ['park',false,'mash','#5b4740','#cea184','#e3c5b5','#6c8096','round','smile',{sleeves:'short',cap:'#a6b5c4'}],
+    ['park',false,'spiky','#ab9b8a','#f1d2ba','#d9d7b5','#847363','dot','o',{sleeves:'short',glasses:true}],
+  ];
+  let recent = [];
+  const any = list => list[Math.floor(random()*list.length)];
+  const shade = color => {
+    const offset=Math.floor(random()*13)-6;
+    return '#'+[1,3,5].map(i=>Math.max(0,Math.min(255,parseInt(color.slice(i,i+2),16)+offset)).toString(16).padStart(2,'0')).join('');
+  };
+  return extra => {
+    const eligible=people.filter(p=>(extra.fem==null || p[1]===extra.fem) && !recent.includes(p[2]+'/'+p[7]+'/'+p[8]));
+    const local=eligible.filter(p=>p[0]===extra.district);
+    const row=any(local.length && random()<.65 ? local : eligible);
+    const [,fem,hairStyle,hair,skin,top,bottom,eye,mouth,accessories]=row;
+    recent=[hairStyle+'/'+eye+'/'+mouth,...recent.slice(0,2)];
+    return {fem,hairStyle,hair:shade(hair),skin,top:shade(top),bottom,eye,mouth,shoe:'#ebdfce',
+      height:(fem?1.56:1.65)+random()*.17, ...accessories, ...extra};
+  };
+}
+const travelWardrobe=createTravelWardrobe();
 function randomPerson(extra={}){
+  if(freshCharacters) return makeHuman(travelWardrobe(extra));
   const fem = Math.random() < .52;
   const r = Math.random;
   const C = CHIBI.on;
@@ -1989,10 +2035,11 @@ function randomPerson(extra={}){
   return makeHuman({...o, ...extra});
 }
 let npcs = [];
-function wander(b, n, extra){ n = Math.max(1, Math.round(n * QS.crowd)); const out = []; for(let i=0;i<n;i++){ const p = randomPerson(typeof extra === 'function' ? extra(i) : extra); p.position.set(rand(...b.x), b.y || 0, rand(...b.z)); p.rotation.y = rand(-3, 3); p.userData.b = b; p.userData.speed = rand(.95, 1.4); pickTarget(p); LR.add(p); npcs.push(p); out.push(p);
+function wander(b, n, extra){ n = Math.max(1, Math.round(n * QS.crowd)); const out = []; for(let i=0;i<n;i++){ const p = randomPerson(typeof extra === 'function' ? extra(i) : extra); p.position.set(rand(...b.x), b.y || 0, rand(...b.z)); p.rotation.y = rand(-3, 3); p.userData.b = b; p.userData.speed = freshCharacters ? rand(.85,1.48) : rand(.95,1.4); pickTarget(p); LR.add(p); npcs.push(p); out.push(p);
   if(Math.random() < .22){ const c = randomPerson(typeof extra === 'function' ? extra(i) : extra); c.position.copy(p.position).add(V(.7, 0, .3)); c.userData.leader = p; c.userData.off = V(rand(.55,.75) * (Math.random()<.5 ? -1 : 1), 0, rand(-.2,.2)); c.userData.speed = p.userData.speed; c.userData.b = b; LR.add(c); npcs.push(c); out.push(c); } }
   return out; }
-function idlePerson(x, y, z, ry, opts){ const p = opts?.top ? makeHuman(opts) : randomPerson(opts || {}); p.position.set(x, y, z); p.rotation.y = ry; p.userData.idle = true; LR.add(p); npcs.push(p); return p; }
+function idlePerson(x, y, z, ry, opts){ const p = opts?.top ? makeHuman(freshCharacters ? {...opts, eye:opts.glasses?'dot':'round', mouth:'smile',
+    hairStyle:({short:'sideSwept',long:'straight',bob:'bobBang',bun:opts.cap?'bun':'bunHigh'})[opts.hairStyle] || opts.hairStyle} : opts) : randomPerson(opts || {}); p.position.set(x, y, z); p.rotation.y = ry; p.userData.idle = true; LR.add(p); npcs.push(p); return p; }
 function pickTarget(p){ const b = p.userData.b; if(!b) return; p.userData.t = new THREE.Vector3(rand(...b.x), b.y || 0, rand(...b.z)); p.userData.wait = Math.random() < .35 ? rand(.5, 4) : 0; p.userData.stuck = 0; }
 const _st = V(0,0,0), _np = V(0,0,0);
 let shadowTick = 0;
@@ -2371,9 +2418,9 @@ function apBuild(A){
   for(let x=-10; x<=10; x+=5) lightPool(x, -5, -50, 3.2, '#f4f8ff', .12);
   /* ---- people ---- */
   const travellerB = {x:[-6, 8.6], z:[-11, 6], y:0};
-  wander(travellerB, 9, () => ({trolley: Math.random() < .55 ? pick(['#2d6cc4','#b33a3a','#1f1f22','#c9c3b8','#6b4a35']) : null}));
-  wander({x:[-5, 10.2], z:[-42, -26], y:-5}, 7, () => ({trolley: Math.random() < .5 ? pick(['#2d6cc4','#1f1f22','#c9c3b8']) : null}));
-  wander({x:[12.6, 16.4], z:[-20, 18], y:0}, 4, () => ({trolley: Math.random() < .6 ? pick(['#2d6cc4','#1f1f22','#b33a3a']) : null}));
+  wander(travellerB, 9, () => ({district:'airport', trolley: Math.random() < .55 ? pick(['#2d6cc4','#b33a3a','#1f1f22','#c9c3b8','#6b4a35']) : null}));
+  wander({x:[-5, 10.2], z:[-42, -26], y:-5}, 7, () => ({district:'airport', trolley: Math.random() < .5 ? pick(['#2d6cc4','#1f1f22','#c9c3b8']) : null}));
+  wander({x:[12.6, 16.4], z:[-20, 18], y:0}, 4, () => ({district:'airport', trolley: Math.random() < .6 ? pick(['#2d6cc4','#1f1f22','#b33a3a']) : null}));
   const card = canvasTex(256, 168, (g)=>{ g.fillStyle = '#fff'; g.fillRect(0,0,256,168); g.fillStyle = '#1b2230'; g.font = `800 40px ${JA}`; g.fillText('ようこそ', 40, 76); g.fillStyle = '#0f67b1'; g.font = `700 34px ${KO}`; g.fillText('WELCOME', 40, 130); });
   [[-3.4, 7.7],[-5.1, 7.6],[3.6, 7.7],[5.6, 7.5],[-2.9, 7.75]].forEach(([x,z],i)=> idlePerson(x, 0, z, rand(-.3,.3), {pose:i%2 ? 'hold' : (i === 4 ? 'phone' : null), holdSign:i%2 ? card : null, bag:null}));
   idlePerson(-8.6, 0, -10.4, 0, {top:'#1b3f73', bottom:'#1b2230', hair:HAIRS[1], skin:SKINS[0], hairStyle:'bun', fem:true, height:1.66, lanyard:true});
@@ -3054,7 +3101,7 @@ function buildTrainCar(T, R){
     }
     for(const s of [-1, 1]) add(box(.5, .06, 21), std('#d4d8dc', .4, .5), s*1.15, 1.95, 0);
     T.seatSpots = T.rows.map((z, i) => ({x:0, z:z + .55, r:.5, label:`${i+1}列の席に座る`, sub:`${i+1} A·B·C·D`, run:()=> openSeatPicker(T, i+1)}));
-    for(const id of ['2A','3D','4B','5C','6A','7A','7D','8B','9C','10A','11D','12B','13C','14A','15D','16B','17C']){ const st = T.seatList.find(s => s.id === id); if(!st) continue; const p = idlePerson(st.x, 0, st.z + .05, Math.PI, null); p.userData.pose = rnd() < .5 ? 'sitPhone' : 'sit'; T.occupied.add(id); }
+    for(const id of ['2A','3D','4B','5C','6A','7A','7D','8B','9C','10A','11D','12B','13C','14A','15D','16B','17C']){ const st = T.seatList.find(s => s.id === id); if(!st) continue; const p = idlePerson(st.x, 0, st.z + .05, Math.PI, {district:'commute'}); p.userData.pose = rnd() < .5 ? 'sitPhone' : 'sit'; T.occupied.add(id); }
   }else{
     const segs = [[-11.4, -8.25, 'priority'], [-6.75, -.75], [.75, 6.75], [8.25, 11.4, 'priority']];
     for(const s of [-1, 1]) for(const [a, b, kind] of segs){
@@ -3066,10 +3113,10 @@ function buildTrainCar(T, R){
     }
     for(const z of [-3.75, 3.75]) add(new THREE.CylinderGeometry(.02, .02, H, 8), CHROME, 0, H/2, z);
     const free = T.seatList.filter(s => s.kind === 'normal');
-    free.sort(() => Math.random() - .5).slice(0, Math.floor(free.length * (R.crowd || .55))).forEach(st => { const p = idlePerson(st.x * .96, 0, st.z, st.ry, null); p.userData.pose = pick(['sit','sitPhone','sitPhone']); T.occupied.add(st.id); });
+    free.sort(() => Math.random() - .5).slice(0, Math.floor(free.length * (R.crowd || .55))).forEach(st => { const p = idlePerson(st.x * .96, 0, st.z, st.ry, {district:'commute'}); p.userData.pose = pick(['sit','sitPhone','sitPhone']); T.occupied.add(st.id); });
     T.seatSpots = T.seatList.filter(s => !T.occupied.has(s.id)).map(st => ({x:st.x > 0 ? .62 : -.62, z:st.z, r:.42, label:'席に座る', sub: st.kind === 'priority' ? '노약자석' : st.kind === 'pink' ? '분홍색 좌석' : '좌석', run:()=> sitDown(T, st)}));
     for(let i=0;i<Math.ceil((R.standing || 5) * (CHIBI.on ? .6 : 1));i++){ const z = CHIBI.on ? rand(-2.5, 10) : rand(-10, 10), x = pick([-.6, .6]);   // toy people: fewer, and not around the start (big heads hide the aisle)
-      const p = idlePerson(x * .7, 0, z, x > 0 ? -Math.PI/2 : Math.PI/2, null); p.userData.pose = pick(['strap','strap','phone']); }
+      const p = idlePerson(x * .7, 0, z, x > 0 ? -Math.PI/2 : Math.PI/2, {district:'commute'}); p.userData.pose = pick(['strap','strap','phone']); }
   }
 }
 function sitDown(T, st){
@@ -3242,7 +3289,7 @@ function buildBus(T){
   T.seatRects = [[-1.25, -.28, -4.6, 5.0], [.28, 1.25, -4.6, 5.0]];
   T.mySeat = {x:-.5, z:-1.05};
   const occ = [[-.95,-4.2],[.5,-4.2],[.95,-3.15],[-.95,-2.1],[.5,-1.05],[.95,0],[-.95,1.05],[-.5,2.1],[.5,3.15],[.95,4.2],[-.95,5.25]];
-  for(const [x, z] of occ){ const p = idlePerson(x, 0, z - .05, Math.PI, null); p.userData.pose = pick(['sit','sitPhone']); }
+  for(const [x, z] of occ){ const p = idlePerson(x, 0, z - .05, Math.PI, {district:'commute'}); p.userData.pose = pick(['sit','sitPhone']); }
   const drv = idlePerson(-.6, 0, -6.0, Math.PI, {top:'#e9edf2', vest:'#e86a1f', bottom:'#1b2230', hair:HAIRS[0], skin:SKINS[3], hairStyle:'short', height:1.72}); drv.userData.pose = 'sit'; drv.rotation.y = 0; drv.position.z = -5.6;
   T.driver = drv;
 }
@@ -3963,8 +4010,8 @@ function mdBuild(A){
   A.tout = idlePerson(4.6, 0, -8.6, -Math.PI/2, {top:'#ff7ab0', bottom:'#1b2230', hair:HAIRS[2], skin:SKINS[2], hairStyle:'pony', fem:true, height:1.64, holdSign:canvasTex(256, 168, (g)=>{ g.fillStyle = '#ffeb3b'; g.fillRect(0,0,256,168); g.fillStyle = '#d32f2f'; g.font = `900 52px ${KO}`; g.fillText('무료!', 30, 70); g.fillStyle = '#1b2230'; g.font = `800 30px ${KO}`; g.fillText('마스크팩 증정', 30, 130); }), pose:'hold'});
   A.tout.userData.idle = false; A.tout.userData.custom = (h, dt, t) => mdToutAI(A, h, dt, t);
   /* crowd */
-  wander({x:[-4.5, 4.5], z:[-44, 13], y:0}, 14, () => (rain ? {umbrella:pick(['#2c3e66','#1b1b1d','#8a2f2f','#e9e9ea','#3d6e5a']), pose:'umbrella'} : {shopping: Math.random() < .3 ? pick(['#e9dcc4','#d35d8e','#1f2328']) : null}));
-  wander({x:[-8, 8], z:[-63, -56], y:0}, 4, () => (rain ? {umbrella:pick(['#2c3e66','#1b1b1d']), pose:'umbrella'} : {}));
+  wander({x:[-4.5, 4.5], z:[-44, 13], y:0}, 14, () => ({district:'shops', ...(rain ? {umbrella:pick(['#2c3e66','#1b1b1d','#8a2f2f','#e9e9ea','#3d6e5a']), pose:'umbrella'} : {shopping: Math.random() < .3 ? pick(['#e9dcc4','#d35d8e','#1f2328']) : null})}));
+  wander({x:[-8, 8], z:[-63, -56], y:0}, 4, () => ({district:'shops', ...(rain ? {umbrella:pick(['#2c3e66','#1b1b1d']), pose:'umbrella'} : {})}));
   if(rain){ makeRain(QS.key === 'low' ? 1200 : 2400); FX.rainFloor = 0; }
   else if(QS.dust) makeDust('#ffe2b0', 260, .04);
 }
@@ -4735,9 +4782,9 @@ function suBuild(A){
   /* alley car */
   A.car = car('#f2f2ee', 'hatch'); A.car.rotation.y = -Math.PI/2; A.car.position.set(1.2, 0, -70); A.car.userData.v = 0; A.car.userData.wait = 8; LR.add(A.car);
   /* people */
-  wander({x:[-3.6, 3.0], z:[-58, 4], y:0}, 14, () => ({cup: Math.random() < .3, pose: Math.random() < .3 ? 'cup' : null, shopping: Math.random() < .2 ? pick(['#e9dcc4','#1f2328']) : null}));
-  wander({x:[-10.8, -6.2], z:[-23.4, -20.8], y:0}, 1);
-  wander({x:[5.2, 10.8], z:[-23.2, -21.4], y:0}, 2);
+  wander({x:[-3.6, 3.0], z:[-58, 4], y:0}, 14, () => ({district:'shops', cup: Math.random() < .3, pose: Math.random() < .3 ? 'cup' : null, shopping: Math.random() < .2 ? pick(['#e9dcc4','#1f2328']) : null}));
+  wander({x:[-10.8, -6.2], z:[-23.4, -20.8], y:0}, 1, {district:'shops'});
+  wander({x:[5.2, 10.8], z:[-23.2, -21.4], y:0}, 2, {district:'shops'});
   if(QS.dust) makeDust('#fff6e0', 200, .04);
 }
 function drawPickup(t, ready){
@@ -5041,8 +5088,8 @@ function hgBuild(A){
   add(box(24, 2.2, 6), paint('#f4f6f8', .5), 0, .9, 0, A.boat, true); add(box(16, 2.2, 5), std('#2c3e50', .2, .4), -1, 3.0, 0, A.boat, true);
   add(box(16.2, .6, 5.1), glowC('#ffd9a0', 1.8), -1, 3.0, 0, A.boat); add(box(24.2, .15, 6.1), glowC('#7fc8ff', 1.6), 0, 2.0, 0, A.boat);
   A.birds = []; for(let i=0;i<7;i++){ const b = bird(); b.userData.a = rand(0, 6); b.userData.r = rand(10, 26); b.userData.y = rand(7, 14); b.userData.cx = rand(-30, 10); b.userData.cz = rand(-60, -30); LR.add(b); A.birds.push(b); }
-  wander({x:[-40, 20], z:[-15.4, -12.2], y:0}, 8);
-  wander({x:[-26, 16], z:[-5, 18], y:0}, 6);
+  wander({x:[-40, 20], z:[-15.4, -12.2], y:0}, 8, {district:'park'});
+  wander({x:[-26, 16], z:[-5, 18], y:0}, 6, {district:'park'});
   for(const x of [-18, -8, 14, -30]){ const p = idlePerson(x, -.05, -15.6, Math.PI, null); p.userData.pose = pick(['sit','sitPhone']); }
   A.rider = null;
 }
