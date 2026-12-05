@@ -1457,6 +1457,7 @@ function makeHumanReal(o){
    ========================================================================= */
 const CHIBI = {on:!/[#&]real\b/.test(location.hash), style:(location.hash.match(/chibi=([AB])/) || [])[1] || 'B'};   // dev: #debug&real / #debug&chibi=B
 /* real-world height → toy height (the town is built for real people: keep heads above counters) */
+const freshCharacters = CHIBI.on && new URLSearchParams(location.search).get('chars') === 'new';
 const chibiHeight = h => (h || 1.65) * .86;
 const CHIBI_STYLES = {
   // A: about 3 heads tall   B: about 2.5 heads tall (rounder, more toy-like)
@@ -1469,7 +1470,7 @@ function chibiMats(){
   PEOPLE_MAT_C = new THREE.MeshStandardMaterial({vertexColors:true, roughness:.68, metalness:0});
   if(typeof nkShade === 'function') nkShade(PEOPLE_MAT_C, .2, .36);
   keepMats.add(PEOPLE_MAT_C);
-  PEOPLE_INK = new THREE.MeshBasicMaterial({color:'#4A3B36', side:THREE.BackSide});
+  PEOPLE_INK = new THREE.MeshBasicMaterial({color:freshCharacters ? '#81583f' : '#4A3B36', side:THREE.BackSide});
   PEOPLE_INK.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\tfloat pkD = -(modelViewMatrix * vec4(transformed, 1.0)).z;\n\ttransformed += normalize(normal) * .011 * clamp(pkD / 3.0, 1.0, 2.4);'); };
   PEOPLE_INK.customProgramCacheKey = () => 'peopleInk';
   keepMats.add(PEOPLE_INK);
@@ -1481,6 +1482,42 @@ const C_JACKETS = ['#3f5b8c','#e07a5f','#2e3440','#8bb174','#f2cc8f','#9c7fd1','
 const C_HAIRS = ['#3a2a22','#2b1f1a','#5a3b28','#1f1a18','#7a4e2d','#a0663a'];
 const C_SKINS = ['#fbe1c8','#f6d3b3','#f0c8a4','#ffe7d3','#e9bf9b'];
 const C_SHOES = ['#ffffff','#3c3f46','#e66a5c','#f2c14e','#6aa4d9','#8a6a52'];
+const TRAVEL_HAIR = new Set(['wavy','straight','bobBang','twin','bunHigh','sideSwept','mash','curly','spiky']);
+function travelHair(parts, style, color, rx, ry, rz, cy){
+  // A continuous crown, fringe and nape. Fold the last ring underneath to close the hem.
+  const sides = 36, rows = 14, crown = 7, hem = rows - 2;
+  const geo = new THREE.SphereGeometry(1, sides, rows);
+  const points = geo.attributes.position;
+  const length = {wavy:1.38, straight:1.38, bobBang:.57, mash:.22}[style] ?? .11;
+  for(let i = 0; i < points.count; i++){
+    const row = Math.floor(i / (sides + 1)), angle = i % (sides + 1) / sides * 2 * Math.PI;
+    const x = -Math.cos(angle), z = Math.sin(angle);
+    const back = 1 - THREE.MathUtils.smoothstep(z, .42, .81);
+    const sweep = style === 'sideSwept' ? .28 * x : 0;
+    const fringe = 1.24 + sweep + .024 * Math.cos(angle * (style === 'curly' ? 12 : 9));
+    const edge = fringe + back * (.78 - sweep);
+    const polar = Math.min(1, row / crown) * edge;
+    const t = clamp((row - crown) / (hem - crown), 0, 1);
+    const tuck = Math.max(0, (row - hem) / (rows - hem));
+    const wave = style === 'wavy' ? .16 * Math.sin(2.8 * Math.PI * t + .65 * x) : 0;
+    const curl = style === 'curly' ? .055 * Math.cos(12 * angle) * Math.sin(polar) : 0;
+    const tip = style === 'spiky' ? .13 * Math.cos(9 * angle) * Math.sin(polar * 2) : 0;
+    const comb = .020 * Math.cos(14 * angle + wave * 2) * Math.sin(polar);
+    const radius = (Math.sin(polar) * (1.07 + comb + curl + tip) + back * t * (wave - .10 * t)) * (1 - tuck);
+    const drop = back * length * (1 + .06 * Math.cos(8 * angle)) + .035;
+    points.setXYZ(i, rx * x * radius, ry * (Math.cos(polar) * 1.065 - t * drop) * (1 - tuck) + .08 * tuck,
+      rz * z * radius - .016 - .085 * back * t * (1 - tuck));
+  }
+  geo.computeVertexNormals();
+  part(parts, geo, color, 0, cy, 0);
+  if(style === 'bunHigh') part(parts, new THREE.SphereGeometry(.17, 12, 8), color, .07, cy + ry, -.13, 0,0,-.2, 1.1,.85,.94);
+  if(style === 'twin'){
+    for(const side of [-1, 1]){
+      part(parts, new THREE.CapsuleGeometry(.095, .23, 3, 9), color, side * rx * .96, cy - .20, -.16, .18, 0, side * .22);
+      part(parts, new THREE.SphereGeometry(.065, 8, 6), '#a7bfbd', side * rx * .92, cy - .06, -.14);
+    }
+  }
+}
 function makeChibi(o){
   chibiMats();
   const ST = CHIBI_STYLES[o.style || CHIBI.style] || CHIBI_STYLES.A;
@@ -1499,7 +1536,19 @@ function makeChibi(o){
   PEND = []; let L = [];
   // hips: round bottom + skirt / coat
   part(L, new THREE.SphereGeometry(.2, 12, 8), bot, 0, .0, 0, 0,0,0, 1.02, .62, .86);
-  if(skirt) part(L, new THREE.CylinderGeometry(.19, .29, .26 * LG, 18, 1), skirt, 0, -.1 * LG, 0);
+  if(skirt){
+    const cloth = new THREE.CylinderGeometry(.19, .29, .26 * LG, o.pleats ? 32 : 18, 1);
+    if(o.pleats){
+      const pos = cloth.attributes.position;
+      for(let i = 0; i < pos.count; i++){
+        const x = pos.getX(i), z = pos.getZ(i);
+        const fold = Math.cos(16 * Math.atan2(x, z)) * (pos.getY(i) < 0 ? .065 : .02);
+        pos.setXYZ(i, x * (1 + fold), pos.getY(i), z * (1 + fold));
+      }
+      cloth.computeVertexNormals();
+    }
+    part(L, cloth, skirt, 0, -.1 * LG, 0);
+  }
   if(coat) part(L, new THREE.CylinderGeometry(.22, .3, .34 * LG, 18, 1, true), coat, 0, -.13 * LG, 0, 0,0,0, 1, 1, .86);
   jointMesh(L, hips);
   const spine = new THREE.Bone(); spine.position.y = .03; hips.add(spine);
@@ -1508,6 +1557,17 @@ function makeChibi(o){
   part(L, new THREE.LatheGeometry(body, 20), tc, 0, 0, 0, 0,0,0, 1, 1, .84);
   if((jacket || coat) && !o.vest) part(L, new THREE.CapsuleGeometry(.04, .16 * TO, 2, 6), top, 0, .22 * TO, .17, 0,0,0, 1, 1, .4);
   else if(o.collar) part(L, new THREE.TorusGeometry(.085, .02, 6, 18), o.collar, 0, .41 * TO, 0, Math.PI/2);
+  if(o.sailor){
+    for(const side of [-1, 1]){
+      part(L, new THREE.CapsuleGeometry(.035, .13, 2, 8), o.sailor, side * .075, .31 * TO, .14, -.55, 0, -side * .78, 1, 1, .48);
+      part(L, new THREE.SphereGeometry(1, 9, 6), o.ribbon || '#fff0c8', side * .042, .23 * TO, .192, 0,0,side * .3, .047,.028,.016);
+    }
+    part(L, new THREE.SphereGeometry(.023, 8, 6), o.ribbon || '#fff0c8', 0, .23 * TO, .20);
+  }
+  if(o.scarf){
+    part(L, new THREE.TorusGeometry(.12, .046, 6, 16), o.scarf, 0, .36 * TO, 0, Math.PI/2);
+    part(L, new THREE.CapsuleGeometry(.041, .15, 2, 7), o.scarf, -.077, .24 * TO, .155, -.38, 0, -.22, 1,1,.51);
+  }
   if(o.hood) part(L, new THREE.TorusGeometry(.12, .05, 8, 16, Math.PI), tc, 0, .39 * TO, -.07, Math.PI/2 - .4, 0, 0);
   if(o.apron){ part(L, new THREE.CapsuleGeometry(.13, .14 * TO, 3, 9), o.apron, 0, .1 * TO, .12, 0,0,0, 1, 1, .25); }
   if(o.vest) part(L, new THREE.LatheGeometry(body.slice(1, 6).map(v => new THREE.Vector2(v.x * 1.06 + .006, v.y)), 20), o.vest, 0, 0, 0, 0,0,0, 1, 1, .86);
@@ -1530,7 +1590,8 @@ function makeChibi(o){
   for(const sx of [-1, 1]) part(L, new THREE.CapsuleGeometry(.012, .05, 2, 6), o.hair === '#cfcfcf' ? '#9a9a9a' : hair, sx * .15, cy + .13, surf(sx * .15, cy + .13, .004), 0, 0, Math.PI/2 + sx * .12);
   // hair
   const hs = o.hairStyle;
-  if(hs !== 'bald'){
+  if(TRAVEL_HAIR.has(hs)) travelHair(L, hs, hair, rx, ry, rz, cy);
+  else if(hs !== 'bald'){
     // the hair cap is tipped back: low at the back and sides, leaving the forehead and eyes clear
     const capT = hs === 'buzz' ? .46 : .6;
     part(L, new THREE.SphereGeometry(1, 19, 10, 0, Math.PI*2, 0, Math.PI * capT), hair, 0, cy + .01, -.015, -.62, 0, 0, rx * 1.05, ry * 1.07, rz * 1.06);
@@ -1555,7 +1616,13 @@ function makeChibi(o){
   const eyes = new THREE.Bone(); eyes.position.set(0, cy - .02, 0); head.add(eyes);
   L = [];
   for(const sx of [-1, 1]){
-    const ex = sx * .145, ez = surf(ex, cy - .02, -.014);
+    const ex = sx * (o.eye ? .159 : .145), ez = surf(ex, cy - .02, -.014);
+    if(o.eye){
+      const [width, height] = {round:[.062,.068], dot:[.042,.044], sleepy:[.052,.021]}[o.eye];
+      part(L, new THREE.SphereGeometry(1, 10, 8), '#48312a', ex, 0, ez, 0, sx * .32, 0, width, height, .033);
+      part(L, new THREE.SphereGeometry(height * .26, 7, 5), '#fffaf1', ex - width * .27, height * .33, ez + .027);
+      continue;
+    }
     part(L, new THREE.SphereGeometry(1, 10, 8), '#2b211d', ex, 0, ez, 0, sx * .32, 0, .052, .078, .03);
     part(L, new THREE.SphereGeometry(.02, 6, 4), '#ffffff', ex - .016, .028, ez + .026);
     part(L, new THREE.SphereGeometry(.009, 6, 4), '#ffffff', ex + .016, -.026, ez + .025);
@@ -1563,7 +1630,16 @@ function makeChibi(o){
   jointMesh(L, eyes);
   const mouth = new THREE.Bone(); mouth.position.set(0, cy - .17, surf(0, cy - .17, -.006)); head.add(mouth);
   L = [];
-  if(!o.mask) part(L, new THREE.SphereGeometry(1, 9, 6, 0, Math.PI*2, Math.PI*.5, Math.PI*.5), '#8a3f3f', 0, .012, 0, 0,0,0, .042, .03, .016);
+  if(!o.mask && o.mouth){
+    const lip = '#985a52';
+    if(o.mouth === 'smile'){
+      const curve = new THREE.QuadraticBezierCurve3(V(-.039,.014,.009), V(0,-.029,.024), V(.039,.014,.009));
+      part(L, new THREE.TubeGeometry(curve, 8, .009, 6, false), lip);
+    }else{
+      const open = o.mouth === 'o';
+      part(L, new THREE.SphereGeometry(1, 10, 7), lip, 0, .004, .008, 0,0,0, open ? .025 : .037, open ? .033 : .010, .012);
+    }
+  }else if(!o.mask) part(L, new THREE.SphereGeometry(1, 9, 6, 0, Math.PI*2, Math.PI*.5, Math.PI*.5), '#8a3f3f', 0, .012, 0, 0,0,0, .042, .03, .016);
   jointMesh(L, mouth);
   // arms: short, with round mitten hands
   const arms = [], legs = [];
@@ -1576,7 +1652,7 @@ function makeChibi(o){
     const el = new THREE.Bone(); el.position.y = -.16 * AR; sh.add(el);
     L = [];
     part(L, new THREE.CapsuleGeometry(.052, .05 * AR, 3, 8), (o.sleeves === 'short' && !jacket && !coat) ? skin : tc, 0, -.04 * AR, 0);
-    part(L, new THREE.SphereGeometry(.072, 9, 7), skin, 0, -.12 * AR, .005, 0,0,0, 1, 1.05, .9);
+    part(L, new THREE.SphereGeometry(.072, 9, 7), o.mitten || skin, 0, -.12 * AR, .005, 0,0,0, 1, 1.05, .9);
     jointMesh(L, el);
     arms.push({sh, el});
     const hp = new THREE.Bone(); hp.position.set(s * .1, -.03, 0); hips.add(hp);
@@ -1586,7 +1662,8 @@ function makeChibi(o){
     const kn = new THREE.Bone(); kn.position.y = -.2 * LG; hp.add(kn);
     L = [];
     part(L, new THREE.CapsuleGeometry(.07, .07 * LG, 3, 9), skirt ? legCol : (o.longPants === false ? skin : bot), 0, -.07 * LG, 0);
-    part(L, new THREE.SphereGeometry(1, 10, 7), shoe, 0, -.2 * LG - .02, .035, 0,0,0, .1, .075, .14);
+    if(o.socks || o.boots) part(L, new THREE.CylinderGeometry(.077, .08, (o.boots ? .17 : .11) * LG, 10), o.boots || o.socks, 0, -.13 * LG, 0);
+    part(L, new THREE.SphereGeometry(1, 10, 7), o.boots || shoe, 0, -.2 * LG - .02, .035, 0,0,0, .1, .075, .14);
     part(L, new THREE.CylinderGeometry(.095, .095, .02, 14), o.sole || '#f2efe8', 0, -.2 * LG - .085, .035, 0,0,0, 1, 1, 1.4);
     jointMesh(L, kn);
     legs.push({hp, kn});
@@ -1609,10 +1686,198 @@ function makeChibi(o){
     chibi:true, hipY, headC, faceH:(hipY + .03 + headY + headC) * sc, sitY:.42 / sc, rideY:.86 / sc, stride:1.4, swing:1.45, bob:.032, blinkT:rand(1, 4), blink:0, talkT:0};
   return root;
 }
+// Ribbon traveler silhouette from mikarang 1d57b0c, character-assets/models.js
+// (makeReferenceGirl, variant 0). Bind its original landmarks to the game's character bones.
+function makeRibbonTraveler(){
+  chibiMats();
+  const root = new THREE.Group(), rig = new THREE.Group(); markDyn(root); root.add(rig);
+  const sc = chibiHeight(1.62) / 1.66; rig.scale.setScalar(sc);
+  const bone = (parent, x, y, z) => { const b = new THREE.Bone(); b.position.set(x,y,z); parent.add(b); return b; };
+  const hips = bone(rig,0,.36,0), spine = bone(hips,0,.18,0), head = bone(spine,0,.24,0);
+  const eyes = bone(head,0,.299,.035), mouth = bone(head,0,.182,.035), arms = [], legs = [];
+  const hair = '#bd8962', honey = '#c99670', skin = '#f6d7bf', blouse = '#bbd8ed', skirt = '#769abc', cream = '#fff0d1';
+  const faceZ = (x,y) => .29 * Math.max(.008,1-Math.abs(x/.51)**(2/.85)-Math.abs(y/.395)**(2/.85))**(.85/2);
+  PEND = []; let L = [];
+  const oval = (c,x,y,z,rx,ry,rz,tilt=0,power=1) => {
+    const g = new THREE.SphereGeometry(1,power === .85 ? 64 : 16,power === .85 ? 40 : 12);
+    if(power !== 1){
+      const p = g.attributes.position;
+      for(let i=0;i<p.count;i++){
+        const signed = v => Math.sign(v)*Math.abs(v)**power;
+        p.setXYZ(i,signed(p.getX(i)),signed(p.getY(i)),signed(p.getZ(i)));
+      }
+      g.computeVertexNormals();
+    }
+    part(L,g,c,x,y,z,0,0,tilt,rx,ry,rz);
+  };
+  const finish = b => { jointMesh(L,b); L = []; };
+  const lock = (path,width,depth,color) => {
+    const curve = new THREE.CatmullRomCurve3(path.map(([x,y,z]) => V(x,y,z)));
+    const rows=36, sides=14, vertices=[], indices=[];
+    for(let row=0;row<=rows;row++){
+      const t=row/rows, center=curve.getPoint(t), tangent=curve.getTangent(t).normalize();
+      const side=V(0,0,1).cross(tangent).normalize(), normal=tangent.clone().cross(side).normalize();
+      const taper=Math.max(.012,Math.sin(Math.PI*t)**.38)*(1-t*.34);
+      for(let col=0;col<=sides;col++){
+        const angle=col/sides*2*Math.PI;
+        const v=center.clone().addScaledVector(side,Math.cos(angle)*width*taper).addScaledVector(normal,Math.sin(angle)*depth*taper);
+        vertices.push(v.x,v.y,v.z);
+      }
+    }
+    for(let row=0;row<rows;row++) for(let col=0;col<sides;col++){
+      const a=row*(sides+1)+col,b=a+sides+1;
+      indices.push(a,a+1,b,b,a+1,b+1);
+    }
+    // Seal both tiny terminal rings without moving any surface vertex.
+    for(let col=1;col<sides-1;col++){
+      const end=rows*(sides+1);
+      indices.push(0,col+1,col,end,end+col,end+col+1);
+    }
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3)); g.setIndex(indices); g.computeVertexNormals();
+    part(L,g,color,0,.35,0);
+  };
+  // The back, sculpted side waves, four fringe locks and left ribbon define the v14 outline.
+  const profile=[[0,-.63],[.25,-.62],[.38,-.56],[.43,-.38],[.47,-.15],[.52,.08],[.49,.27],[.36,.43],[.15,.51],[0,.53]];
+  const back = new THREE.SplineCurve(profile.map(([r,y])=>new THREE.Vector2(r,y)));
+  part(L,new THREE.LatheGeometry(back.getPoints(48),64),hair,0,.35,-.105,0,0,0,1,1,.57);
+  oval(skin,0,.335,.035,.51,.395,.29,0,.85);
+  const faceGeometry = L[L.length-1];
+  for(const s of [-1,1]){
+    oval(skin,s*.46,.26,.045,.070,.092,.060);
+    lock([[s*.30,.39,-.02],[s*.46,.20,0],[s*.48,-.05,-.02],[s*.43,-.28,-.03],[s*.51,-.43,-.02],[s*.43,-.59,.01]],.115,.085,honey);
+    lock([[s*.35,.12,-.16],[s*.46,-.16,-.16],[s*.39,-.35,-.15],[s*.45,-.55,-.13]],.08,.06,hair);
+    // Tint the skin itself. This stays flush with the cheeks even at a grazing angle.
+    const pos = faceGeometry.attributes.position, colors = faceGeometry.attributes.color;
+    const tint = new THREE.Color('#ed99a3'), base = new THREE.Color(skin), shade = new THREE.Color();
+    for(let i=0;i<pos.count;i++){
+      if(pos.getZ(i) <= .035) continue;
+      const dist = ((pos.getX(i)-s*.29)/.095)**2 + ((pos.getY(i)-.20)/.060)**2;
+      if(dist >= 1) continue;
+      shade.copy(base).lerp(tint, (1-dist)**1.35 * .94);
+      colors.setXYZ(i,shade.r,shade.g,shade.b);
+    }
+  }
+  for(let i=0;i<4;i++){
+    const x=-.30+i*.18;
+    lock([[x-.045,.46,.10],[x+.025,.34,.25],[x+.025,.19,.30],[x-.045,i===0?-.01:.07,.27]],.125,.055,i%2?hair:honey);
+  }
+  const bow = (x,y,z,size,color,angle=0,nativeRim=false) => {
+    // v14 outlines the ribbon around each individual lobe, scaled by 1.008 about its local origin.
+    const ribbonPart = (g,dx=0,dy=0,dz=0) => {
+      if(!nativeRim){ part(L,g,color,x+dx,y+dy,z+dz,0,0,0,size,size,size); return; }
+      const rim=g.clone(), idx=rim.index ? Array.from(rim.index.array) : Array.from({length:rim.attributes.position.count},(_,i)=>i);
+      for(let i=0;i<idx.length;i+=3) [idx[i+1],idx[i+2]]=[idx[i+2],idx[i+1]];
+      rim.setIndex(idx);
+      const dark=new THREE.Color(color).multiplyScalar(.62);
+      part(L,rim,dark,x+dx,y+dy,z+dz,0,0,angle,size*1.008,size*1.008,size*1.008);
+      part(L,g,color,x+dx,y+dy,z+dz,0,0,angle,size,size,size);
+    };
+    for(const side of [-1,1]){
+      const shape=new THREE.Shape();
+      shape.moveTo(side*.028,.035);shape.quadraticCurveTo(side*.10,.09,side*.19,.11);
+      shape.quadraticCurveTo(side*.22,0,side*.18,-.10);shape.quadraticCurveTo(side*.08,-.06,side*.025,-.028);shape.closePath();
+      const g=new THREE.ExtrudeGeometry(shape,{depth:.038,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:3,curveSegments:20});
+      ribbonPart(g.translate(0,0,-.019));
+    }
+    const knot=new THREE.SphereGeometry(1,40,28), pos=knot.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const pow=v=>Math.sign(v)*Math.abs(v)**.65;
+      pos.setXYZ(i,.035*pow(pos.getX(i)),.04*pow(pos.getY(i)),.025*pow(pos.getZ(i)));
+    }
+    knot.computeVertexNormals(); ribbonPart(knot,0,0,.025*size);
+  };
+  bow(-.31,.73,.32,.88,'#a9c9d8',-.13,true);
+  finish(head);
+  // Flat, curved face marks share the lighting of the skin. Back-side ink has no rim to outline.
+  const mark = (shape,c,cx,cy,pivotY,offset,side=1) => {
+    const g = new THREE.ShapeGeometry(shape,12), pts = g.attributes.position;
+    for(let i=0;i<pts.count;i++){
+      const x=cx+side*pts.getX(i), y=cy+pts.getY(i);
+      pts.setXYZ(i,x,y-pivotY,faceZ(x,y)+offset);
+    }
+    if(side < 0){
+      const index=g.index.array;
+      for(let i=0;i<index.length;i+=3) [index[i],index[i+1]]=[index[i+1],index[i]];
+    }
+    g.computeVertexNormals(); part(L,g,c);
+  };
+  const iris = new THREE.Shape();
+  iris.moveTo(-.046,-.003);
+  iris.bezierCurveTo(-.048,.046,-.024,.075,.004,.073);
+  iris.quadraticCurveTo(.033,.073,.044,.052);
+  iris.quadraticCurveTo(.054,.052,.065,.064);
+  iris.quadraticCurveTo(.063,.044,.047,.034);
+  iris.bezierCurveTo(.056,-.013,.039,-.064,.003,-.067);
+  iris.bezierCurveTo(-.026,-.069,-.045,-.043,-.046,-.003);
+  const glint=new THREE.Shape(); glint.absellipse(0,0,.013,.016,0,2*Math.PI,false,0);
+  const eyeY=eyes.position.y-.335;
+  for(const side of [-1,1]){
+    mark(iris,'#573a30',side*.185,eyeY,eyeY,.008,side);
+    mark(glint,'#fff6e7',side*.185-.013,eyeY+.032,eyeY,.011);
+  }
+  finish(eyes);
+  const smile = new THREE.Shape();
+  smile.moveTo(-.039,.010); smile.quadraticCurveTo(0,-.019,.038,.010);
+  smile.quadraticCurveTo(.044,.015,.040,.003);
+  smile.bezierCurveTo(.018,-.025,-.014,-.028,-.039,.002);
+  smile.quadraticCurveTo(-.045,.012,-.039,.010);
+  const mouthY=mouth.position.y-.335;
+  mark(smile,'#87544a',0,mouthY,mouthY,.009); finish(mouth);
+  // Use the original flared outline at the waist and hem. Pleats are shallow radial folds.
+  const fabric = (top,bottom,color) => {
+    const radius=t=>.28*(.46+.54*t);
+    const g=new THREE.CylinderGeometry(radius(top),radius(bottom),.52*(bottom-top),60,5);
+    const pos=g.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i), z=pos.getZ(i), t=(top+bottom)/2-pos.getY(i)/.52, a=Math.atan2(x,z);
+      const fold=1-.026*(1-Math.cos(a*10))*t*t;
+      pos.setXYZ(i,x*fold,-.18+.52*(1-t)+(1-Math.cos(a*10))*.014*t**9,z*fold*.78);
+    }
+    g.computeVertexNormals(); part(L,g,color);
+  };
+  fabric(0,.52,blouse); fabric(.52,1,skirt);
+  for(const s of [-1,1]) oval('#89adc7',s*.050,.248,.133,.069,.041,.017,s*.44);
+  bow(0,.187,.152,.36,cream);
+  part(L,new THREE.BoxGeometry(.023,.45,.017),'#936c51',.005,.087,.171,-.23,0,.66);
+  oval('#ba926e',.145,-.075,.160,.086,.065,.040,-.15);
+  finish(spine);
+  // Include the hips even when the hands and skirts are driven by adjacent joints.
+  oval(skirt,0,.06,0,.14,.08,.10); finish(hips);
+  for(const s of [-1,1]){
+    const sh=bone(spine,s*.145,.24,0),el=bone(sh,s*.045,-.125,.005);
+    oval(blouse,s*.025,-.025,0,.067,.080,.070,s*.22); finish(sh);
+    oval(skin,s*.020,-.010,.005,.042,.095,.047,s*.25);
+    oval(skin,s*.045,-.110,.020,.060,.063,.044);
+    oval(skin,-s*.002,-.092,.038,.028,.036,.030,s*.35); finish(el); arms.push({sh,el});
+    const hp=bone(hips,s*.102,0,0),kn=bone(hp,0,-.17,0);
+    oval(skin,0,-.080,.005,.050,.105,.061); finish(hp);
+    oval(skin,0,-.060,.005,.050,.085,.061); oval('#fff9ef',0,-.088,.01,.052,.045,.064);
+    oval('#f5ead8',0,-.133,.038,.079,.052,.11,0,.8); finish(kn); legs.push({hp,kn});
+  }
+  const sm=skinPerson(root); sm.material=PEOPLE_MAT_C;
+  // Retain the native head silhouette. Only the outfit and limbs get the broader townsfolk ink.
+  const outline=new THREE.BufferGeometry();
+  for(const [name,attr] of Object.entries(sm.geometry.attributes)) outline.setAttribute(name,attr);
+  const excluded=new Set([head,eyes,mouth].map(b=>sm.skeleton.bones.indexOf(b)));
+  const skinIndex=sm.geometry.attributes.skinIndex;
+  outline.setIndex(Array.from(sm.geometry.index.array).filter(i=>!excluded.has(skinIndex.getX(i))));
+  const ink=new THREE.SkinnedMesh(outline,PEOPLE_INK); root.add(ink); ink.bind(sm.skeleton,sm.bindMatrix); ink.visible=false;
+  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.30,20),new THREE.MeshBasicMaterial({map:radialTex(),color:'#000',transparent:true,opacity:.38,depthWrite:false}));
+  shadow.rotation.x=-Math.PI/2; shadow.position.y=.012; shadow.userData.noAO=true; root.add(shadow);
+  root.userData={...root.userData,rig,hips,spine,head,eyes,mouth,arms,legs,meshes:[sm],ink,shadow,props:{},chibi:true,fem:true,ribbonTraveler:true,
+    sc,hipY:.36,headC:.35,faceH:1.13*sc,sitY:.42/sc,rideY:.86/sc,stride:1.4,swing:1.3,bob:.018,phase:0,walk:0,seed:0,
+    breath:0,headYaw:0,lookYaw:null,blinkT:3,blink:0,talkT:0,pose:'pull',noLook:true};
+  return root;
+}
 function makeHuman(o){ return CHIBI.on ? makeChibi(o) : makeHumanReal(o); }
 function setShadowCast(h, on){ if(h.userData.castOn === on) return; h.userData.castOn = on; for(const m of h.userData.meshes) m.castShadow = on; }
 function animHuman(h, dt, speed, t){
   const u = h.userData; if(!u.rig) return;
+  if(u.ribbonTraveler) for(const [i,a] of u.arms.entries()){
+    a.sh.position.set((i ? 1 : -1)*.145,.24,0);
+    a.sh.rotation.set(0,0,0); a.el.rotation.set(0,0,0);
+  }
   u.walk += ((speed > .05 ? 1 : 0) - u.walk) * Math.min(1, dt*7);
   const stride = (u.stride || 1.32) * u.sc * (speed > 2.2 ? 1.25 : 1);
   u.phase += dt * speed * (Math.PI*2 / stride);
@@ -1631,7 +1896,7 @@ function animHuman(h, dt, speed, t){
     for(const l of u.legs){ l.hp.rotation.x = -1.52; l.kn.rotation.x = 1.45; }
     for(const a of u.arms){ a.sh.rotation.x = -.32; a.el.rotation.x = -.55; }
     if(u.pose === 'sitEat'){ const a = u.arms[1]; a.sh.rotation.x = -.7 + Math.sin(t*2.2 + u.seed)*.15; a.el.rotation.x = -1.5 - Math.max(0, Math.sin(t*2.2 + u.seed))*.4; u.head.rotation.x = .2; }
-    if(u.pose === 'sitPhone'){ const a = u.arms[1]; a.sh.rotation.x = -.55; a.el.rotation.x = -1.5; u.head.rotation.x = .45; }
+    if(u.pose === 'sitPhone'){ const a = u.arms[1]; a.sh.rotation.x = -.55; a.el.rotation.x = -1.5; u.head.rotation.x = u.ribbonTraveler ? .18 : .45; }
     else if(u.pose !== 'sitEat') u.head.rotation.x = 0;
     gaze(u, dt, t); u.shadow.visible = false; return;
   }
@@ -1660,6 +1925,15 @@ function animHuman(h, dt, speed, t){
     if(u.pose === 'heart'){ up(u.arms[0], -1, 2.15, .7); up(u.arms[1], 1, 2.15, .7); }
     if(u.pose === 'wave') up(u.arms[1], 1, 2.0, .35 + Math.sin(t*9)*.35);
     if(u.pose === 'strap') up(u.arms[1], 1, 2.5, .2, -.1);
+    // The v14 waves cover the default shoulder sockets in raised poses.
+    if(u.ribbonTraveler && ['wave','peace','strap','heart'].includes(u.pose)){
+      for(const [i,a] of u.arms.entries()){
+        if(i===0 && u.pose!=='heart') continue;
+        const side=i ? 1 : -1;
+        a.sh.position.set(side*.26,.24,.17);
+        up(a,side,u.pose==='strap' ? 1.75 : 1.40,u.pose==='wave' ? .20+Math.sin(t*8)*.20 : .25);
+      }
+    }
     if(!['peace','heart','wave','strap'].includes(u.pose)) for(const a of u.arms) a.el.rotation.z = 0;
   }
   if(u.pose === 'talk'){ const a = u.arms[(u.seed*10|0)%2]; a.sh.rotation.x = -.45 + Math.sin(t*2.5 + u.seed)*.15; a.el.rotation.x = -1.1 + Math.sin(t*3.1)*.2; }
@@ -1672,7 +1946,7 @@ function animHuman(h, dt, speed, t){
   u.hips.rotation.z = Math.sin(p) * .035 * w + (1-w) * Math.sin(t*.35 + u.seed) * .02;
   u.spine.rotation.y = -Math.sin(p) * .12 * w;
   u.spine.rotation.x = (.03 + run*.15) * w + br;
-  u.head.rotation.x = u.pose === 'phone' ? .42 : (u.pose === 'cook' ? .3 : -.02 * w);
+  u.head.rotation.x = u.pose === 'phone' ? (u.ribbonTraveler ? .18 : .42) : (u.pose === 'cook' ? .3 : -.02 * w);
   if(u.chibi) u.head.rotation.z = Math.sin(p) * .03 * w + Math.sin(t * .9 + u.seed) * .025 * (1 - w);   // a gentle toy-like head sway (big heads magnify it)
   gaze(u, dt, t);
 }
@@ -7744,7 +8018,7 @@ function updateSpot(){
 actBtn.addEventListener('click', () => { if(curSpot && !S.ui){ const s = curSpot; actBtn.hidden = true; curSpot = null; s.run(); } });
 
 /* ---------- player ---------- */
-const player = makeHuman({top:'#f2f2f0', jacket:'#d65a3f', bottom:'#3b4c6b', hair:'#2a1f19', skin:'#f1d2b8', shoe:'#f0f0ee', hairStyle:'long', fem:true, height:1.62, bag:'cross', bagColor:'#c8a27a', pose:'pull', noLook:true});
+const player = freshCharacters ? makeRibbonTraveler() : makeHuman({top:'#f2f2f0', jacket:'#d65a3f', bottom:'#3b4c6b', hair:'#2a1f19', skin:'#f1d2b8', shoe:'#f0f0ee', hairStyle:'long', fem:true, height:1.62, bag:'cross', bagColor:'#c8a27a', pose:'pull', noLook:true});
 player.userData.noLook = true;
 setShadowCast(player, true);
 scene.add(player);
