@@ -35,7 +35,13 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (req.mode === 'navigate' || url.pathname.endsWith('/trip/seoul-3d/audio.json')) {
-    e.respondWith(fetch(req).then((r) => { if (r.ok) caches.open(CACHE).then((c) => c.put(req, r.clone())); return r; }).catch(() => caches.match(req).then((r) => r || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
+    e.respondWith(fetch(req).then((r) => {
+      if (r.ok) {
+        const copy = r.clone();
+        e.waitUntil(caches.open(CACHE).then((c) => c.put(req, copy)));
+      }
+      return r;
+    }).catch(() => caches.match(req).then((r) => r || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
     return;
   }
   e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((r) => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(req, copy).then(() => trim(c))); } return r; })));

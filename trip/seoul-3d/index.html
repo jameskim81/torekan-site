@@ -382,7 +382,7 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Sky} from 'three/addons/objects/Sky.js';
 import {Water} from 'three/addons/objects/Water.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 /* =========================================================================
@@ -1457,7 +1457,12 @@ function makeHumanReal(o){
    ========================================================================= */
 const CHIBI = {on:!/[#&]real\b/.test(location.hash), style:(location.hash.match(/chibi=([AB])/) || [])[1] || 'B'};   // dev: #debug&real / #debug&chibi=B
 /* real-world height → toy height (the town is built for real people: keep heads above counters) */
-const freshCharacters = CHIBI.on && new URLSearchParams(location.search).get('chars') === 'new';
+function useTravelCharacters(hash,search,readPreference){
+  if (hash.split(/[&#]/).includes('oldchar') || new URLSearchParams(search).get('chars') === 'old') return false;
+  try { return readPreference() !== 'old'; }
+  catch { return true; } // Browsers may block storage. The URL switch still works.
+}
+const freshCharacters = CHIBI.on && useTravelCharacters(location.hash,location.search,()=>localStorage.getItem('seoulRehearsal.chars'));
 const chibiHeight = h => (h || 1.65) * .86;
 const CHIBI_STYLES = {
   // A: about 3 heads tall   B: about 2.5 heads tall (rounder, more toy-like)
@@ -1485,7 +1490,8 @@ const C_SHOES = ['#ffffff','#3c3f46','#e66a5c','#f2c14e','#6aa4d9','#8a6a52'];
 const TRAVEL_HAIR = new Set(['wavy','straight','bobBang','twin','bunHigh','sideSwept','mash','curly','spiky']);
 function travelHair(parts, style, color, rx, ry, rz, cy){
   // A continuous crown, fringe and nape. Fold the last ring underneath to close the hem.
-  const sides = 36, rows = 14, crown = 7, hem = rows - 2;
+  const low = QS.key === 'low';
+  const sides = low ? 24 : 36, rows = low ? 10 : 14, crown = rows / 2, hem = rows - 2;
   const geo = new THREE.SphereGeometry(1, sides, rows);
   const points = geo.attributes.position;
   const length = {wavy:1.38, straight:1.38, bobBang:.57, mash:.22}[style] ?? .11;
@@ -1691,6 +1697,7 @@ function makeChibi(o){
 function makeRibbonTraveler(){
   chibiMats();
   const root = new THREE.Group(), rig = new THREE.Group(); markDyn(root); root.add(rig);
+  const low = QS.key === 'low';
   const sc = chibiHeight(1.62) / 1.66; rig.scale.setScalar(sc);
   const bone = (parent, x, y, z) => { const b = new THREE.Bone(); b.position.set(x,y,z); parent.add(b); return b; };
   const hips = bone(rig,0,.36,0), spine = bone(hips,0,.18,0), head = bone(spine,0,.24,0);
@@ -1699,7 +1706,7 @@ function makeRibbonTraveler(){
   const faceZ = (x,y) => .29 * Math.max(.008,1-Math.abs(x/.51)**(2/.85)-Math.abs(y/.395)**(2/.85))**(.85/2);
   PEND = []; let L = [];
   const oval = (c,x,y,z,rx,ry,rz,tilt=0,power=1) => {
-    const g = new THREE.SphereGeometry(1,power === .85 ? 64 : 16,power === .85 ? 40 : 12);
+    const g = new THREE.SphereGeometry(1,power === .85 ? (low ? 48 : 64) : (low ? 12 : 16),power === .85 ? (low ? 30 : 40) : (low ? 8 : 12));
     if(power !== 1){
       const p = g.attributes.position;
       for(let i=0;i<p.count;i++){
@@ -1765,6 +1772,8 @@ function makeRibbonTraveler(){
   const bow = (x,y,z,size,color,angle=0,nativeRim=false) => {
     // v14 outlines the ribbon around each individual lobe, scaled by 1.008 about its local origin.
     const ribbonPart = (g,dx=0,dy=0,dz=0) => {
+      // Index duplicate extrusion vertices without moving the original ribbon outline.
+      if(low && !g.index){ const indexed=mergeVertices(g); g.dispose(); g=indexed; }
       if(!nativeRim){ part(L,g,color,x+dx,y+dy,z+dz,0,0,0,size,size,size); return; }
       const rim=g.clone(), idx=rim.index ? Array.from(rim.index.array) : Array.from({length:rim.attributes.position.count},(_,i)=>i);
       for(let i=0;i<idx.length;i+=3) [idx[i+1],idx[i+2]]=[idx[i+2],idx[i+1]];
@@ -1777,10 +1786,10 @@ function makeRibbonTraveler(){
       const shape=new THREE.Shape();
       shape.moveTo(side*.028,.035);shape.quadraticCurveTo(side*.10,.09,side*.19,.11);
       shape.quadraticCurveTo(side*.22,0,side*.18,-.10);shape.quadraticCurveTo(side*.08,-.06,side*.025,-.028);shape.closePath();
-      const g=new THREE.ExtrudeGeometry(shape,{depth:.038,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:3,curveSegments:20});
+      const g=new THREE.ExtrudeGeometry(shape,{depth:.038,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:(!nativeRim && low) ? 1 : 3,curveSegments:(!nativeRim && low) ? 6 : 20});
       ribbonPart(g.translate(0,0,-.019));
     }
-    const knot=new THREE.SphereGeometry(1,40,28), pos=knot.attributes.position;
+    const knot=new THREE.SphereGeometry(1,(!nativeRim && low) ? 12 : 40,(!nativeRim && low) ? 8 : 28), pos=knot.attributes.position;
     for(let i=0;i<pos.count;i++){
       const pow=v=>Math.sign(v)*Math.abs(v)**.65;
       pos.setXYZ(i,.035*pow(pos.getX(i)),.04*pow(pos.getY(i)),.025*pow(pos.getZ(i)));
@@ -1827,7 +1836,7 @@ function makeRibbonTraveler(){
   // Use the original flared outline at the waist and hem. Pleats are shallow radial folds.
   const fabric = (top,bottom,color) => {
     const radius=t=>.28*(.46+.54*t);
-    const g=new THREE.CylinderGeometry(radius(top),radius(bottom),.52*(bottom-top),60,5);
+    const g=new THREE.CylinderGeometry(radius(top),radius(bottom),.52*(bottom-top),low ? 40 : 60,low ? 3 : 5);
     const pos=g.attributes.position;
     for(let i=0;i<pos.count;i++){
       const x=pos.getX(i), z=pos.getZ(i), t=(top+bottom)/2-pos.getY(i)/.52, a=Math.atan2(x,z);
