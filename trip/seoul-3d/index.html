@@ -523,7 +523,9 @@ const DETAIL = FLOW && REAL && new URLSearchParams(location.search).get('hd') ==
 /* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台, 3 and 麗水, 4 and 南山, 5 and 弘大, 6 and 聖水. FRONT is the kit while such a place is being built */
 const TOWN_STEP = DETAIL ? Number(new URLSearchParams(location.search).get('town')) || 0 : 0;
 let FRONT = null, FRONT_N = 0;
-function rebuilt(step, build){ FRONT = TOWN_STEP >= step ? TOWN : null; FRONT_N = 0; try{ build(FRONT); }finally{ FRONT = null; } }
+/* two places may name a part alike (a road, a station): each gets the kit as it was when that place was made, never a later one */
+const TOWNS = [];
+function rebuilt(step, build){ FRONT = TOWN_STEP >= step ? TOWNS[step] : null; FRONT_N = 0; try{ build(FRONT); }finally{ FRONT = null; } }
 const NATURE = new URLSearchParams(location.search).get('look') === 'new';
 /* きょうのおつかい / わたしのへや (see the end of this script); '' is the trip itself */
 const MODE = (m => m === 'errand' || m === 'room' ? m : '')(new URLSearchParams(location.search).get('go'));
@@ -1508,6 +1510,8 @@ function facadeNew({w, h, style='tile', shop, shopColor='#1d232b', sub, lit=.35,
 function buildingBox(w, h, d){ const g = ubox(w, h, d), uv = g.attributes.uv; for(let i = 16; i < 20; i++) uv.setXY(i, uv.getX(i)/w, uv.getY(i)/h); return g; }
 function mkC2(W, H){ const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')]; }
 const TOWN = TOWN_STEP ? townKit({THREE, add, box, PBR, std, glowC, canvasTex, persistTex, keepMats, mergeGeometries, KO, STEEL, DARK, root:() => LR}) : null;
+const towns = (step, kit) => { if(TOWN_STEP >= step) TOWNS[step] = Object.assign({}, Object.assign(TOWN, kit && kit())); };
+towns(1);
 function building({x, z, w, d, h, ry=0, style='tile', shop, shopColor, sub, lit, aptNo, roof='#8e959c', clutter=true, awning, parent}){
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; (parent || LR).add(g);
   const side = NATURE ? (style === 'brick' ? PBR('brick2', 1.8, {color:'#fff0e4'}) : PBR('concrete', 3, {color:roof})) : std(style === 'brick' ? '#7a4034' : roof, .85);
@@ -1588,11 +1592,11 @@ function trafficLight(x, z, ry=0, ped=true){
 /* ---------- trees & grass ---------- */
 const FOLIAGE = new THREE.MeshStandardMaterial({vertexColors:true, roughness:.88, metalness:0});
 const BARK = PBR_lazy('#5a4636');
-if(TOWN_STEP > 1) Object.assign(TOWN, beachKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, BARK, GLASS_TINT, leafyCrown, building, ridgeMountain, car, batch:TOWN.batch, root:() => LR}));
-if(TOWN_STEP > 2) Object.assign(TOWN, harborKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, markDyn, noise:vnoise, STEEL, DARK, GLASS, FOLIAGE, tree, glowSprite, batch:TOWN.batch, pine:TOWN.pine, root:() => LR}));
-if(TOWN_STEP > 3) Object.assign(TOWN, summitKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, markDyn, noise:vnoise, KO, tree, pine:TOWN.pine, STEEL, DARK, GLASS, GLASS_TINT, batch:TOWN.batch, ground:TOWN.ground, spire:TOWN.tower, root:() => LR}));
-if(TOWN_STEP > 4) Object.assign(TOWN, youthKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, GLASS_TINT, tree, building, batch:TOWN.batch, root:() => LR}));
-if(TOWN_STEP > 5) Object.assign(TOWN, factoryKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, GLASS_TINT, leafyCrown, tree, building, batch:TOWN.batch, root:() => LR}));
+towns(2, () => beachKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, BARK, GLASS_TINT, leafyCrown, building, ridgeMountain, car, batch:TOWN.batch, root:() => LR}));
+towns(3, () => harborKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, markDyn, noise:vnoise, STEEL, DARK, GLASS, FOLIAGE, tree, glowSprite, batch:TOWN.batch, pine:TOWN.pine, root:() => LR}));
+towns(4, () => summitKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, markDyn, noise:vnoise, KO, tree, pine:TOWN.pine, STEEL, DARK, GLASS, GLASS_TINT, batch:TOWN.batch, ground:TOWN.ground, spire:TOWN.tower, root:() => LR}));
+towns(5, () => youthKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, GLASS_TINT, tree, building, batch:TOWN.batch, root:() => LR}));
+towns(6, () => factoryKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, GLASS_TINT, leafyCrown, tree, building, batch:TOWN.batch, root:() => LR}));
 function PBR_lazy(color){ return new THREE.MeshStandardMaterial({color, roughness:.95}); }
 keepMats.add(FOLIAGE); keepMats.add(BARK);
 /* a cut-out plant material: both sides keep the normal they were given (three.js turns the back side's normal over,
@@ -7310,7 +7314,7 @@ LEVELS.namsan = {
     {x:-7.4, z:T + 20.6, r:1.6, label:'循環バスで下りる', sub:'01번 버스', when:()=> !!S.nm.top, run:()=>{ const s = S.nm; if(!s.lock || !s.photo){ toast('아직이에요', s.lock ? '写真がまだ。左の手すりへ' : 'まずは南京錠をかけよう', 1700); return; } toast('삑! 환승입니다', '交通カードをタッチして、01番バスで山を下りた', 2200); learn(P('남산순환버스','ナムサン スヌァン ポス','南山循環バス')); setTimeout(() => chapterClear('jjimjil'), 1200); }}
   ]; },
   /* only the half the player is in is drawn: the lower station and the summit are 200 m apart */
-  update(){ if(TOWN_STEP < 4) return; const top = player.position.z < -60; if(this.side !== top){ this.side = top; TOWN.half(top); } },
+  update(){ if(TOWN_STEP < 4) return; const top = player.position.z < -60; if(this.side !== top){ this.side = top; TOWNS[4].half(top); } },
   map(){ const T = NM_TOP, top = player.position.z < -60; return top ? {label:'南山の頂上', x0:-22, x1:22, z0:T - 26, z1:T + 27, blocks:[[-8,8,T - 36,T - 26],[9.4,12.6,T + 12.1,T + 15.4],[-21,-9,T + 23.2,T + 26]], stripes:[[19.6,20.4,T - 20,T + 16,'#e57399']],
       pois:[[0,T - 30,'N','#1b2230','Nソウルタワー'],[-13,T + 4,'亭','#8a2a20','八角亭'],[11,T + 13.5,'錠','#e57399','南京錠の売店'],[19,T + 9,'♥','#e57399','南京錠フェンス'],[-19.4,T - 6,'写','#4a3426','写真'],[0,T + 23,'ケ','#c62828','ケーブルカー'],[-8,T + 22,'01','#c79a12','循環バス']]}
     : {label:'ケーブルカーのりば', x0:-9, x1:9, z0:-11, z1:10, blocks:[[4.4,8,-.6,2.6],[-1.4,1.4,-10.2,-6.4]], pois:[[6,1,'券','#1f3a6e','きっぷ売り場'],[0,-8,'ケ','#c62828','ケーブルカー']]}; }
