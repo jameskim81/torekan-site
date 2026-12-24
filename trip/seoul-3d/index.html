@@ -1317,11 +1317,12 @@ function facadeOld({w, h, style='tile', shop, shopColor='#1d232b', sub, lit=.35,
    One material per façade as before (no extra draw calls). The small canvas only holds what is where; the shader lays
    the wall's own texture over it in metres, and draws the room behind the shop glass by following the eye's ray into a box. */
 let _shopAtlas = null;
-/* 2 × 4 pictures of 4 m × 2 m: café, clothes, cosmetics, goods, restaurant, shelves for the side walls, and two rows of things in the window */
+/* 2 × 9 pictures of 4 m × 2 m: café, clothes, cosmetics, goods, restaurant, plain shelves, two rows of things in the window; then kimchi,
+   dried fish, fish tanks, a front desk, money exchange, convenience store, pharmacy, neon rooms, flowers, and crocks for the window */
 function shopAtlas(){
   if(_shopAtlas) return _shopAtlas;
   const W = 512, H = 256, r = rngOf('shops'), R = (a, b) => a + r()*(b - a), P1 = a => a[(r()*a.length) | 0];
-  const c = document.createElement('canvas'); c.width = W*2; c.height = H*4; const g = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = W*2; c.height = H*9; const g = c.getContext('2d');
   const at = (i, fn) => { g.save(); g.translate((i % 2)*W, (i >> 1)*H); g.beginPath(); g.rect(0, 0, W, H); g.clip(); fn(); g.restore(); };
   const wall = (a, b) => { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(0, 0, W, H); };
   const shade = (x, y, w, h, k=.35) => { const q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, `rgba(0,0,0,${k})`); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(x, y, w, h); };
@@ -1345,9 +1346,38 @@ function shopAtlas(){
   at(6, () => { doll(70, '#c9bfae', '#2f3b52'); doll(140, '#8a4b3c', '#e9e4da'); doll(440, '#5f7260', '#1f2124'); g.fillStyle = '#b99a72'; g.fillRect(230, 190, 130, 10); g.fillStyle = '#8c7050'; g.fillRect(238, 200, 10, 50); g.fillRect(342, 200, 10, 50); for(let k = 0; k < 5; k++){ g.fillStyle = P1(cloth); g.fillRect(238 + k*24, 174, 20, 16); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(238 + k*24, 180, 20, 2); } });
   at(7, () => { for(const x of [60, 300]){ g.fillStyle = '#c9a57a'; g.fillRect(x, 180, 120, 8); g.fillStyle = '#3c4045'; g.fillRect(x + 56, 188, 8, 60); g.fillStyle = '#f7f3ea'; g.fillRect(x + 24, 168, 14, 12); g.fillRect(x + 80, 168, 14, 12); g.fillStyle = '#50565c'; for(const d of [-22, 112]){ g.fillRect(x + d, 206, 32, 6); g.fillRect(x + d + (d < 0 ? 0 : 28), 160, 4, 88); } }
     for(const x of [22, 236, 486]){ g.fillStyle = '#d8d0c4'; g.fillRect(x - 13, 214, 26, 34); for(let k = 0; k < 26; k++){ g.fillStyle = P1(['#3d7a45', '#5a9a55', '#2c5d36']); g.beginPath(); g.ellipse(x + R(-20, 20), 214 - R(4, 66), 9, 4, R(0, 3), 0, 7); g.fill(); } } });
+  const T = (s, x, y, size, col, font = 900) => { g.fillStyle = col; g.font = `${font} ${size}px ${KO}`; g.fillText(s, x, y); }, oval = (x, y, a, b, col, rot = 0) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, a, b, rot, 0, 7); g.fill(); };
+  const crock = (x, y, s) => { const q = g.createLinearGradient(x - 18*s, 0, x + 18*s, 0); q.addColorStop(0, '#2e180e'); q.addColorStop(.35, '#7a4a2e'); q.addColorStop(1, '#2a150c'); g.fillStyle = q; g.beginPath(); g.moveTo(x - 10*s, y); g.bezierCurveTo(x - 24*s, y - 14*s, x - 20*s, y - 36*s, x - 13*s, y - 40*s); g.lineTo(x + 13*s, y - 40*s); g.bezierCurveTo(x + 20*s, y - 36*s, x + 24*s, y - 14*s, x + 10*s, y); g.fill(); g.fillRect(x - 16*s, y - 45*s, 32*s, 6*s); g.fillRect(x - 5*s, y - 49*s, 10*s, 5*s); };
+  // kimchi: a chilled case with jars and tubs, red and green
+  at(8, () => { wall('#f2ede0', '#d8cfba'); g.fillStyle = '#1f6f3e'; g.fillRect(60, 10, 392, 36); T('갓김치 · 배추김치 · 깍두기 · 파김치', 82, 35, 20, '#fff'); g.fillStyle = '#c8ced0'; g.fillRect(8, 54, 496, 194); shelves(16, 58, 480, 126, 3, '#eef2f3', (x, y, w) => { for(let k = 0; k < 19; k++){ const px = x + k*w/19, col = P1(['#b3271c', '#c43b22', '#a5301d', '#66802e', '#7f8f35', '#d9d2b8']), h = R(24, 31); g.fillStyle = col; g.fillRect(px, y - h, 20, h); for(let i = 0; i < 7; i++) oval(px + R(3, 17), y - R(3, h - 3), 4, 1.6, P1(['#7f8f35', '#e2563a', '#8c1d12', '#d9b48a']), R(0, 3)); g.fillStyle = P1(['#c8392c', '#2f7d3b', '#e9e4d8']); g.fillRect(px - 1, y - h - 5, 22, 6); g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(px + 3, y - h*.6, 14, 9); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(px + 2, y - h, 3, h); } });
+    for(let k = 0; k < 8; k++){ const x = 40 + k*62; g.fillStyle = k % 2 ? '#b8382c' : '#e9ecee'; g.fillRect(x - 24, 206, 48, 32); oval(x, 206, 24, 8, '#8f2216'); for(let i = 0; i < 12; i++) oval(x + R(-17, 17), 204 + R(-5, 4), 8, 2.4, P1(['#6d8a34', '#b5482a', '#a8371c', '#5f7a2c']), R(-.6, .6)); } });
+  // dried fish: squid and pollack on strings, anchovies in boxes, laver in packs
+  at(9, () => { wall('#eadfc8', '#c9b48c'); for(const y of [16, 74]){ g.fillStyle = '#7d6a4a'; g.fillRect(8, y, 496, 3); for(let x = 22; x < 500; x += 27){ if((x + y) % 2){ g.fillStyle = P1(['#d9a873', '#c98f5c', '#e3bd8c']); g.beginPath(); g.moveTo(x, y + 2); g.lineTo(x + 10, y + 15); g.lineTo(x + 8, y + 38); g.lineTo(x - 8, y + 38); g.lineTo(x - 10, y + 15); g.fill(); for(let i = -2; i < 3; i++) g.fillRect(x + i*3.4 - 1, y + 38, 2, R(8, 14)); } else { oval(x, y + 27, 5, 24, P1(['#c2b08a', '#b39c70', '#d2c29c'])); oval(x, y + 50, 7, 3, '#9c8860'); } } }
+    for(let j = 0; j < 2; j++) for(let k = 0; k < 7; k++){ const x = 8 + k*71, y = 140 + j*56; g.fillStyle = '#a5794a'; g.fillRect(x, y, 66, 46); g.fillStyle = '#e8dcc0'; g.fillRect(x + 4, y + 4, 58, 30); const kind = (k + j*3) % 3; for(let i = 0; i < 46; i++) kind < 2 ? oval(x + R(9, 57), y + R(8, 30), kind ? 6 : 4, 1.5, P1(kind ? ['#b98d5a', '#d9b483'] : ['#aeb6ba', '#d9dcd8', '#8b969c']), R(-.8, .8)) : (g.fillStyle = P1(['#16301f', '#1d3d29']), g.fillRect(x + 6 + (i % 5)*11, y + 7, 9, 24)); g.fillStyle = '#fff'; g.fillRect(x + 20, y + 34, 26, 10); } });
+  // a raw fish restaurant: tanks along the wall, the menu above
+  at(10, () => { wall('#d9e4e6', '#a9bcc0'); g.fillStyle = '#1d4f78'; g.fillRect(20, 8, 472, 40); T('모둠회   물회   매운탕   해물라면', 46, 37, 25, '#fff'); for(let j = 0; j < 2; j++) for(let k = 0; k < 3; k++){ const x = 14 + k*164, y = 58 + j*92; g.fillStyle = '#7f8b91'; g.fillRect(x - 5, y - 5, 166, 90); const q = g.createLinearGradient(0, y, 0, y + 80); q.addColorStop(0, '#9fe0ea'); q.addColorStop(1, '#23758c'); g.fillStyle = q; g.fillRect(x, y, 156, 78); for(let i = 0; i < 6; i++){ const fx = x + R(22, 134), fy = y + R(18, 66), s = r() < .5 ? 1 : -1, col = P1(['#5d6a70', '#8a8f86', '#b4574a', '#4d5c50']); oval(fx, fy, 15, 5.5, col); g.beginPath(); g.moveTo(fx - s*13, fy); g.lineTo(fx - s*22, fy - 6); g.lineTo(fx - s*22, fy + 6); g.fill(); oval(fx + s*10, fy - 1, 1.3, 1.3, '#111'); } for(let i = 0; i < 16; i++) oval(x + 142 + R(-5, 5), y + R(4, 74), 1.8, 1.8, 'rgba(255,255,255,.7)'); g.fillStyle = 'rgba(255,255,255,.65)'; g.fillRect(x, y, 156, 3); } });
+  // a front desk: panelled wall, lamps, keys
+  at(11, () => { wall('#8a6a4c', '#b08c66'); for(let i = 0; i < 16; i++){ g.fillStyle = 'rgba(48,28,14,.35)'; g.fillRect(i*32, 0, 2, H); } g.fillStyle = '#3a2a1f'; g.fillRect(170, 34, 172, 58); T('FRONT', 204, 74, 30, '#f2dcae'); for(const x of [80, 430]){ g.fillStyle = '#2b2b2b'; g.fillRect(x - 1, 0, 2, 44); oval(x, 54, 15, 13, '#ffe9b8'); g.fillStyle = '#4d6b45'; for(let i = 0; i < 14; i++) oval(x + R(-20, 20), 196 - R(0, 60), 12, 4, P1(['#4d6b45', '#3b5a37', '#668a58']), R(0, 3)); g.fillStyle = '#e6e0d4'; g.fillRect(x - 15, 196, 30, 40); } g.fillStyle = '#efe7da'; g.fillRect(136, 148, 240, 12); g.fillStyle = '#5b4230'; g.fillRect(144, 160, 224, 96); shade(144, 160, 224, 24, .45); g.fillStyle = '#22272b'; g.fillRect(186, 120, 42, 28); g.fillStyle = '#d8b35a'; oval(320, 144, 9, 5, '#d8b35a'); });
+  // money exchange: the board of rates (the ones of the 明洞 board) and three windows
+  at(12, () => { wall('#dfe6ea', '#b9c4cb'); g.fillStyle = '#10181d'; g.fillRect(70, 14, 372, 104); T('환율  EXCHANGE', 84, 36, 17, '#ffd54a'); [['JPY 100', '915'], ['USD 1', '1,368'], ['EUR 1', '1,495'], ['CNY 1', '191']].forEach(([a, b], i) => { T(a, 84, 58 + i*18, 16, '#fff', 700); T(b, 330, 58 + i*18, 16, i % 2 ? '#7be08a' : '#ff7b6b', 700); }); g.fillStyle = '#f5f6f6'; g.fillRect(20, 168, 472, 10); g.fillStyle = '#2b6090'; g.fillRect(24, 178, 464, 78); for(let k = 0; k < 3; k++){ const x = 36 + k*152; g.fillStyle = 'rgba(205,232,242,.75)'; g.fillRect(x, 126, 132, 42); g.fillStyle = '#5d676e'; g.fillRect(x, 124, 132, 3); g.fillStyle = '#fff'; g.fillRect(x + 50, 196, 34, 30); T(String(k + 1), x + 59, 220, 24, '#2b6090'); } });
+  // convenience store: drinks behind glass doors, snacks, rice balls
+  at(13, () => { wall('#f6f8f8', '#dfe5e6'); for(let k = 0; k < 4; k++){ const x = 8 + k*78; g.fillStyle = '#4a5358'; g.fillRect(x, 16, 74, 232); g.fillStyle = '#eaf6fa'; g.fillRect(x + 4, 20, 66, 224); shelves(x + 6, 22, 62, 216, 5, '#b9c4c8', (sx, y, w) => { const col = P1(['#3a9a4c', '#d6402f', '#2d6fb5', '#f0b42a', '#7a4a2a', '#eceff0']); for(let i = 0; i < 5; i++) bottle(sx + i*w/5, y, 9, R(24, 31), col); }); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(x + 8, 20, 8, 224); }
+    shelves(328, 26, 176, 216, 5, '#ffffff', (x, y, w) => { for(let k = 0; k < 9; k++){ g.fillStyle = `hsl(${P1([4, 22, 42, 48, 130, 205, 340])},${R(65, 85)}%,${R(48, 60)}%)`; g.fillRect(x + k*w/9, y - 30, 16, 30); g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(x + k*w/9 + 3, y - 21, 10, 7); } }); });
+  // pharmacy: small white and coloured boxes in rows, a counter, the green cross
+  at(14, () => { wall('#f7faf8', '#dce8e2'); for(const x of [10, 306]) shelves(x, 18, 196, 146, 5, '#ffffff', (sx, y, w) => { for(let k = 0; k < 15; k++){ const h = R(13, 22); g.fillStyle = r() < .55 ? '#fbfbfa' : P1(['#7fc0dd', '#f0a35a', '#86c48c', '#e58a8a', '#f2d568']); g.fillRect(sx + k*w/15, y - h, 11, h); g.fillStyle = P1(['#2f7fb0', '#c8453a', '#3c9a5a']); g.fillRect(sx + k*w/15, y - h*.55, 11, 3); } }); g.fillStyle = '#1f9a55'; g.fillRect(244, 26, 24, 66); g.fillRect(223, 47, 66, 24); T('약', 238, 134, 36, '#1f9a55'); g.fillStyle = '#ffffff'; g.fillRect(16, 176, 480, 10); g.fillStyle = '#a9d3bd'; g.fillRect(22, 186, 468, 70); });
+  // karaoke, clubs, photo booths: dark rooms behind coloured light
+  at(15, () => { wall('#1b1430', '#2c1f49'); for(let k = 0; k < 4; k++){ const x = 24 + k*122, col = ['#ff4fa3', '#45d6ff', '#ffd84a', '#8f7bff'][k]; g.fillStyle = '#120c20'; g.fillRect(x, 60, 94, 196); g.strokeStyle = col; g.lineWidth = 5; g.strokeRect(x, 60, 94, 194); g.globalAlpha = .28; g.fillStyle = col; g.fillRect(x + 14, 84, 66, 90); g.globalAlpha = 1; T('★♪★♪'[k], x + 32, 138, 34, col); } g.strokeStyle = '#ff7ad0'; g.lineWidth = 4; g.beginPath(); for(let x = 0; x <= W; x += 8) g.lineTo(x, 30 + Math.sin(x*.05)*11); g.stroke(); });
+  // flowers
+  at(16, () => { wall('#eef2e6', '#c7d3b8'); for(let j = 0; j < 3; j++) for(let k = 0; k < 8; k++){ const x = 34 + k*63, y = 92 + j*78, hue = P1([350, 335, 50, 275, 15, 0]); g.fillStyle = '#8f9a9e'; g.fillRect(x - 13, y - 20, 26, 26); for(let i = 0; i < 14; i++) oval(x + R(-22, 22), y - R(18, 38), 8, 3, P1(['#3d7a45', '#5a9a55']), R(0, 3)); for(let i = 0; i < 13; i++) oval(x + R(-22, 22), y - R(26, 58), 6, 5, `hsl(${hue + R(-10, 10)},${R(60, 80)}%,${R(58, 82)}%)`); } });
+  // in the window (transparent behind): crocks on a low bench
+  at(17, () => { g.fillStyle = '#8c6a44'; g.fillRect(20, 214, 472, 8); for(const x of [40, 256, 466]) g.fillRect(x, 222, 10, 30); [[52, 1.1], [102, .8], [410, .8], [460, 1.1]].forEach(([x, s]) => crock(x, 214, s)); });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; persistTex.add(t); return _shopAtlas = t;
 }
-const SHOP_KIND = [[/카페|커피|CAFE|COFFEE|BAKERY|베이커리|빵|찻집|TEA|다향/i, 0], [/의류|패션|FASHION|WEAR|구제|빈티지|VINTAGE|신발|SHOE|가죽|옷|양말|SOCKS|한복/i, 1], [/뷰티|코스메|화장|BEAUTY|COSME|약국/i, 2], [/K-?POP|K-팝|굿즈|GOODS|소품|캐릭터|CHARA|문구|공예|종이|갤러리|등 가게|도자기|CRAFT/i, 3], [/국수|식당|치킨|고기|갈비|만두|교자|분식|DUMPLING|GRILL|FOOD|냉면|포차|삼겹/i, 4]];
+/* what a shop sells, read from its name and only then from the small print beside it; a name nobody knows gets plain shelves */
+const SHOP_KIND = [[/김치|반찬/, 8], [/건어물|DRIED FISH/i, 9], [/횟집|수산|SASHIMI/i, 10], [/호텔|모텔|HOTEL|MOTEL/i, 11], [/환전|은행|EXCHANGE|BANK/i, 12], [/편의점|마트|24H MART/i, 13], [/약국|PHARMACY/i, 14], [/노래방|클럽|사진관|CLUB|PHOTO/i, 15], [/꽃|FLOWER/i, 16],
+  [/카페|커피|CAFE|COFFEE|BAKERY|베이커리|빵|찻집|TEA|다향/i, 0], [/의류|패션|FASHION|WEAR|구제|빈티지|VINTAGE|신발|수제화|SHOE|가죽|옷|양말|SOCKS|한복|도매|WHOLESALE/i, 1], [/뷰티|코스메|화장|향수|BEAUTY|COSME|PERFUME/i, 2], [/K-?POP|K-팝|굿즈|GOODS|소품|캐릭터|CHARA|문구|공예|종이|갤러리|등 가게|도자기|CRAFT/i, 3], [/국수|식당|치킨|고기|갈비|만두|교자|분식|라면|밥상|백반|게장|DUMPLING|GRILL|FOOD|냉면|포차|삼겹/i, 4]];
+const SHOP_FRONT = {0:7, 1:6, 4:7, 8:17};   // what stands in the window: tables, mannequins, crocks; nothing for the rest
+function shopKind(shop, sub){ const of = s => s ? SHOP_KIND.find(k => k[0].test(s)) : null; return (of(shop) || of(sub) || [0, 5])[1]; }
 function facadeNew({w, h, style='tile', shop, shopColor='#1d232b', sub, lit=.35, aptNo}){
   const S_ = FAC_STYLES[style], TW = QS.key === 'high' || QS.key === 'plus' ? 768 : QS.key === 'low' ? 256 : shop ? 512 : 384, TH = clamp(Math.round(TW * h / w), 128, TW * 2);
   const px = TW / w, py = TH / h, floorH = style === 'apt' ? 2.8 : 3.4, shopH = shop ? 4.2 : 0;
@@ -1381,7 +1411,7 @@ function facadeNew({w, h, style='tile', shop, shopColor='#1d232b', sub, lit=.35,
   if(aptNo){ ga.fillStyle = '#3d4a63'; ga.textAlign = 'center'; text(ga, aptNo, 2.4, w/2, h - 3); ga.textAlign = 'left'; }
   let kind = -1;
   if(shop){
-    const sy = 2.95, name = `${shop} ${sub || ''}`; kind = (SHOP_KIND.find(k => k[0].test(name)) || [0, name.length % 4])[1];
+    const sy = 2.95; kind = shopKind(shop, sub);
     R(ga, '#2a2e33', 0, 0, w, 4.2); R(gr, 'rgb(0,110,0)', 0, 0, w, 4.2);
     R(ga, shopColor, 0, sy, w, 1.22); R(ga, 'rgba(255,255,255,.14)', 0, sy + 1.14, w, .08); R(ga, 'rgba(0,0,0,.3)', 0, sy, w, .07); ge.globalAlpha = .4; R(ge, shopColor, 0, sy, w, 1.22); ge.globalAlpha = 1;
     const fs = Math.min(.74, w / Math.max(4, shop.length) * 1.02); for(const g of [ga, ge]){ g.fillStyle = '#fff'; text(g, shop, fs, .4, sy + .36); if(sub){ g.save(); g.font = `700 ${Math.max(.2, fs*.34)*100 | 0}px ${KO}`; const tw = g.measureText(sub).width/100; g.restore(); if(tw + shop.length*fs < w - .6) text(g, sub, Math.max(.2, fs*.34), w - .4 - tw, sy + .4, 700); } }
@@ -1395,16 +1425,16 @@ function facadeNew({w, h, style='tile', shop, shopColor='#1d232b', sub, lit=.35,
   const mat = new THREE.MeshStandardMaterial({map:mk(a, true), roughnessMap:mk(r, false), roughness:1, metalness:.05, emissiveMap:mk(e, true), emissive:'#ffffff', emissiveIntensity:.25});
   const dt = getTex(S_.brick ? 'brick2' : 'concrete');
   const U = {uSize:{value:new THREE.Vector2(w, h)}, uDet:{value:dt.map}, uDetN:{value:dt.normalMap}, uDetT:{value:S_.brick ? new THREE.Vector3(1/1.8/photoSize('brick'), 1.5, .8) : new THREE.Vector3(1/3/photoSize('concrete'), 2.05, .5)},
-    uAtlas:{value:shopAtlas()}, uRoom:{value:new THREE.Vector3(w / Math.max(1, Math.round(w/4.4)), 2.86, kind)}, uFront:{value:kind === 0 || kind === 4 ? 7 : 6}};
+    uAtlas:{value:shopAtlas()}, uRoom:{value:new THREE.Vector3(w / Math.max(1, Math.round(w/4.4)), 2.86, kind)}, uFront:{value:SHOP_FRONT[kind] ?? -1}, uTurn:{value:[1, 2, 3, 5, 9, 16].includes(kind) ? 1 : 0}};
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     // photo look: panes mirror the street and the sky as real glass does; the shop glass less, so that the room behind stays readable
     if(REAL) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
       if(fcM.g < .1) material.specularColor = vec3(fcM.b > .5 ? .09 : .42);`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      uniform vec2 uSize; uniform sampler2D uDet, uDetN, uAtlas; uniform vec3 uDetT, uRoom; uniform float uFront;
+      uniform vec2 uSize; uniform sampler2D uDet, uDetN, uAtlas; uniform vec3 uDetT, uRoom; uniform float uFront, uTurn;   // uTurn: every other room mirrored, only where nothing is written
       vec3 fcT, fcB, fcIn; vec4 fcM; vec2 fcP;
-      vec4 fcPic(float i, vec2 uv){ uv = clamp(uv, .006, .994); return textureGrad(uAtlas, vec2((mod(i, 2.) + uv.x) * .5, 1. - (floor(i * .5) + 1. - uv.y) * .25), dFdx(fcP) * vec2(.5 / uRoom.x, 0.) + dFdy(fcP) * vec2(0., 0.), dFdy(fcP) * vec2(0., .25 / uRoom.y)); }`)
+      vec4 fcPic(float i, vec2 uv){ uv = clamp(uv, .006, .994); return textureGrad(uAtlas, vec2((mod(i, 2.) + uv.x) * .5, 1. - (floor(i * .5) + 1. - uv.y) / 9.), dFdx(fcP) * vec2(.5 / uRoom.x, 0.) + dFdy(fcP) * vec2(0., 0.), dFdy(fcP) * vec2(0., 1. / 9. / uRoom.y)); }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
       fcP = vMapUv * uSize; fcM = texture2D(roughnessMap, vRoughnessMapUv); fcIn = vec3(1.);
       vec3 fcQ0 = dFdx(-vViewPosition), fcQ1 = dFdy(-vViewPosition), fcN = normalize(vNormal); vec2 fcS0 = dFdx(fcP), fcS1 = dFdy(fcP);
@@ -1415,14 +1445,14 @@ function facadeNew({w, h, style='tile', shop, shopColor='#1d232b', sub, lit=.35,
         vec3 v = normalize(-vViewPosition), d = vec3(dot(v, fcT), dot(v, fcB), max(dot(v, -fcN), .02));
         float id = floor(fcP.x / uRoom.x), D = 3.4; vec3 p = vec3(fcP.x - id * uRoom.x, fcP.y, 0.);
         float tx = ((d.x > 0. ? uRoom.x : 0.) - p.x) / (abs(d.x) < 1e-4 ? 1e-4 : d.x), ty = ((d.y > 0. ? uRoom.y : 0.) - p.y) / (abs(d.y) < 1e-4 ? 1e-4 : d.y), tz = D / d.z;
-        vec3 q = p + d * min(tx, min(ty, tz)); float fl = mod(id, 2.); vec2 back = vec2(q.x / uRoom.x, q.y / uRoom.y); back.x = mix(back.x, 1. - back.x, fl);
+        vec3 q = p + d * min(tx, min(ty, tz)); float fl = mod(id, 2.) * uTurn; vec2 back = vec2(q.x / uRoom.x, q.y / uRoom.y); back.x = mix(back.x, 1. - back.x, fl);
         vec3 c;
         if(tz <= tx && tz <= ty) c = fcPic(uRoom.z, back).rgb;
-        else if(tx < ty) c = fcPic(uRoom.z == 0. ? 5. : uRoom.z, vec2(q.z / D * .8 + .1, q.y / uRoom.y)).rgb * .8;
+        else if(tx < ty) c = fcPic(uRoom.z == 0. ? 5. : uRoom.z, vec2((d.x > 0. ? 1. - q.z / D : q.z / D) * .8 + .1, q.y / uRoom.y)).rgb * .8;   // so that writing reads the right way round on both walls
         else if(d.y > 0.){ vec2 l = abs(fract(vec2(q.x / uRoom.x * 3., q.z / D * 3.)) - .5); c = mix(vec3(.72, .69, .64), vec3(2.6, 2.3, 1.8), step(max(l.x, l.y * .7), .11)); }
         else c = vec3(.42, .33, .25) * (.82 + .18 * step(.03, fract(q.x * 5.)));
         c *= 1. - .4 * q.z / D; c *= .75 + .25 * smoothstep(0., .5, q.y);
-        vec3 n = p + d * (.75 / d.z); if(n.x > 0. && n.x < uRoom.x && n.y > 0. && n.y < uRoom.y){ vec4 s = fcPic(uFront, vec2(n.x / uRoom.x, n.y / uRoom.y)); c = mix(c, s.rgb, s.a); }
+        vec3 n = p + d * (.75 / d.z); if(uFront >= 0. && n.x > 0. && n.x < uRoom.x && n.y > 0. && n.y < uRoom.y){ vec4 s = fcPic(uFront, vec2(n.x / uRoom.x, n.y / uRoom.y)); c = mix(c, s.rgb, s.a); }
         fcIn = c * 1.5; diffuseColor.rgb = c * .5;
       }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
