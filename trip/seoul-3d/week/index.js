@@ -2,11 +2,6 @@
 // so without the flag the three-day trip is exactly what it was. Rules shared with the page:
 //   · S.week says that this run goes on after day 3; S.wk holds what was done in each scene of this visit
 //   · a scene may only speak lines of lines.js
-import { line as L } from './lines.js';
-import { makeKit } from './kit.js';
-import { gyeongjuScenes } from './gyeongju.js';
-import { busanScenes } from './busan.js';
-import { yeosuScenes } from './yeosu.js';
 
 export const WEEK_DAYS = {4:['ktx', 'gyeongju', 'wolji'], 5:['haeundae', 'jagalchi'], 6:['wbus', 'yeosu', 'yeosunight'], 7:['back']};
 export const WEEK_SCENES = Object.values(WEEK_DAYS).flat();
@@ -22,6 +17,11 @@ export const DAY_TEXT = {
 export function install(K){
   Object.assign(K.NAMES, WEEK_NAMES);
   for(const [d, ids] of Object.entries(WEEK_DAYS)) K.DAY_FIRST[d] = ids[0];
+}
+
+/** the scenes themselves: with ?flow=1 they come after the first scene is on the screen, or when one is needed */
+export async function loadScenes(K){
+  const [{line:L}, {makeKit}, {gyeongjuScenes}, {busanScenes}, {yeosuScenes}] = await Promise.all([import('./lines.js'), import('./kit.js'), import('./gyeongju.js'), import('./busan.js'), import('./yeosu.js')]);
   const W = makeKit(K), ctx = {K, W, L};
   gyeongjuScenes(ctx); busanScenes(ctx); yeosuScenes(ctx);
   for(const id of [...WEEK_SCENES, ...Object.keys(WEEK_PARTS)]){ const l = K.LEVELS[id], build = l.build; l.build = function(){ build.call(this); W.flatten(K.LR); }; }

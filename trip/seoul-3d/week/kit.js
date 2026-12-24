@@ -42,7 +42,7 @@ export function makeKit(K){
   W.sea = (A, {x=0, z=0, w=1600, d=1600, y=-1.2, color=0x1c5468, sun=0xfff0d0, wave=1.2, size=.7}={}) => {
     let m;
     if(QS().water){
-      const n = QS().key === 'high' ? 512 : 256;
+      const n = QS().key === 'high' || QS().key === 'plus' ? 512 : 256;
       m = new K.Water(new THREE.PlaneGeometry(w, d), {textureWidth:n, textureHeight:n, waterNormals:K.getTex('water').normalMap, clipBias:.003, sunDirection:K.SUN.clone(), sunColor:sun, waterColor:color, distortionScale:wave, fog:true, alpha:1});
       m.material.uniforms.size.value = size; m.position.set(x, y, z); K.LR.add(m); markDyn(m); m.userData.noAO = true;
       // the mirror image leaves people and small things out: nobody misses them in the waves, and it nearly halves the drawing

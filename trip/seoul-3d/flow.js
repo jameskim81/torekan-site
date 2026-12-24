@@ -1,0 +1,64 @@
+// ?flow=1 (flag tripFlow): each scene fetches only the photographs it shows, the next scene's are fetched while the player walks
+// around, and phones that keep up get a sharper picture. No rendering here, so the rules can be tested (src/lib/tripFlow.test.ts).
+
+/* which photographed surfaces a scene shows (names of photo/photo.js). A surface missing here still comes, a moment later:
+   the drawn one stands in until it has arrived. */
+export const SCENE_PHOTOS = {
+  airport:'concrete', arexGeneral:'grass concrete granite asphalt', arexExpress:'grass concrete granite asphalt', seoul:'granite wood', line4:'concrete granite', bus:'asphalt concrete grass pavers', taxi:'asphalt concrete grass pavers',
+  myeongdong:'granite pavers concrete wood asphalt', seongsu:'concrete brick wood asphalt', hangang:'grass asphalt pavers concrete wood', gyeongbok:'pavers concrete granite asphalt ashlar wood', bukchon:'pavers wood concrete asphalt granite',
+  gwangjang:'concrete wood', ddp:'granite concrete wood asphalt', hongdae:'concrete pavers brick asphalt', namsan:'pavers concrete wood granite', jjimjil:'wood', depart:'wood', room:'wood',
+  ktx:'granite concrete pavers wood', ktxRide:'concrete grass asphalt granite', gyeongju:'grass pavers sand wood asphalt granite concrete', wolji:'grass granite sand pavers wood', haeundae:'sand concrete pavers granite wood asphalt', haeundaeRide:'wood concrete grass',
+  jagalchi:'concrete pavers wood', gamcheon:'pavers concrete granite wood', wbus:'granite concrete asphalt', wbusRide:'concrete grass asphalt', wbusStop:'pavers concrete asphalt', yeosu:'grass granite concrete pavers asphalt', yeosunight:'pavers granite concrete asphalt wood',
+  back:'concrete granite pavers', backRide:'concrete grass granite asphalt',
+};
+
+/* the airport opens first, so it waits only for its hall: the street outside its windows (about 1% of the picture) follows at once */
+export const SOON_PHOTOS = {airport:'granite asphalt pavers wood'};
+
+/* the photographed light behind each preset: the same choice as realLight() in photo/photo.js */
+export const LIGHT = {day:'day', sea:'city', ride:'city', sunset:'sunset', dusk:'dusk', rain:'night', night:'night', indoor:'indoor', station:'station', tunnel:'station'};
+export const lightFile = (key, env) => LIGHT[key] || (env.night ? 'night' : env.type === 'room' ? 'indoor' : 'day');
+
+/* ---------- picture quality in 自動 ---------- */
+export const TIERS = ['low', 'mid', 'plus', 'high'];
+const KEEP = 14 * 24 * 3600 * 1000;   // a limit found on a hot day is forgotten after two weeks
+
+/** what this device managed last time; a phone starts in the middle, a computer at the top */
+export function startTier(saved, mobile, now){
+  const fresh = {tier:mobile ? 'mid' : 'high', cap:'high', at:now};
+  if(!saved || typeof saved !== 'object' || !TIERS.includes(saved.tier) || !TIERS.includes(saved.cap) || !(now - saved.at < KEEP)) return fresh;
+  return {tier:saved.tier, cap:saved.cap, at:saved.at};
+}
+/** after a few seconds of measuring: smooth → one step up (never above what was too much before), jerky → one step down and stay below */
+export function nextTier(auto, fps, now){
+  const i = TIERS.indexOf(auto.tier), least = i >= 2 ? 42 : 30;
+  if(fps < least && i > 0) return {tier:TIERS[i - 1], cap:TIERS[i - 1], at:now};
+  if(fps >= 54 && i < TIERS.indexOf(auto.cap)) return {...auto, tier:TIERS[i + 1]};
+  return auto;
+}
+
+/* ---------- photographs, one kind at a time ---------- */
+/** `load(kind)` gives the maps of a kind, `light(file)` puts a light into the browser's cache, `into` is where finished kinds go */
+export function photoShelf({load, light, into}){
+  const asked = new Map(), waiting = new Map();
+  const once = (key, get) => {
+    // a failed one is forgotten, so the next scene that wants it tries again
+    if(!asked.has(key)) asked.set(key, get().catch(() => { asked.delete(key); }));
+    return asked.get(key);
+  };
+  const kind = k => once(k, () => load(k).then(maps => { into[k] = maps; for(const use of waiting.get(k) || []) use(maps); waiting.delete(k); }));
+  return {
+    /** resolves when everything the scene shows has arrived, or after `ms`: a slow line never keeps the player waiting longer */
+    scene(id, file, ms = 5000){
+      const all = (SCENE_PHOTOS[id] || '').split(' ').filter(Boolean).map(kind);
+      if(file) all.push(once('light ' + file, () => light(file)));
+      return Promise.race([Promise.all(all), new Promise(r => setTimeout(r, ms))]).then(() => {});
+    },
+    /** a surface was drawn before its photograph came: swap it when it does. Shared materials ask long before anyone sees them, so asking fetches nothing by itself */
+    watch(k, use){ if(into[k]) return; if(!waiting.has(k)) waiting.set(k, []); waiting.get(k).push(use); },
+    /** the rest of the scene on the screen */
+    async soon(id){ for(const k of (SOON_PHOTOS[id] || '').split(' ').filter(Boolean)) await kind(k); },
+    /** what was drawn but is in no scene's list */
+    rest(){ return Promise.all([...waiting.keys()].map(kind)).then(() => {}); },
+  };
+}
