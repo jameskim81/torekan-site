@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ソウル旅リハーサル</title>
 <script type="importmap">
-{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./errands.js":"./errands.js?v=dbf5cbad86","./flow.js":"./flow.js?v=f9c2bfea02","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/factory.js":"./photo/factory.js?v=5b6e27679b","./photo/harbor.js":"./photo/harbor.js?v=02f9888400","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/parts.js":"./photo/parts.js?v=fbc57efb60","./photo/photo.js":"./photo/photo.js?v=c6e2846fb2","./photo/summit.js":"./photo/summit.js?v=c030703801","./photo/town.js":"./photo/town.js?v=746063786d","./photo/youth.js":"./photo/youth.js?v=d757f0c883","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=8950dd6660","./week/gyeongju.js":"./week/gyeongju.js?v=a11263e444","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=257bbe553d","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=3ff4ca7b82"}}
+{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./errands.js":"./errands.js?v=dbf5cbad86","./flow.js":"./flow.js?v=f9c2bfea02","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/factory.js":"./photo/factory.js?v=5b6e27679b","./photo/hanok.js":"./photo/hanok.js?v=0d205ee8d8","./photo/harbor.js":"./photo/harbor.js?v=02f9888400","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/parts.js":"./photo/parts.js?v=fbc57efb60","./photo/photo.js":"./photo/photo.js?v=c6e2846fb2","./photo/summit.js":"./photo/summit.js?v=c030703801","./photo/town.js":"./photo/town.js?v=746063786d","./photo/youth.js":"./photo/youth.js?v=d757f0c883","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=8950dd6660","./week/gyeongju.js":"./week/gyeongju.js?v=a11263e444","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=257bbe553d","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=3ff4ca7b82"}}
 </script>
 <!-- asked for at once instead of one after another as each file names the next -->
 <link rel="modulepreload" href="./three-0.165.0/three.module.min.js" crossorigin>
@@ -500,6 +500,7 @@ import {harborKit} from './photo/harbor.js';
 import {summitKit} from './photo/summit.js';
 import {youthKit} from './photo/youth.js';
 import {factoryKit} from './photo/factory.js';
+import {hanokKit} from './photo/hanok.js';
 import {lightFile, nextTier, photoShelf, startTier, SURFACES, surfaceFiles, TIERS} from './flow.js';
 import {Water} from 'three/addons/objects/Water.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -520,7 +521,7 @@ const GUIDE = new URLSearchParams(location.search).get('map') === '1';
 const FLOW = new URLSearchParams(location.search).get('flow') === '1';
 /* ?hd=1 (flag tripDetail): surfaces of their own for each neighbourhood, twice as fine from 中＋ up; needs ?flow=1 and ?real=1 */
 const DETAIL = FLOW && REAL && new URLSearchParams(location.search).get('hd') === '1';
-/* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台, 3 and 麗水, 4 and 南山, 5 and 弘大, 6 and 聖水. FRONT is the kit while such a place is being built */
+/* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台, 3 and 麗水, 4 and 南山, 5 and 弘大, 6 and 聖水, 7 and 北村〜益善洞. FRONT is the kit while such a place is being built */
 const TOWN_STEP = DETAIL ? Number(new URLSearchParams(location.search).get('town')) || 0 : 0;
 let FRONT = null, FRONT_N = 0;
 /* two places may name a part alike (a road, a station): each gets the kit as it was when that place was made, never a later one */
@@ -1597,6 +1598,7 @@ towns(3, () => harborKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, per
 towns(4, () => summitKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, markDyn, noise:vnoise, KO, tree, pine:TOWN.pine, STEEL, DARK, GLASS, GLASS_TINT, batch:TOWN.batch, ground:TOWN.ground, spire:TOWN.tower, root:() => LR}));
 towns(5, () => youthKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, GLASS_TINT, tree, building, batch:TOWN.batch, root:() => LR}));
 towns(6, () => factoryKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, GLASS_TINT, leafyCrown, tree, building, batch:TOWN.batch, root:() => LR}));
+towns(7, () => hanokKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, GLASS_TINT, leafyCrown, tree, building, hanokRoof:(...a) => hanokRoof(...a), batch:TOWN.batch, root:() => LR}));
 function PBR_lazy(color){ return new THREE.MeshStandardMaterial({color, roughness:.95}); }
 keepMats.add(FOLIAGE); keepMats.add(BARK);
 /* a cut-out plant material: both sides keep the normal they were given (three.js turns the back side's normal over,
@@ -6316,7 +6318,7 @@ LEVELS.gyeongbok = {
     if(!s.photo) return '奥の勤政殿（근정전）の前で、写真を頼む';
     return '右の門から北村（북촌）へ歩く';
   },
-  target(){ const s = S.gb; if(!s.inside) return s.hanbok || s.ticket ? [0, 0, 2] : [-17.6, 0, 22]; if(!s.photo) return [3.4, 0, -72.2]; return [19.4, 0, -66]; },
+  target(){ const s = S.gb; if(!s.inside) return s.hanbok || s.ticket ? [0, 0, 2] : [-18.4, 0, 24.2]; if(!s.photo) return [3.4, 0, -72.2]; return [19.4, 0, -66]; },
   bounds(){ return [-23.5, 23.5, -86.8, 36.4]; },
   navAvoid(){ return [[GB_CEREMONY[0] - .6, GB_CEREMONY[1] + .6, GB_CEREMONY[2] - .6, GB_CEREMONY[3] + .6]]; },
   after(np, p){
@@ -6434,7 +6436,8 @@ function bkHouse(A, s, z, len, o={}){
   hanokHall(s * 8.2, z, len - 1.2, 5.4, {ry:s > 0 ? -Math.PI/2 : Math.PI/2, h:2.7});
 }
 function bkLantern(x, y, z){ add(new THREE.CylinderGeometry(.11, .11, .3, 10), glowC(pick(['#e24b4b', '#3d6fd6']), .9), x, y, z); add(new THREE.CylinderGeometry(.008, .008, .3, 4), BLACK, x, y + .3, z); }
-function bkBuild(A){
+/* B = the parts of photo/hanok.js when this place is rebuilt with depth; the walls, stops and people stay where they are */
+function bkBuild(A, B){
   A.rects = []; A.circles = [];
   /* ground */
   townGround(-60);
@@ -6444,19 +6447,24 @@ function bkBuild(A){
   floorPBR(7.2, 45, 0, 0, -68.6, 'pavers', 3.5, {color:'#c9c2b6'});
   floorPBR(3.8, 40, 0, 0, -110, 'pavers', 2, {color:'#b3aca0'});
   /* A · Bukchon hanok village */
-  for(const [z, len, gate] of [[2, 11, 1.5], [-10, 11, -2], [-22, 11, 1], [-34, 11, -1.5]]){ bkHouse(A, -1, z, len, {gate}); bkHouse(A, 1, z - 1, len, {gate:-gate}); }
+  for(const [z, len, gate] of [[2, 11, 1.5], [-10, 11, -2], [-22, 11, 1], [-34, 11, -1.5]])for(const [s, c, g] of [[-1, z, gate], [1, z - 1, -gate]]){
+    if(!B){ bkHouse(A, s, c, len, {gate:g}); continue; }
+    B.house(s, c, len, g, Math.round(-z/6) + (s > 0 ? 1 : 0)); const x = s*3.2, gz = c + g;
+    A.rects.push([x - .3, x + .3, c - len/2, gz - .8], [x - .3, x + .3, gz + .8, c + len/2], [x - .3, x + .3, gz - .85, gz + .85]);
+  }
   tiledWall(A, -3.2, 7.6, 3.2, 7.6, 2.1, {t:.5, opt:{color:'#cfc6b4'}});
   A.guide = idlePerson(2.3, 0, -3.5, -Math.PI * .6, {top:'#f2c230', bottom:'#2b2f36', hair:HAIRS[0], skin:SKINS[0], hairStyle:'short', fem:false, height:1.72, vest:'#f2c230', cap:'#f2c230'});
   { const st = add(box(.05, 1.2, .05), DARK, 1.75, .9, -3.2, LR); face(signCanvas(256, 256, '#f2c230', [['쉿!', 110, '#1b2230', 120], ['조용히', 56, '#1b2230', 200]]), .5, .5, 1.75, 1.6, -3.14, 0); }
   noticeBoard(A, 2.55, -11, -Math.PI/2, signCanvas(512, 384, '#f4efe2', [['북촌 특별관리지역', 44, '#8a2a20', 64], ['레드존', 60, '#c62828', 140], ['관광객 방문 시간', 38, '#1b2230', 206], ['10:00 ~ 17:00', 64, '#1b2230', 282], ['주민이 살고 있어요 · 조용히', 30, '#1b2230', 344]]), 1.2, .9);
   mountain(-60, 140, 130, 60, '#6b8a67');
+  if(B){ B.ends(); mountain(-20, -470, 190, 74, '#5f7d5c'); B.tower(-20, 62, -440); B.pots([[-2.72, 4.2, 3], [2.72, -7.4, 3], [-2.72, -17.8, 4], [2.72, -28, 3], [-2.72, -31, 3]]); B.street(); for(const [x, z, k] of [[-3.05, -50, 'brush'], [3.05, -66, 'fan'], [-3.05, -84, 'bowl'], [3.05, -81, 'bowl'], [-3.05, -70, 'fan']]) B.stand(x, z, k); }
   /* crossing (Anguk) */
   for(const sx of [-1, 1]){ trafficLight(sx * 3.7, -39.8, sx > 0 ? Math.PI : 0, true); A.rects.push([sx * 3.7 - .2, sx * 3.7 + .2, -40, -39.6]); }
   A.cars = []; for(const [x, v, c] of [[-26, 7, '#d8dde2'], [20, -6, '#e86a1f']]){ const k = car(c, 'sedan'); k.position.set(x, 0, v > 0 ? -44.4 : -42); k.rotation.y = v > 0 ? 0 : Math.PI; k.userData.v = v; LR.add(k); A.cars.push(k); }
   A.rects.push([-40, -3.6, -46.6, -40], [3.6, 40, -46.6, -40]);
   noticeBoard(A, -3.1, -47.4, Math.PI/2, signCanvas(512, 256, '#4a3426', [['인사동길 ↓', 70, '#fff', 110], ['Insadong · 仁寺洞', 34, '#f1e4cf', 190]]), 1.3, .65);
   /* B · Insadong street */
-  mdRoom(A, BK_TEA, {floor:['wood', 1.4, {color:'#b98d62'}], wall:'#efe6d3', light:'#ffdcae', upper:5, style:'tile', sign:shopSign('전통찻집 다향', 'TEA HOUSE · 伝統茶', '#4a3426', '#f6e7c8')});
+  mdRoom(A, BK_TEA, {floor:['wood', 1.4, {color:'#b98d62'}], wall:'#efe6d3', light:'#ffdcae', upper:5, style:'tile', name:['전통찻집 다향', 'TEA HOUSE · 伝統茶', '#4a3426'], ceil:B && '#efe4cc', sign:shopSign('전통찻집 다향', 'TEA HOUSE · 伝統茶', '#4a3426', '#f6e7c8')});
   for(const b of [
     {x:-8.2, z:-50.2, w:7.4, s:-1, shop:'붓과 종이', sub:'筆 · 韓紙', c:'#5d4037', h:7},
     {x:-8.2, z:-71, w:13.6, s:-1, shop:'쌈지마당', sub:'CRAFT MALL · 工芸', c:'#2e7d5b', h:10},
@@ -6467,19 +6475,23 @@ function bkBuild(A){
   ]){ building({x:b.x, z:b.z, w:b.w, d:9.2, h:b.h, ry:b.s < 0 ? Math.PI/2 : -Math.PI/2, style:'tile', shop:b.shop, sub:b.sub, shopColor:b.c, lit:.2, roof:'#4a4f55'}); A.rects.push([b.s < 0 ? -13 : 3.6, b.s < 0 ? -3.6 : 13, b.z - b.w/2, b.z + b.w/2]); }
   for(const [x, z] of [[-3.0, -52], [3.0, -60], [-3.0, -78], [3.0, -86]]){ tree(x, z, {h:4.6, kind:'ginkgo', scale:.75}); A.circles.push([x, z, .4]); }
   // the seal (도장) stall
+  if(B) B.sealStall(); else {
   add(box(1.8, .9, .8), PBR('wood', 1.2, {color:'#8e6a4a'}), 2.9, .45, -74, LR, true); add(box(1.9, .05, .9), std('#5d4037', .6), 2.9, .93, -74);
   for(let i=0;i<8;i++) add(new THREE.CylinderGeometry(.035, .035, .16, 8), std(pick(['#c62828', '#3e2723', '#d9c9a8', '#2e5fa8']), .5), 2.2 + i*.2, 1.04, -74 + (i%2)*.2 - .1, LR, true);
   hanokRoof(2.0, 1.1, 2.9, 2.3, -74, 0, {over:.35, rise:.35}); for(const sx of [-.9, .9]) add(box(.07, 2.3, .07), WOOD_DARK, 2.9 + sx, 1.15, -74.4, LR, true);
+  }
   face(signCanvas(512, 160, '#c62828', [['수제 도장', 80, '#fff', 86], ['한글 이름 · ハングルのはんこ', 32, '#ffe0db', 138]]), 1.8, .56, 2.9, 2.0, -73.4, 0);
   A.sealMan = idlePerson(2.9, 0, -74.9, 0, {top:'#3e2723', bottom:'#2b2f36', hair:'#8c8c8c', skin:SKINS[0], hairStyle:'short', fem:false, height:1.68, glasses:true});
   A.rects.push([1.9, 3.6, -75.4, -73.5]);
   // tea house interior: a raised wooden floor (좌식) with low tables, the counter
+  if(B) B.tea(); else {
   boxPBR(4.6, .32, 8.6, -9.0, .16, -59, 'wood', 1.6, {color:'#a37850'}, LR, true);
   for(const z of [-62, -59, -56]){ add(box(.9, .28, .7), std('#5d4037', .6), -9.4, .46, z, LR, true); for(const dz of [-.55, .55]) add(new THREE.CylinderGeometry(.24, .24, .06, 14), std(pick(['#b03a2e', '#2e5fa8', '#c9a54a']), .8), -9.4, .36, z + dz); }
+  }
   A.teaGuests = [idlePerson(-9.4, .3, -62.6, 0, {pose:'sit'}), idlePerson(-9.4, .3, -55.4, Math.PI, {pose:'sitPhone'})];
   add(box(.6, .5, .9), std('#3e2723', .7), -6.6, .25, -57.0, LR, true);   // shoe shelf
   for(let i=0;i<3;i++) add(box(.22, .1, .12), std(pick(['#1b1b1d', '#f0f0ee', '#8a5a3a']), .6), -6.6, .56, -57.3 + i*.3);
-  add(box(.8, 1.0, 2.2), PBR('wood', 1.2, {color:'#6d4c41'}), -4.6, .5, -62.4, LR, true); A.rects.push([-5.1, -4.1, -63.6, -61.2]);
+  if(!B) add(box(.8, 1.0, 2.2), PBR('wood', 1.2, {color:'#6d4c41'}), -4.6, .5, -62.4, LR, true); A.rects.push([-5.1, -4.1, -63.6, -61.2]);
   A.teaStaff = idlePerson(-4.5, 0, -63.6, Math.PI * .9, {top:'#f1ece1', bottom:'#4a3426', hair:HAIRS[0], skin:SKINS[1], hairStyle:'bun', fem:true, height:1.6, apron:'#4a3426'});
   if(QS.dust) makeSteam(-4.6, 1.1, -62.0);
   A.rects.push([-11.4, -6.7, -63.4, -54.6]);   // the raised floor is only for sitting (the scene seats you)
@@ -6487,9 +6499,10 @@ function bkBuild(A){
   A.rects.push([-13, -1.85, -92.5, -88.5], [1.85, 13, -92.5, -88.5]);
   face(signCanvas(512, 200, '#2b2f36', [['익선동 한옥거리', 62, '#fff', 90], ['Ikseon-dong · 益善洞', 32, '#cfd8dc', 160]]), 2.6, 1.0, 0, 3.4, -90.4, 0); add(box(3.7, .16, .16), WOOD_DARK, 0, 2.8, -90.5); for(const sx of [-1.8, 1.8]) add(box(.16, 2.9, .16), WOOD_DARK, sx, 1.45, -90.5, LR, true);
   /* C · Ikseon-dong hanok alley */
-  mdRoom(A, BK_CAFE, {floor:['wood', 1.4, {color:'#c9a27a'}], wall:'#f3ece0', light:'#ffd9a8', upper:1.2, h:3.0, style:'tile', sign:shopSign('한옥카페 온기', 'HANOK CAFE · 수플레', '#3e2723', '#f3e3c3')});
+  mdRoom(A, BK_CAFE, {floor:['wood', 1.4, {color:'#c9a27a'}], wall:'#f3ece0', light:'#ffd9a8', upper:1.2, h:3.0, style:'tile', name:['한옥카페 온기', 'HANOK CAFE · 수플레', '#3e2723'], ceil:B && '#efe4cc', sign:shopSign('한옥카페 온기', 'HANOK CAFE · 수플레', '#3e2723', '#f3e3c3')});
   hanokRoof(12, 8, 5.8, 5.25, -110, Math.PI/2, {over:.5, rise:1.2});
   for(const [s, z, len, name, sub, c] of [[-1, -98, 12, '만두집 창', 'MANDU · 餃子', '#b03a2e'], [-1, -111, 12, '경양식 1920', 'RETRO DINER', '#2e5fa8'], [-1, -123, 10, '소품 가게', 'GOODS', '#6a3fa0'], [1, -97.2, 13, '찻집 뜰안', 'TEA', '#2e7d5b'], [1, -122.4, 12, '한옥 빵집', 'BAKERY · 소금빵', '#a1887f']]){
+    if(B){ B.shopfront(s, z, len, name, sub, c, Math.round(-z)); A.rects.push([s*1.9 - .25, s*1.9 + .25, z - len/2, z + len/2]); B.lanterns([0, 1, 2].map(i => [s*1.36, 2.42, z - len/2 + 1.5 + i*(len - 3)/2])); continue; }
     const x = s * 1.9; tiledWall(A, x, z - len/2, x, z + len/2, 2.3, {t:.4, kind:'concrete', opt:{color:'#efe6d6'}}); add(box(.46, .5, len), WOOD_DARK, x, .25, z); for(let i=0;i<=Math.round(len / 2);i++) add(box(.48, 2.3, .12), WOOD_DARK, x, 1.15, z - len/2 + i * (len / Math.round(len / 2)));
     hanokRoof(len, 5.5, s * 5, 2.9, z, Math.PI/2, {over:.4, rise:.9}); add(box(5.4, .6, len), PLASTER, s * 4.9, 2.6, z);
     face(shopSign(name, sub, c), Math.min(3.2, len * .5), .62, s * 1.66, 2.0, z, s > 0 ? -Math.PI/2 : Math.PI/2);
@@ -6499,12 +6512,12 @@ function bkBuild(A){
   add(box(.08, 1.15, .08), DARK, 1.55, .58, -107.6, LR, true); const tb = add(box(.04, .34, .5), glowC('#e8f1ff', 1.2), 1.52, 1.25, -107.6); tb.rotation.z = .2;
   face(signCanvas(256, 96, '#1b1b1d', [['웨이팅 등록', 44, '#fff', 62]]), .5, .19, 1.5, 1.6, -107.6, -Math.PI/2);
   A.queue = []; for(let i=0;i<4;i++) A.queue.push(idlePerson(1.35, 0, -106.2 + i * .9, Math.PI, {pose:i % 2 ? 'phone' : null}));
-  add(box(2.6, 1.0, .8), std('#f1ece4', .5), 8.2, .5, -106, LR, true); add(box(2.7, .06, .9), PBR('wood', 1.2, {color:'#5d4037'}), 8.2, 1.03, -106); A.rects.push([6.8, 9.6, -106.5, -105.5]);
+  if(B) B.cafe(); else { add(box(2.6, 1.0, .8), std('#f1ece4', .5), 8.2, .5, -106, LR, true); add(box(2.7, .06, .9), PBR('wood', 1.2, {color:'#5d4037'}), 8.2, 1.03, -106); } A.rects.push([6.8, 9.6, -106.5, -105.5]);
   A.cafeStaff = idlePerson(8.2, 0, -105.2, Math.PI, {top:'#f2f2f0', apron:'#3e2723', bottom:'#1b2230', hair:HAIRS[2], skin:SKINS[0], hairStyle:'pony', fem:true, height:1.64});
   A.doorStaff = idlePerson(1.3, 0, -112.4, -Math.PI/2, {top:'#f2f2f0', apron:'#3e2723', bottom:'#1b2230', hair:HAIRS[0], skin:SKINS[1], hairStyle:'short', fem:false, height:1.74});
   for(const [x, z] of [[4.6, -113.6], [7.4, -113.2], [5.0, -109.4]]){ add(new THREE.CylinderGeometry(.42, .42, .04, 18), PBR('wood', 1.2, {color:'#8d6e63'}), x, .72, z, LR, true); add(new THREE.CylinderGeometry(.05, .05, .7, 8), DARK, x, .36, z); A.circles.push([x, z, .5]); const c = idlePerson(x + .7, 0, z, -Math.PI/2, null); c.userData.pose = pick(['sitPhone', 'sit']); }
   /* Jongno 3-ga station, exit 4 */
-  boxPBR(3.4, .3, 2.6, 0, 2.8, -129.4, 'concrete', 1.5, {color:'#e8ebee'}, LR, true); for(const sx of [-1.5, 1.5]) add(box(.14, 2.8, .14), STEEL, sx, 1.4, -128.3, LR, true);
+  if(B) B.station(); else boxPBR(3.4, .3, 2.6, 0, 2.8, -129.4, 'concrete', 1.5, {color:'#e8ebee'}, LR, true); for(const sx of [-1.5, 1.5]) add(box(.14, 2.8, .14), STEEL, sx, 1.4, -128.3, LR, true);
   face(canvasTex(512, 128, (g)=>{ g.fillStyle = '#ffffff'; g.fillRect(0,0,512,128); lineBadge(g, 50, 64, '1', '#0d3692', 36); lineBadge(g, 130, 64, '3', '#ef7c1c', 36); lineBadge(g, 210, 64, '5', '#996cac', 36); g.fillStyle = '#1b2230'; g.font = `900 46px ${KO}`; g.fillText('종로3가역', 262, 60); g.font = `700 28px ${KO}`; g.fillText('4번 출구', 264, 102); }), 3.0, .75, 0, 2.2, -128.05, 0);
   /* people */
   wander({x:[-2.2, 2.2], z:[-38, 4], y:0}, 6).forEach(v => { if(v.userData.fem && Math.random() < .6) wearHanbok(v); });
@@ -6522,7 +6535,7 @@ LEVELS.bukchon = {
     {id:'bk_tea', title:'靴をぬいで座敷でお茶を飲む', hint:'전통찻집 다향', done:()=> !!S.bk.tea && !S.bk.shoeMiss},
     {id:'bk_wait', title:'番号なしでウェイティング登録', hint:'店員に「한국 번호가 없어요」', done:()=> !!S.bk.wait && !S.bk.phoneMiss}
   ],
-  build(){ bkBuild(this); },
+  build(){ rebuilt(7, B => bkBuild(this, B)); },
   spawn(){ S.lvl = 'G'; S.bk = {}; if(S.hanbok != null) wearHanbok(player, HANBOK_SETS[S.hanbok]); return {pos:V(0, 0, 5.4), face:V(0,0,-1), suitcase:false, pose:'free'}; },
   ceil(x, z){ return inRoom(BK_TEA, x, z) ? 3.15 : inRoom(BK_CAFE, x, z) ? 2.8 : 60; },
   objective(){
@@ -9024,11 +9037,13 @@ function autoBlocked(x, z, rects, circles, b){
   for(const [cx, cz, cr] of circles){ if(Math.hypot(x - cx, z - cz) < cr + r) return true; }
   return false;
 }
+/* people who stand still keep the player .48 m away (movePlayer), so the way leads round them; not round those one walks up to */
+const standing = p => npcs.filter(h => h.parent && h.userData.idle && !h.userData.ghost && Math.abs(h.position.y - p.y) < 1).map(h => [h.position.x, h.position.z, .16]);
 /* A* on a 0.5m grid around the player and the goal; returns smoothed waypoints, or null */
-function autoPath(gx, gz, M = 9){
+function autoPath(gx, gz, M = 9, people = true){
   const p = player.position, C = .5;
   const nav = LEVEL.nav ? LEVEL.nav() : null;
-  const rects = (nav ? nav.rects : (LEVEL.rects || []).concat(LEVEL.dynRects ? LEVEL.dynRects() : [])).slice(), circles = nav ? nav.circles : (LEVEL.circles || []);
+  const rects = (nav ? nav.rects : (LEVEL.rects || []).concat(LEVEL.dynRects ? LEVEL.dynRects() : [])).slice(), circles = (nav ? nav.circles : (LEVEL.circles || [])).concat(people ? standing(p).filter(c => Math.hypot(c[0] - gx, c[1] - gz) > 1.4) : []);
   const b0 = nav && nav.bounds ? nav.bounds : LEVEL.bounds ? (v => LEVEL.bounds(v)) : [-1e4, 1e4, -1e4, 1e4];
   if(LEVEL.navAvoid) rects.push(...LEVEL.navAvoid());
   const X0 = Math.min(p.x, gx) - M, Z0 = Math.min(p.z, gz) - M;
@@ -9039,7 +9054,7 @@ function autoPath(gx, gz, M = 9){
   let [si, sj] = cell(p.x, p.z), [ti, tj] = cell(gx, gz);
   free[sj*W + si] = 1;
   // the ◆ often sits on a counter or a gate: aim for the nearest open cell
-  if(!free[tj*W + ti]){ let best = null, bd = 1e9; for(let j = Math.max(0, tj - 6); j <= Math.min(H - 1, tj + 6); j++) for(let i = Math.max(0, ti - 6); i <= Math.min(W - 1, ti + 6); i++){ if(!free[j*W + i]) continue; const d = (i - ti)**2 + (j - tj)**2; if(d < bd){ bd = d; best = [i, j]; } } if(!best) return null; [ti, tj] = best; }
+  if(!free[tj*W + ti]){ let best = null, bd = 1e9; for(let j = Math.max(0, tj - 6); j <= Math.min(H - 1, tj + 6); j++) for(let i = Math.max(0, ti - 6); i <= Math.min(W - 1, ti + 6); i++){ if(!free[j*W + i]) continue; const d = (i - ti)**2 + (j - tj)**2; if(d < bd){ bd = d; best = [i, j]; } } if(!best) return people ? autoPath(gx, gz, M, false) : null; [ti, tj] = best; }
   const N = W * H, g = new Float32Array(N).fill(1e9), from = new Int32Array(N).fill(-1), shut = new Uint8Array(N), heap = [];
   const h = k => Math.hypot(k % W - ti, ((k / W) | 0) - tj);
   const push = (k, f) => { heap.push([f, k]); let c = heap.length - 1; while(c){ const pa = (c - 1) >> 1; if(heap[pa][0] <= heap[c][0]) break; [heap[pa], heap[c]] = [heap[c], heap[pa]]; c = pa; } };
@@ -9056,7 +9071,8 @@ function autoPath(gx, gz, M = 9){
       const ng = g[k] + (di && dj ? 1.414 : 1); if(ng < g[nk]){ g[nk] = ng; from[nk] = k; push(nk, ng + h(nk)); }
     }
   }
-  if(!found) return M < 20 ? autoPath(gx, gz, 28) : null;   // a wide detour (around a roped-off square, say): look again on a bigger map
+  if(!found && M < 20) return autoPath(gx, gz, 28, people);
+  if(!found) return people ? autoPath(gx, gz, 9, false) : null;   // a crowd fills the way: try to squeeze past, as before   // a wide detour (around a roped-off square, say): look again on a bigger map
   const pts = []; for(let k = t0; k !== -1; k = from[k]) pts.push([X0 + (k % W + .5) * C, Z0 + (((k / W) | 0) + .5) * C]);
   pts.reverse(); pts[0] = [p.x, p.z];
   // string-pull: keep only the corners we cannot see past
@@ -9082,11 +9098,13 @@ function autoGo(x, z, quiet){
   autoUI(); return true;
 }
 function autoStop(){ AUTO.path = null; tapRing.visible = false; cam.yawT = null; autoUI(); }
+/* does the ◆ stand where a button appears? then walk on until it does */
+const offers = ([x, z]) => spotList.some(s => { if((s.lvl && s.lvl !== S.lvl) || (s.when && !s.when())) return false; const [sx, sz] = spotPos(s); return Math.hypot(sx - x, sz - z) < s.r; });
 /* steer along the waypoints; false when there is nothing to do */
 function autoSteer(out, dt){
   const p = player.position, path = AUTO.path;
   while(AUTO.i < path.length && Math.hypot(path[AUTO.i][0] - p.x, path[AUTO.i][1] - p.z) < (AUTO.i === path.length - 1 ? .3 : .45)){ AUTO.i++; AUTO.best = 1e9; AUTO.stuck = 0; }
-  if(AUTO.i >= path.length || (AUTO.goalIsTarget && Math.hypot(AUTO.goal[0] - p.x, AUTO.goal[1] - p.z) < 1.25)){ autoStop(); return false; }
+  if(AUTO.i >= path.length || (AUTO.goalIsTarget && Math.hypot(AUTO.goal[0] - p.x, AUTO.goal[1] - p.z) < 1.25 && (curSpot || !offers(AUTO.goal)))){ autoStop(); return false; }
   const w = path[AUTO.i], dx = w[0] - p.x, dz = w[1] - p.z, d = Math.hypot(dx, dz);
   // wait at the curb for the green light / for the bike to pass
   if(LEVEL.navWait && LEVEL.navWait(p, w)){ AUTO.stuck = 0; if(!AUTO.waitMsg){ AUTO.waitMsg = true; toast('ちょっと待ってね', LEVEL_ID === 'myeongdong' ? '信号が青になるまで待とう' : '自転車が通りすぎるまで待とう', 1600); } return false; }
@@ -9108,7 +9126,7 @@ function autoUI(){
 autoBtn && autoBtn.addEventListener('click', () => {
   if(AUTO.path){ autoStop(); return; }
   const t = LEVEL && LEVEL.target && LEVEL.target(); if(!t) return;
-  if(autoGo(t[0], t[2])) AUTO.goalIsTarget = true;
+  if(autoGo(t[0], t[2])){ AUTO.goalIsTarget = true; if(offers(AUTO.goal)) AUTO.path.push(AUTO.goal); }   // the last steps lead up to the table or counter itself, until the button shows
 });
 /* a short tap on the street (not a drag) walks there */
 const tapDown = new Map(), _tray = new THREE.Raycaster(), _tplane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), _thit = V(0, 0, 0);
