@@ -7082,7 +7082,9 @@ LEVELS.hongdae = {
   spots(){ return [
     {x:-6.4, z:-12.4, r:1.6, label:'店員と話す', sub:'올리브 뷰티', run:()=>openDialog('hdBeauty')},
     {x:0, z:-23.6, r:1.6, label:'演奏を聞く', sub:'버스킹', when:()=> !S.hd.busk, run:()=>{ S.hd.busk = true; player.userData.pose = 'wave'; tone([659, 784, 880, 784], 'triangle', .2, .05); toast('짝짝짝! 앵콜!', '1曲終わって、みんなで拍手。「앵콜（アンコール）！」', 2600); learn(P('버스킹','ポスキン','路上公演（バスキング）')); learn(P('앵콜','エンコル','アンコール')); setTimeout(() => { if(player.userData.pose === 'wave') player.userData.pose = 'free'; }, 2400); }},
-    {x:5.2, z:-37.0, r:1.1, label:'両替機を使う', sub:'지폐 교환기', run:()=>{ if(S.won < 10000){ toast('지폐가 없어요', 'くずせるお札がない（1万ウォン札が必要）', 1600); return; } S.hd.changed = true; beepOK(); toast('천 원권 10장', '1万ウォン札を千ウォン札10枚にくずした', 1900); learn(P('지폐 교환기','チペ キョファンギ','両替機')); }},
+    /* with less than one note left there is no way to sing and no cash machine in the street: the same machine then pays out */
+    {x:5.2, z:-37.0, r:1.1, label:'ATMを使う', sub:'Global ATM', when:()=> S.won < 1000, run:()=>openPanel({...PANELS.atm, look:[5.2, -36.0]})},
+    {x:5.2, z:-37.0, r:1.1, when:()=> S.won >= 1000, label:'両替機を使う', sub:'지폐 교환기', run:()=>{ if(S.won < 10000){ toast('지폐가 없어요', 'くずせるお札がない（1万ウォン札が必要）', 1600); return; } S.hd.changed = true; beepOK(); toast('천 원권 10장', '1万ウォン札を千ウォン札10枚にくずした', 1900); learn(P('지폐 교환기','チペ キョファンギ','両替機')); }},
     {x:10.4, z:-39.5, r:1.5, label:'カラオケの機械', sub:'코인노래방', when:()=> !S.hd.sang, run:()=>openPanel(PANELS.hdCoin)},
     {x:3.3, z:-54.6, r:1.4, label:'屋台で買う', sub:'십원빵', run:()=>openDialog('hdSnack')},
     {x:0, z:-69.4, r:1.6, label:'駅へ（Nソウルタワーへ）', sub:'홍대입구역 3번 출구', run:()=>{ const s = S.hd; if(!s.bought){ toast('쇼핑 먼저!', 'まずはコスメ店で買い物', 1500); return; } if(!s.sang){ toast('노래방 먼저!', 'コインカラオケで1曲歌おう', 1600); return; } routeQuiz('toNamsan'); }}
@@ -7093,7 +7095,7 @@ LEVELS.hongdae = {
 };
 PANELS.hdCoin = {skin:'machine', eyebrow:'コインカラオケの機械（코인노래방）', look:[12.0, -39.5], start:'c1', screens:{
   c1:{title:P('요금을 넣어 주세요 · 1,000원 = 2곡','ヨグムル ノオ ジュセヨ','料金を入れてください · 1,000ウォン＝2曲'), sub:'この店の機械は千ウォン札だけ', cols:1, btns:[
-    {...P('천 원권 넣기','チョヌォンックォン ノキ','千ウォン札を入れる'), go:true, fn:()=>{ if(S.won < 1000){ beepNG(); toast('현금이 없어요', '現金がない…', 1400); return; } S.won -= 1000; refreshHUD(); beepOK(); return 'c2'; }},
+    {...P('천 원권 넣기','チョヌォンックォン ノキ','千ウォン札を入れる'), go:true, fn:()=>{ if(S.won < 1000){ beepNG(); toast('현금이 없어요', '現金がない。入口の機械で引き出そう', 2200); return; } S.won -= 1000; refreshHUD(); beepOK(); return 'c2'; }},
     {...P('만 원권 넣기','マヌォンックォン ノキ','1万ウォン札を入れる'), fn:()=>{ S.hd.billMiss = true; closeUI(); fail('coinNoBill'); }},
     {...P('취소','チュィソ','やめる'), to:'close', alt:true}]},
   c2:{title:P('곡을 선택하세요','コグル ソンテカセヨ','曲を選んでください'), sub:'日本の曲（J-POP）もたくさん入っています', cols:1, btns:[
