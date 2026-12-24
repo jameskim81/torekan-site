@@ -457,6 +457,7 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Sky} from 'three/addons/objects/Sky.js';
 import {REAL, PHOTO, loadPhotos, realEnvs, realLight, realShade} from './photo/photo.js';
 import {palaceKit} from './photo/palace.js';
+import {townKit} from './photo/town.js';
 import {lightFile, nextTier, photoShelf, startTier, SURFACES, surfaceFiles, TIERS} from './flow.js';
 import {Water} from 'three/addons/objects/Water.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -477,6 +478,9 @@ const GUIDE = new URLSearchParams(location.search).get('map') === '1';
 const FLOW = new URLSearchParams(location.search).get('flow') === '1';
 /* ?hd=1 (flag tripDetail): surfaces of their own for each neighbourhood, twice as fine from 中＋ up; needs ?flow=1 and ?real=1 */
 const DETAIL = FLOW && REAL && new URLSearchParams(location.search).get('hd') === '1';
+/* ?town=1: streets rebuilt with real depth, one neighbourhood after the other (needs the photo look). FRONT is the kit while such a street is being built */
+const TOWN_ON = DETAIL && new URLSearchParams(location.search).get('town') === '1';
+let FRONT = null, FRONT_N = 0;
 const NATURE = new URLSearchParams(location.search).get('look') === 'new';
 /* きょうのおつかい / わたしのへや (see the end of this script); '' is the trip itself */
 const MODE = (m => m === 'errand' || m === 'room' ? m : '')(new URLSearchParams(location.search).get('go'));
@@ -1430,16 +1434,18 @@ function facadeNew({w, h, style='tile', shop, shopColor='#1d232b', sub, lit=.35,
 /* sides of a building: the same wall in metres, not one flat colour */
 function buildingBox(w, h, d){ const g = ubox(w, h, d), uv = g.attributes.uv; for(let i = 16; i < 20; i++) uv.setXY(i, uv.getX(i)/w, uv.getY(i)/h); return g; }
 function mkC2(W, H){ const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')]; }
+const TOWN = TOWN_ON ? townKit({THREE, add, box, PBR, std, glowC, canvasTex, persistTex, keepMats, mergeGeometries, KO, STEEL, DARK, root:() => LR}) : null;
 function building({x, z, w, d, h, ry=0, style='tile', shop, shopColor, sub, lit, aptNo, roof='#8e959c', clutter=true, awning, parent}){
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; (parent || LR).add(g);
   const side = NATURE ? (style === 'brick' ? PBR('brick2', 1.8, {color:'#fff0e4'}) : PBR('concrete', 3, {color:roof})) : std(style === 'brick' ? '#7a4034' : roof, .85);
   const fm = facadeMats({w, h, style, shop, shopColor, sub, lit:lit ?? .35, aptNo});
   const m = new THREE.Mesh(NATURE ? buildingBox(w, h, d) : box(w, h, d), [side, side, std('#6f757b', .9), side, fm, side]); m.position.y = h/2; m.receiveShadow = true; m.castShadow = h < 40; m.userData.occ = true; g.add(m);
   add(box(w + .2, .5, .25), std(roof, .8), 0, h + .25, d/2 - .12, g); add(box(w + .2, .5, .25), std(roof, .8), 0, h + .25, -d/2 + .12, g);
+  if(FRONT){ FRONT.relief(g, {w, h, d, style, shop, shopColor, sub, i:FRONT_N++}); awning = false; }
   if(clutter){
     for(let i=0;i<2 + (rnd()*3|0);i++) add(box(1 + rnd(), .7 + rnd()*.6, 1 + rnd()), std('#c5c8cb', .6, .3), (rnd()-.5)*(w-2), h + .5, (rnd()-.5)*(d-2), g, true);
     if(rnd() < .5){ add(new THREE.CylinderGeometry(.8, .8, 1.6, 16), std('#3d6fb0', .6), (rnd()-.5)*(w-3), h + .8, (rnd()-.5)*(d-3), g, true); }
-    const nAC = (h / 3.4 | 0); for(let i=0;i<nAC;i++) if(rnd() < .55) add(box(.85, .55, .32), std('#e3e5e7', .5, .2), (rnd()-.5)*(w-1.6), 4.6 + i*3.4 + 1.6, d/2 + .2, g, true);
+    const nAC = FRONT ? 0 : (h / 3.4 | 0); for(let i=0;i<nAC;i++) if(rnd() < .55) add(box(.85, .55, .32), std('#e3e5e7', .5, .2), (rnd()-.5)*(w-1.6), 4.6 + i*3.4 + 1.6, d/2 + .2, g, true);
   }
   if(shop && awning !== false){ const aw = add(box(w*.9, .06, 1.2), std(shopColor || '#444', .6), 0, 3.6, d/2 + .6, g, true); aw.rotation.x = .18; }
   return g;
@@ -2136,7 +2142,7 @@ function makeChibi(o){
     for(const sx of [-1, 1]) part(L, new THREE.CapsuleGeometry(.012, .05, 2, 6), o.hair === '#cfcfcf' ? '#9a9a9a' : hair, sx * .15, cy + .13, surf(sx * .15, cy + .13, .004), 0, 0, Math.PI/2 + sx * .12);
   }
   // hair
-  const hs = o.hairStyle;
+  const hs = o.hairStyle, hair0 = L.length;
   if(TRAVEL_HAIR.has(hs)) travelHair(L, hs, hair, rx, ry, rz, cy, fem);
   else if(hs !== 'bald'){
     // the hair cap is tipped back: low at the back and sides, leaving the forehead and eyes clear
@@ -2155,6 +2161,9 @@ function makeChibi(o){
   if(hs === 'bun') part(L, new THREE.SphereGeometry(.13, 10, 7), hair, 0, cy + ry * .9, -.12);
   if(hs === 'pony'){ part(L, new THREE.SphereGeometry(.07, 7, 6), hair, 0, cy + .1, -rz * 1.0); part(L, new THREE.CapsuleGeometry(.07, .2, 3, 8), hair, 0, cy - .08, -rz * 1.08, .2); }
   if(hs === 'bald') part(L, new THREE.SphereGeometry(1, 14, 7, 0, Math.PI*2, Math.PI*.36, Math.PI*.26), '#d9d9d9', 0, cy, -.02, 0,0,0, rx * 1.03, ry * 1.04, rz * 1.04);
+  // under a cap the hair is pressed flat, or it comes through in patches
+  if(o.cap) for(const g of L.slice(hair0)){ const p = g.attributes.position, y0 = cy + .04;
+    for(let i = 0; i < p.count; i++){ const y = p.getY(i) - y0; if(y <= 0) continue; const k = Math.hypot(p.getX(i)/(rx*1.08), y/(ry*1.06), p.getZ(i)/(rz*1.08)); if(k > .95) p.setXYZ(i, p.getX(i)*.95/k, y0 + y*.95/k, p.getZ(i)*.95/k); } }
   if(o.cap){ part(L, new THREE.SphereGeometry(1, 16, 8, 0, Math.PI*2, 0, Math.PI*.5), o.cap, 0, cy + .04, 0, 0,0,0, rx * 1.08, ry * 1.06, rz * 1.08); part(L, new THREE.CylinderGeometry(.25, .25, .04, 22, 1, false, -Math.PI/2, Math.PI), o.cap, 0, cy + .075, rz * .8, .1, 0, 0, 1, 1, 1.25); part(L, new THREE.SphereGeometry(.035, 6, 4), o.cap, 0, cy + ry * 1.04, 0); }
   if(o.glasses){ for(const sx of [-1, 1]) part(L, new THREE.TorusGeometry(.075, .012, 6, 18), '#3a3330', sx * .14, cy - .005, surf(sx * .14, cy, .025)); part(L, new THREE.BoxGeometry(.06, .012, .012), '#3a3330', 0, cy + .01, surf(0, cy, .028)); }
   if(o.mask) part(L, new THREE.CylinderGeometry(rz * .98, rz * .9, .17, 20, 1, true, -1.3, 2.6), o.mask === true ? '#f4f5f6' : o.mask, 0, cy - .14, 0, 0,0,0, rx / rz * 1.02, 1, 1.03);
@@ -4361,7 +4370,8 @@ function mdRoom(A, r, o){
   const cx = (r.x0 + r.x1)/2, cz = (r.z0 + r.z1)/2, W = r.x1 - r.x0, D = r.z1 - r.z0, H = o.h || 3.4;
   const fx = r.front === 'x1' ? r.x1 : r.x0, bx = r.front === 'x1' ? r.x0 : r.x1, sgn = r.front === 'x1' ? 1 : -1;
   floorPBR(W, D, cx, .012, cz, o.floor[0], o.floor[1], o.floor[2] || {});
-  const wm = o.wallMat || std(o.wall || '#efe9df', .8);
+  const wm = o.wallMat || std(FRONT && o.wall2 || o.wall || '#efe9df', .8);
+  if(FRONT && o.wood) FRONT.panelling(bx + sgn*.16, cx, cz, W, D, o.wood);
   add(box(.25, H, D), wm, bx, H/2, cz, LR, true).userData.occ = true;
   for(const z of [r.z0, r.z1]) add(box(W, H, .25), wm, cx, H/2, z, LR, true);
   // front: glass + mullions + door gap + lintel
@@ -4373,7 +4383,8 @@ function mdRoom(A, r, o){
   const c = add(plane(W, D), std('#f3f1ec', .9), cx, H, cz); c.rotation.x = Math.PI/2; c.userData.ceiling = true;
   for(let z = r.z0 + 1.6; z < r.z1 - .8; z += 2.4) for(const x of [cx - W/4, cx + W/4]){ add(new THREE.CylinderGeometry(.16, .16, .03, 16), glowC(o.light || '#fff1dc', 1.7), x, H - .02, z); lightPool(x, .01, z, 1.8, o.light || '#fff1dc', .16); }
   // sign band above the door
-  if(o.sign){ const t = o.sign; const m = face(t, D * .9, .9, fx + sgn*.17, H + .5, cz, sgn > 0 ? Math.PI/2 : -Math.PI/2); add(box(.2, 1.0, D * .92), std('#1b1d21', .5), fx + sgn*.06, H + .5, cz, LR, true); }
+  if(o.sign && FRONT && o.name){ const g = new THREE.Group(); g.position.set(fx, 0, cz); g.rotation.y = sgn > 0 ? Math.PI/2 : -Math.PI/2; LR.add(g); FRONT.board(g, ...o.name, D*.94, H + .5, .02, 1); }
+  else if(o.sign){ const t = o.sign; const m = face(t, D * .9, .9, fx + sgn*.17, H + .5, cz, sgn > 0 ? Math.PI/2 : -Math.PI/2); add(box(.2, 1.0, D * .92), std('#1b1d21', .5), fx + sgn*.06, H + .5, cz, LR, true); }
   // upper storeys
   const up = new THREE.Group(); up.position.y = H + 1.0; LR.add(up);
   building({x:cx, z:cz, w:D, d:W, h:o.upper || 9, ry:sgn > 0 ? Math.PI/2 : -Math.PI/2, style:o.style || 'tile', lit:.7, clutter:false, parent:up});
@@ -4412,22 +4423,27 @@ function stallFood(kind, g, y, z, w, d){
 function townGround(z=-40){ if(NATURE) floorPBR(170, 230, 0, -.09, z, 'concrete', 4, {color:'#a39e94'}); }
 function mdStall(A, z, name, price, canopy, food, payNote){
   const g = new THREE.Group(); g.position.set(0, 0, z); LR.add(g);
+  if(FRONT) FRONT.cart(g, name, price, canopy, payNote);
+  else {
   add(box(1.5, .95, 1.5), std('#c7ccd1', .3, .65), 0, .55, 0, g, true);
   add(box(1.56, .05, 1.56), STEEL, 0, 1.04, 0, g);
   for(const sx of [-.6, .6]) for(const sz of [-.6, .6]) add(new THREE.CylinderGeometry(.11, .11, .08, 12), DARK, sx, .11, sz, g).rotation.z = Math.PI/2;
   for(const sx of [-.7, .7]) for(const sz of [-.7, .7]) add(new THREE.CylinderGeometry(.022, .022, 1.35, 6), STEEL, sx, 1.7, sz, g);
   const cm = std(canopy, .65);
   for(const s of [-1, 1]){ const r = add(box(1.0, .05, 1.9), cm, s*.48, 2.42, 0, g, true); r.rotation.z = -s*.2; }
+  }
   // food on the hot plate
   if(NATURE) stallFood({'떡볶이':'tteok', '회오리감자':'potato', '딸기모찌':'mochi', '닭꼬치':'skewer'}[name] || 'bread', g, 1.09, .25, 1.2, .5);
   else for(let i=0;i<7;i++) add(new THREE.CylinderGeometry(.05, .05, .3, 10), std(food, .45), -.5 + i*.165, 1.16, .25, g, true).rotation.z = Math.PI/2;
   add(box(1.2, .04, .5), std('#2a2c30', .3, .8), 0, 1.07, .25, g);
   if(QS.dust) makeSteam(0, 1.2, .25, g);
   // bulbs
-  for(let i=0;i<9;i++){ const a = i/9*Math.PI*2; add(new THREE.SphereGeometry(.05, 8, 6), glowC('#ffd36a', 2.2), Math.cos(a)*.82, 2.22, Math.sin(a)*.82, g); }
+  if(!FRONT) for(let i=0;i<9;i++){ const a = i/9*Math.PI*2; add(new THREE.SphereGeometry(.05, 8, 6), glowC('#ffd36a', 2.2), Math.cos(a)*.82, 2.22, Math.sin(a)*.82, g); }
   glowSprite(0, 2.0, z, 2.6, '#ffc979', .55, false); lightPool(0, .01, z, 2.4, '#ffc56e', .32);
+  if(!FRONT){
   const t = canvasTex(512, 180, (c)=>{ c.fillStyle = canopy; c.fillRect(0,0,512,180); c.fillStyle = '#fff'; c.font = `900 60px ${KO}`; c.fillText(name, 18, 70); c.font = `800 34px ${KO}`; c.fillText(price, 20, 118); if(payNote){ c.fillStyle = payNote === 'cash' ? '#ffe082' : '#b9f6ca'; c.font = `800 30px ${KO}`; c.fillText(payNote === 'cash' ? '현금만 · 現金のみ' : '카드 가능 · カードOK', 20, 162); } });
   for(const s of [-1, 1]) face(t, 1.5, .52, s*.77, 1.62, 0, s*Math.PI/2, g);
+  }
   const v = makeHuman({top:'#f2f2f0', apron:canopy, bottom:'#2b2f36', hair:pick(HAIRS), skin:pick(SKINS), height:1.68, cap:'#1b2230', hairStyle:pick(['short','bob']), pose:'cook'});
   v.position.set(0, 0, z - .98); v.userData.idle = true; LR.add(v); npcs.push(v);
   A.rects.push([-.85, .85, z - .85, z + .85]);
@@ -4474,6 +4490,7 @@ function mdBuild(A){
   floorPBR(30, 10, 0, 0, -59, 'pavers', 1.2, sw);
   floorPBR(40, 8, 0, -.02, 19.4, 'asphalt', 4, rain ? {wet:true, refl:.4, blur:1.6} : {});
   for(const z of [15.3, -45.8, -54.2]) boxPBR(30, .16, .3, 0, .0, z, 'concrete', 1, {color:'#c9c5bd'});
+  if(FRONT) FRONT.paving(-6, 6, -45.6, 11);
   // crosswalk & road markings
   for(let x=-5.6; x<=5.61; x+=.8){ const m = add(plane(.45, 7.4), std('#e9ecef', .55), x, -.005, -50); m.rotation.x = -Math.PI/2; m.userData.noOcc = true; }
   for(const x of [-13, -9, 9, 13]){ const m = add(plane(2.4, .15), std('#e8b512', .6), x, -.005, -50); m.rotation.x = -Math.PI/2; }
@@ -4481,10 +4498,10 @@ function mdBuild(A){
   for(const z of [-50, -10, -30]) manhole(2.5, z === -50 ? -40 : z);
   tactile(-3.5, 11.6, -3.5, -2, .3); tactile(-5.0, -45.4, 5.4, -45.4, .35); tactile(-5.4, -54.6, 5.4, -54.6, .35);
   /* rooms */
-  mdRoom(A, MD_ROOMS.hotel, {floor:['granite', 2.4, {color:'#f1ebe0', refl:.18}], wall:'#ede4d6', light:'#ffe2b8', upper:16, style:'glass', sign:shopSign('HOTEL 명동 스테이', 'Myeongdong Stay · ホテル', '#2b2620', '#e9cf9b')});
-  mdRoom(A, MD_ROOMS.rest, {floor:['tile', .6, {color:'#d9d2c4'}], wall:'#f2e8d6', light:'#ffe4bd', upper:10, style:'tile', sign:shopSign('명동 칼국수', 'KALGUKSU · カルグクス · 1966', '#b43c2b')});
-  mdRoom(A, MD_ROOMS.cosme, {floor:['terrazzo', 2.4, {color:'#ffffff', refl:.2}], wall:'#fbf3f6', light:'#fff7f2', upper:12, style:'glass', sign:shopSign('토끼 코스메틱', 'K-BEAUTY · TAX FREE · 免税', '#d35d8e')});
-  mdRoom(A, MD_ROOMS.store, {floor:['tile', .6, {color:'#f4f2ee'}], wall:'#ffffff', light:'#f6fbff', upper:8, style:'concrete', sign:shopSign('하루마트 명동점', 'HARU MART · 24H', '#1f8a55')});
+  mdRoom(A, MD_ROOMS.hotel, {floor:['granite', 2.4, {color:'#f1ebe0', refl:.18}], wall:'#ede4d6', wall2:'#bfae93', wood:'#a88862', light:'#ffe2b8', upper:16, style:'glass', name:['HOTEL 명동 스테이', 'Myeongdong Stay · ホテル', '#2b2620'], sign:shopSign('HOTEL 명동 스테이', 'Myeongdong Stay · ホテル', '#2b2620', '#e9cf9b')});
+  mdRoom(A, MD_ROOMS.rest, {floor:['tile', .6, {color:'#d9d2c4'}], wall:'#f2e8d6', wall2:'#c9b087', wood:'#b98d62', light:'#ffe4bd', upper:10, style:'tile', name:['명동 칼국수', 'KALGUKSU · カルグクス · 1966', '#b43c2b'], sign:shopSign('명동 칼국수', 'KALGUKSU · カルグクス · 1966', '#b43c2b')});
+  mdRoom(A, MD_ROOMS.cosme, {floor:['terrazzo', 2.4, {color:'#ffffff', refl:.2}], wall:'#fbf3f6', wall2:'#d9bcc6', light:'#fff7f2', upper:12, style:'glass', name:['토끼 코스메틱', 'K-BEAUTY · TAX FREE · 免税', '#d35d8e'], sign:shopSign('토끼 코스메틱', 'K-BEAUTY · TAX FREE · 免税', '#d35d8e')});
+  mdRoom(A, MD_ROOMS.store, {floor:['tile', .6, {color:'#f4f2ee'}], wall:'#ffffff', wall2:'#ced7d6', light:'#f6fbff', upper:8, style:'concrete', name:['하루마트 명동점', 'HARU MART · 24H', '#1f8a55'], sign:shopSign('하루마트 명동점', 'HARU MART · 24H', '#1f8a55')});
   /* hotel lobby */
   add(box(.9, 1.1, 3.2), std('#3a2f28', .5), -12.6, .55, 7, LR, true); add(box(1.0, .06, 3.3), PBR('granite', 2.4, {color:'#f1ebe0'}), -12.6, 1.12, 7);
   add(box(.1, 1.4, 3.6), std('#a07a4a', .4, .6), -13.85, 2.0, 7);
@@ -4549,6 +4566,7 @@ function mdBuild(A){
   ];
   for(const b of blocks){
     building({x:b.x, z:b.z, w:b.w, d:8, h:b.h, ry:b.s < 0 ? Math.PI/2 : -Math.PI/2, style:pick(['tile','glass','concrete','tile']), shop:b.shop, sub:b.sub, shopColor:b.c, lit:.75});
+    if(FRONT){ if(b.h > 19) FRONT.screen(LR.children[LR.children.length - 1], 3.6, 5.4, 11.6, 4, b.s > 0 ? 1 : 0); continue; }
     // vertical blade sign
     const bt = canvasTex(128, 512, (g,w,h)=>{ g.fillStyle = b.c; g.fillRect(0,0,w,h); g.fillStyle = '#fff'; g.font = `900 72px ${KO}`; g.textAlign = 'center'; [...b.shop.replace(/[\s-]/g,'').slice(0,4)].forEach((ch,k) => g.fillText(ch, 64, 110 + k*110)); });
     const bm = new THREE.MeshBasicMaterial({map:bt}); bm.color.setScalar(1.6);
@@ -4567,7 +4585,7 @@ function mdBuild(A){
   mdStall(A, -28, '닭꼬치', '4,000원', '#6d4c41', '#8d5a2b', 'card');
   mdStall(A, -38, '계란빵', '2,000원', '#f9a825', '#ffe082', 'cash');
   /* lamp posts + string lights */
-  for(let z=10; z>-46; z-=11) for(const s of [-1, 1]){ if(s < 0 && z < -40) continue;   /* nothing may stand in the way at the kerb */ lampPost(s*5.4, z + (s > 0 ? 5 : 0), s > 0 ? -Math.PI/2 : Math.PI/2, {h:5.4, arm:1.0, color:'#ffd9a0', k:1.1}); A.rects.push([s*5.4 - .2, s*5.4 + .2, z + (s > 0 ? 5 : 0) - .2, z + (s > 0 ? 5 : 0) + .2]); }
+  for(let z=10; z>-46; z-=11) for(const s of [-1, 1]){ if(s < 0 && z < -40) continue;   /* nothing may stand in the way at the kerb */ lampPost(s*5.4, z + (s > 0 ? 5 : 0), s > 0 ? -Math.PI/2 : Math.PI/2, {h:5.4, arm:1.0, color:'#ffd9a0', k:1.1}); if(FRONT) FRONT.banners(s*5.4, z + (s > 0 ? 5 : 0), s > 0 ? 1 : 0); A.rects.push([s*5.4 - .2, s*5.4 + .2, z + (s > 0 ? 5 : 0) - .2, z + (s > 0 ? 5 : 0) + .2]); }
   const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(.06, 8, 6), glowC('#ffcf7a', 2.6), 400); let bi = 0; const m4 = new THREE.Matrix4();
   for(let z=8; z>-44; z-=6.5){ const a = V(-5.9, 5.6, z), b = V(5.9, 5.6, z - 2); wire(a, b, .7, .008); const mid = a.clone().lerp(b, .5); mid.y -= .7; const cv = new THREE.QuadraticBezierCurve3(a, mid, b); for(let i=1;i<24 && bi < 400;i++){ const p = cv.getPoint(i/24); m4.makeTranslation(p.x, p.y - .06, p.z); bulbs.setMatrixAt(bi++, m4); } }
   bulbs.count = bi; bulbs.userData.noAO = true; markDyn(bulbs); LR.add(bulbs);
@@ -4592,14 +4610,15 @@ function mdBuild(A){
   add(box(4.4, 2.8, .1), std('#3a4048', .4, .5), 0, 1.4, -61.55, LR, true);
   face(canvasTex(512, 160, (g)=>{ g.fillStyle = '#1b2230'; g.fillRect(0,0,512,160); lineBadge(g, 70, 80, '4', LINE_COLORS.l4, 46); g.fillStyle = '#fff'; g.font = `800 50px ${KO}`; g.fillText('명동역 8', 135, 75); g.font = `600 30px ${KO}`; g.fillText('Myeong-dong Stn. Exit 8', 137, 122); }), 2.6, .8, 0, 3.3, -58.38);
   for(const s of [-1, 1]) building({x:s*16, z:-62, w:12, d:10, h:22, style:'glass', lit:.8});
-  building({x:0, z:-74, w:24, d:8, h:28, style:'tile', lit:.75});
-  const hill = add(new THREE.SphereGeometry(80, 32, 16, 0, Math.PI*2, 0, Math.PI/2), std('#1f2a22', 1), 60, -12, -230); hill.scale.y = .55; hill.receiveShadow = false;
-  const tw = new THREE.Group(); tw.position.set(60, 30, -230); LR.add(tw);
+  building({x:0, z:-74, w:24, d:8, h:FRONT ? 13 : 28, style:'tile', lit:.75});   // low enough to see Namsan over it
+  const hill = FRONT ? ridgeMountain(16, -230, 130, 52, '#3b5a3c') : add(new THREE.SphereGeometry(80, 32, 16, 0, Math.PI*2, 0, Math.PI/2), std('#1f2a22', 1), 60, -12, -230); if(!FRONT) hill.scale.y = .55; hill.receiveShadow = false;
+  const tw = new THREE.Group(); tw.position.set(FRONT ? 16 : 60, 30, -230); LR.add(tw);
+  if(FRONT){ FRONT.tower(16, 43, -230); tw.visible = false; tw.userData.dynamic = true; }
   add(new THREE.CylinderGeometry(1.2, 2.2, 40, 16), std('#d9dde1', .5), 0, 20, 0, tw);
   add(new THREE.CylinderGeometry(4.2, 3.2, 5, 20), std('#cfd4d8', .4, .3), 0, 40, 0, tw);
   add(new THREE.CylinderGeometry(.3, .5, 18, 8), std('#e1e4e7', .4, .3), 0, 51, 0, tw);
   const tl = add(new THREE.CylinderGeometry(4.25, 3.25, 1.2, 20), glowC('#ff9ad1', 2.2), 0, 40, 0, tw); nightObjs.push(tl); tl.userData.nightAt = .3;
-  glowSprite(60, 72, -230, 18, '#ff8fc8', .7, true);
+  glowSprite(FRONT ? 16 : 60, FRONT ? 82 : 72, -230, 18, '#ff8fc8', .7, true);
   /* busking (only when not raining) */
   A.dancers = [];
   if(!rain){
@@ -4659,7 +4678,7 @@ LEVELS.myeongdong = {
     {id:'md_tout', title:'客引きをきっぱり断る', hint:'「무료!」の看板の人', done:()=> !!S.md.declined},
     S.weather.mdRain ? {id:'md_umbrella', title:'コンビニで傘を買う', hint:'하루마트 명동점', done:()=> !!S.md.umbrella} : {id:'md_busk', title:'K-POPバスキングを応援する', hint:'通りの奥', done:()=> !!S.md.busk}
   ]; },
-  build(){ this.rects = []; mdBuild(this); this.sig = {t:4, green:false}; this.gate = MD_GATES.map(()=>0); this.restT = 0; },
+  build(){ this.rects = []; FRONT = TOWN; FRONT_N = 0; try{ mdBuild(this); }finally{ FRONT = null; } this.sig = {t:4, green:false}; this.gate = MD_GATES.map(()=>0); this.restT = 0; },
   spawn(){
     S.lvl = 'G'; S.md = {food:false, rest:0, tapped:S.path !== 'train'};
     if(S.path === 'train') return {pos:V(100, 0, 4.2), face:V(0,0,-1)};
@@ -8577,7 +8596,16 @@ function renderDialog(reply, kind, quiet){
   showSheet(html); refreshHUD();
   if(!quiet) say(shown.ko);
 }
+/* one answer at a time: until the other person has spoken, further taps do nothing, and a late reply never lands in another conversation */
+function dlgWait(i){
+  S.dlg.busy = true;
+  const el = sheet.querySelectorAll('.choice')[i];
+  if(el){ el.classList.add('ok'); sheet.querySelectorAll('.choice').forEach(b => { if(b !== el) b.classList.add('dim'); b.disabled = true; }); }
+  const d = S.dlg;
+  return next => { if(S.ui !== 'dialog' || S.dlg !== d) return; d.node = next; d.counted = false; d.busy = false; renderDialog(); };
+}
 function choose(i){
+  if(S.ui !== 'dialog' || S.dlg.busy) return;
   const n = DLG[S.dlg.id].nodes[S.dlg.node], choices = typeof n.choices === 'function' ? n.choices() : n.choices, c = choices[i];
   if(c.reply){ S.mistakes++; buzz(); (S.wrong = S.wrong || new Set()).add(i); renderDialog(typeof c.reply === 'function' ? c.reply() : c.reply, 'miss'); return; }
   if(c.info){ learn(c); renderDialog(typeof c.info === 'function' ? c.info() : c.info, 'info'); return; }
@@ -8585,16 +8613,14 @@ function choose(i){
     const r = c.act();
     if(r?.fail){ closeUI(); fail(r.fail, r.after); return; }
     if(r?.miss){ S.mistakes++; renderDialog(r.miss, 'miss'); return; }
-    if(r?.goto){ learn(c); say(c.ko); setTimeout(() => { if(S.ui === 'dialog'){ S.dlg.node = r.goto; S.dlg.counted = false; renderDialog(); } }, 700); return; }
+    if(r?.goto){ learn(c); say(c.ko); const go = dlgWait(i); setTimeout(() => go(r.goto), 700); return; }
   }
   learn(c);
   if(c.end){ say(c.ko); const fn = c.after; closeUI(); fn && fn(); return; }
   // 正解: 「ピンポン♪」, the chosen sentence lights up and is read once more, then the other person answers
   S.wrong = null; pinpon(); buddyFace('happy', 1600);
-  const el = sheet.querySelectorAll('.choice')[i];
-  if(el){ el.classList.add('ok'); sheet.querySelectorAll('.choice').forEach(b => { if(b !== el) b.classList.add('dim'); b.disabled = true; }); }
-  const node = S.dlg.node;
-  setTimeout(() => sayThen(c.ko, () => { if(S.ui === 'dialog' && S.dlg.node === node){ S.dlg.node = c.next; S.dlg.counted = false; renderDialog(); } }), 420);
+  const go = dlgWait(i);
+  setTimeout(() => sayThen(c.ko, () => go(c.next)), 420);
 }
 function fail(key, after){
   const f = FAILS[key]; beepNG();
