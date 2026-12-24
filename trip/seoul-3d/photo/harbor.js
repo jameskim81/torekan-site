@@ -134,5 +134,5 @@ export function harborKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, pe
   /** the cable car crossing the bay by night: a dark line with lit cabins on it */
   function nightCable(a, c, sag, n){ const b = batch(), cols = ['#ff8a5a', '#8fd0ff', '#ffd36a'], cab = cols.map(batch); let last = null; for(let k = 0; k <= 24; k++){ const u = k/24, p = V(a[0] + (c[0] - a[0])*u, a[1] + (c[1] - a[1])*u - Math.sin(u*Math.PI)*sag, a[2] + (c[2] - a[2])*u); if(last) beam(b, last, p, .07); last = p; }
     for(let k = 1; k < n; k++){ const u = k/n; cab[k % 3].box(2.2, 1.7, 2.2, a[0] + (c[0] - a[0])*u, a[1] + (c[1] - a[1])*u - Math.sin(u*Math.PI)*sag - 3, a[2] + (c[2] - a[2])*u); } b.end(DARK, undefined, false).userData.keep = true; cab.forEach((q, i) => { const m = q.end(glowC(cols[i], 1.3), undefined, false); if(m) m.userData.keep = true; }); }
-  return {headland, isle, quay, town, bridge, station, platform, onggi, stallRoof, nightSky, tent, cords, nightCable};
+  return {headland, isle, quay, town, bridge, station, platform, onggi, stallRoof, nightSky, tent, cords, nightCable, ground};
 }

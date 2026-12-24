@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ソウル旅リハーサル</title>
 <script type="importmap">
-{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./errands.js":"./errands.js?v=dbf5cbad86","./flow.js":"./flow.js?v=8e857867ae","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/harbor.js":"./photo/harbor.js?v=396d4f6fde","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/photo.js":"./photo/photo.js?v=c6e2846fb2","./photo/town.js":"./photo/town.js?v=746063786d","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=8950dd6660","./week/gyeongju.js":"./week/gyeongju.js?v=a11263e444","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=257bbe553d","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=3ff4ca7b82"}}
+{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./errands.js":"./errands.js?v=dbf5cbad86","./flow.js":"./flow.js?v=f9c2bfea02","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/harbor.js":"./photo/harbor.js?v=02f9888400","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/photo.js":"./photo/photo.js?v=c6e2846fb2","./photo/summit.js":"./photo/summit.js?v=c030703801","./photo/town.js":"./photo/town.js?v=746063786d","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=8950dd6660","./week/gyeongju.js":"./week/gyeongju.js?v=a11263e444","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=257bbe553d","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=3ff4ca7b82"}}
 </script>
 <!-- asked for at once instead of one after another as each file names the next -->
 <link rel="modulepreload" href="./three-0.165.0/three.module.min.js" crossorigin>
@@ -497,6 +497,7 @@ import {palaceKit} from './photo/palace.js';
 import {townKit} from './photo/town.js';
 import {beachKit} from './photo/beach.js';
 import {harborKit} from './photo/harbor.js';
+import {summitKit} from './photo/summit.js';
 import {lightFile, nextTier, photoShelf, startTier, SURFACES, surfaceFiles, TIERS} from './flow.js';
 import {Water} from 'three/addons/objects/Water.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -517,7 +518,7 @@ const GUIDE = new URLSearchParams(location.search).get('map') === '1';
 const FLOW = new URLSearchParams(location.search).get('flow') === '1';
 /* ?hd=1 (flag tripDetail): surfaces of their own for each neighbourhood, twice as fine from 中＋ up; needs ?flow=1 and ?real=1 */
 const DETAIL = FLOW && REAL && new URLSearchParams(location.search).get('hd') === '1';
-/* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台, 3 and 麗水. FRONT is the kit while such a place is being built */
+/* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台, 3 and 麗水, 4 and 南山. FRONT is the kit while such a place is being built */
 const TOWN_STEP = DETAIL ? Number(new URLSearchParams(location.search).get('town')) || 0 : 0;
 let FRONT = null, FRONT_N = 0;
 function rebuilt(step, build){ FRONT = TOWN_STEP >= step ? TOWN : null; FRONT_N = 0; try{ build(FRONT); }finally{ FRONT = null; } }
@@ -1412,7 +1413,7 @@ function shopAtlas(){
 }
 /* what a shop sells, read from its name and only then from the small print beside it; a name nobody knows gets plain shelves */
 const SHOP_KIND = [[/김치|반찬/, 8], [/건어물|DRIED FISH/i, 9], [/횟집|수산|SASHIMI/i, 10], [/호텔|모텔|HOTEL|MOTEL/i, 11], [/환전|은행|EXCHANGE|BANK/i, 12], [/편의점|마트|24H MART/i, 13], [/약국|PHARMACY/i, 14], [/노래방|클럽|사진관|CLUB|PHOTO/i, 15], [/꽃|FLOWER/i, 16],
-  [/카페|커피|CAFE|COFFEE|BAKERY|베이커리|빵|찻집|TEA|다향/i, 0], [/의류|패션|FASHION|WEAR|구제|빈티지|VINTAGE|신발|수제화|SHOE|가죽|옷|양말|SOCKS|한복|도매|WHOLESALE/i, 1], [/뷰티|코스메|화장|향수|BEAUTY|COSME|PERFUME/i, 2], [/K-?POP|K-팝|굿즈|GOODS|소품|캐릭터|CHARA|문구|공예|종이|갤러리|등 가게|도자기|CRAFT/i, 3], [/국수|식당|치킨|고기|갈비|만두|교자|분식|라면|밥상|백반|게장|DUMPLING|GRILL|FOOD|냉면|포차|삼겹/i, 4]];
+  [/카페|커피|CAFE|COFFEE|BAKERY|베이커리|빵|찻집|TEA|다향/i, 0], [/의류|패션|FASHION|WEAR|구제|빈티지|VINTAGE|신발|수제화|SHOE|가죽|옷|양말|SOCKS|한복|도매|WHOLESALE/i, 1], [/뷰티|코스메|화장|향수|BEAUTY|COSME|PERFUME/i, 2], [/K-?POP|K-팝|굿즈|GOODS|소품|캐릭터|CHARA|문구|공예|종이|갤러리|등 가게|도자기|CRAFT/i, 3], [/국수|식당|치킨|고기|갈비|만두|교자|분식|라면|밥상|백반|게장|DUMPLING|GRILL|FOOD|냉면|포차|삼겹|돈까스/i, 4]];
 const SHOP_FRONT = {0:7, 1:6, 4:7, 8:17};   // what stands in the window: tables, mannequins, crocks; nothing for the rest
 function shopKind(shop, sub){ const of = s => s ? SHOP_KIND.find(k => k[0].test(s)) : null; return (of(shop) || of(sub) || [0, 5])[1]; }
 function facadeNew({w, h, style='tile', shop, shopColor='#1d232b', sub, lit=.35, aptNo}){
@@ -1587,6 +1588,7 @@ const FOLIAGE = new THREE.MeshStandardMaterial({vertexColors:true, roughness:.88
 const BARK = PBR_lazy('#5a4636');
 if(TOWN_STEP > 1) Object.assign(TOWN, beachKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, BARK, GLASS_TINT, leafyCrown, building, ridgeMountain, car, batch:TOWN.batch, root:() => LR}));
 if(TOWN_STEP > 2) Object.assign(TOWN, harborKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, markDyn, noise:vnoise, STEEL, DARK, GLASS, FOLIAGE, tree, glowSprite, batch:TOWN.batch, pine:TOWN.pine, root:() => LR}));
+if(TOWN_STEP > 3) Object.assign(TOWN, summitKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, markDyn, noise:vnoise, KO, tree, pine:TOWN.pine, STEEL, DARK, GLASS, GLASS_TINT, batch:TOWN.batch, ground:TOWN.ground, spire:TOWN.tower, root:() => LR}));
 function PBR_lazy(color){ return new THREE.MeshStandardMaterial({color, roughness:.95}); }
 keepMats.add(FOLIAGE); keepMats.add(BARK);
 /* a cut-out plant material: both sides keep the normal they were given (three.js turns the back side's normal over,
@@ -7128,73 +7130,104 @@ QUIZ.toNamsan = {from:'弘大', to:'Nソウルタワー', next:'namsan', steps:[
   {badge:['2', LINE_COLORS.l2], q:'弘大入口の2号線ホーム。明洞方面はどっち？', opts:[[P('합정·당산 방면','ハプチョン・タンサン パンミョン','合井・堂山 方面'), 'route2Hongdae'], [P('신촌·시청 방면','シンチョン・シチョン パンミョン','新村・市庁 方面'), true]]}
 ]};
 const NM_TOP = -200;
-function nmBuild(A){
+/* B = the parts of photo/summit.js when this place is rebuilt with depth; the walls, stops and people stay where they are */
+function nmBuild(A, B){
   A.rects = []; A.circles = [];
   /* bottom station: ticket office, platform, the cabin */
   floorPBR(18, 20, 0, 0, 0, 'pavers', 3, {color:'#bdb6aa'});
-  boxPBR(18, 5, .5, 0, 2.5, -10.4, 'concrete', 3, {color:'#d9d5cc'}, LR, true);
+  if(B) nmLow(B); else { boxPBR(18, 5, .5, 0, 2.5, -10.4, 'concrete', 3, {color:'#d9d5cc'}, LR, true);
   face(signCanvas(1024, 256, '#c62828', [['남산 케이블카', 130, '#fff', 140, 512], ['NAMSAN CABLE CAR · 南山ケーブルカー', 44, '#ffe0db', 216, 512]]), 8, 2, 0, 3.6, -10.1, 0);
   boxPBR(3.2, 2.7, 3, 6.4, 1.35, 1, 'wood', 1.6, {color:'#8a6a4a'}, LR, true); add(box(.08, 1.0, 2.0), GLASS, 4.77, 1.75, 1); add(box(.5, .08, 2.4), PBR('wood', 1.2, {color:'#5d4037'}), 4.6, 1.2, 1, LR, true);
   face(signCanvas(512, 200, '#1f3a6e', [['매표소', 84, '#fff', 84], ['왕복 15,000 · 편도 12,000', 34, '#cfe0ff', 150]]), 2.4, .94, 4.74, 2.9, 1, -Math.PI/2);
+  }
   A.rects.push([4.4, 8, -.6, 2.6]);
   A.ticketStaff = idlePerson(5.6, 0, 1, -Math.PI/2, {top:'#c62828', bottom:'#1b2230', hair:HAIRS[0], skin:SKINS[0], hairStyle:'bob', fem:true, height:1.62, lanyard:true});
-  const cabin = c => { const g = new THREE.Group(); add(box(2.6, 2.3, 3.4), std(c, .4, .3), 0, 1.35, 0, g, true); add(box(2.64, .9, 3.0), GLASS_TINT, 0, 1.75, 0, g); add(box(.12, 1.2, .12), STEEL, 0, 3.1, 0, g); add(box(.6, .2, 1.2), STEEL, 0, 3.75, 0, g); return g; };
+  const cabin = B ? B.cabin : c => { const g = new THREE.Group(); add(box(2.6, 2.3, 3.4), std(c, .4, .3), 0, 1.35, 0, g, true); add(box(2.64, .9, 3.0), GLASS_TINT, 0, 1.75, 0, g); add(box(.12, 1.2, .12), STEEL, 0, 3.1, 0, g); add(box(.6, .2, 1.2), STEEL, 0, 3.75, 0, g); return g; };
   A.cabin = cabin('#e9edf1'); A.cabin.position.set(0, .1, -8.2); LR.add(A.cabin);
-  add(new THREE.CylinderGeometry(.03, .03, 60, 6), DARK, 0, 12, -36).rotation.x = -1.2;
+  if(!B) add(new THREE.CylinderGeometry(.03, .03, 60, 6), DARK, 0, 12, -36).rotation.x = -1.2;
   A.rects.push([-1.4, 1.4, -10.2, -6.4]);
   A.gateStaff = idlePerson(-2.2, 0, -6.2, 0, {top:'#c62828', bottom:'#1b2230', hair:HAIRS[1], skin:SKINS[0], hairStyle:'short', fem:false, height:1.74, lanyard:true});
-  for(const [x, z] of [[-7, 6], [7.4, 7], [-7.5, -4]]){ tree(x, z, {h:6, kind:'pine'}); A.circles.push([x, z, .5]); }
-  mountain(0, -52, 46, 52, '#55724f'); mountain(-50, -40, 40, 36, '#5f7d5c'); mountain(48, -44, 40, 40, '#5f7d5c');   // the hill behind the station (it also hides the far summit set)
+  for(const [x, z] of [[-7, 6], [7.4, 7], [-7.5, -4]]){ if(B) B.pine(x, z, 6.6, Math.round(x)); else tree(x, z, {h:6, kind:'pine'}); A.circles.push([x, z, .5]); }
+  if(!B){ mountain(0, -52, 46, 52, '#55724f'); mountain(-50, -40, 40, 36, '#5f7d5c'); mountain(48, -44, 40, 40, '#5f7d5c');   // the hill behind the station (it also hides the far summit set)
+  }
   wander({x:[-6, 3.6], z:[-4, 8], y:0}, 5);
   /* the top: plaza, tower, pavilion, lock fence, city lights below */
   const T = NM_TOP;
-  floorPBR(48, 54, 0, 0, T - 2, 'pavers', 6, {color:'#c2bbb0'});
+  if(B) B.square(T); else floorPBR(48, 54, 0, 0, T - 2, 'pavers', 6, {color:'#c2bbb0'});
   // top station
-  boxPBR(8, 3.4, 4, 0, 1.7, T + 26.6, 'concrete', 2, {color:'#d9d5cc'}, LR, true); A.cabin2 = cabin('#e9edf1'); A.cabin2.position.set(0, .1, T + 23.2); LR.add(A.cabin2); A.rects.push([-1.4, 1.4, T + 21.4, T + 25]);
-  face(signCanvas(512, 128, '#c62828', [['케이블카 타는 곳', 70, '#fff', 88]]), 4, 1, 0, 2.6, T + 24.55, Math.PI);
+  if(B) nmTop(B, T); else boxPBR(8, 3.4, 4, 0, 1.7, T + 26.6, 'concrete', 2, {color:'#d9d5cc'}, LR, true);
+  A.cabin2 = cabin('#e9edf1'); A.cabin2.position.set(0, .1, T + 23.2); LR.add(A.cabin2); A.rects.push([-1.4, 1.4, T + 21.4, T + 25]);
+  if(!B) face(signCanvas(512, 128, '#c62828', [['케이블카 타는 곳', 70, '#fff', 88]]), 4, 1, 0, 2.6, T + 24.55, Math.PI);
   A.topStaff = idlePerson(2.3, 0, T + 21.2, Math.PI, {top:'#c62828', bottom:'#1b2230', hair:HAIRS[2], skin:SKINS[1], hairStyle:'pony', fem:true, height:1.64, lanyard:true});
   // N Seoul Tower
+  if(!B){
   const tw = new THREE.Group(); tw.position.set(0, 0, T - 36); LR.add(tw);
   add(new THREE.CylinderGeometry(3.2, 4.4, 70, 20), std('#e9e6df', .6), 0, 35, 0, tw, true);
   add(new THREE.CylinderGeometry(7.5, 5.5, 5, 24), std('#cfd8dc', .3, .5), 0, 72, 0, tw); add(new THREE.CylinderGeometry(7.6, 7.6, 3, 24), glowC('#bfe3ff', 1.1), 0, 76, 0, tw); add(new THREE.CylinderGeometry(6, 7.5, 4, 24), std('#cfd8dc', .3, .5), 0, 79.5, 0, tw);
   add(new THREE.CylinderGeometry(.5, 1.2, 40, 10), std('#d84a3a', .5), 0, 101, 0, tw); add(new THREE.SphereGeometry(.7, 10, 8), glowC('#ff5a4a', 2), 0, 121.5, 0, tw);
   boxPBR(16, 6, 10, 0, 3, T - 31, 'concrete', 3, {color:'#dcd7cc'}, LR, true); face(signCanvas(1024, 200, '#1b2230', [['N SEOUL TOWER', 110, '#fff', 120, 512], ['전망대 · 展望台', 44, '#cfd8dc', 180, 512]]), 9, 1.76, 0, 4, T - 25.95, 0);
+  }
   A.rects.push([-8, 8, T - 36, T - 26]);
   // octagonal pavilion (팔각정)
-  { const g = new THREE.Group(); g.position.set(-13, 0, T + 4); LR.add(g); add(new THREE.CylinderGeometry(4.4, 4.6, .6, 8), PBR('granite', 2), 0, .3, 0, g, true); for(let i=0;i<8;i++){ const a = i / 8 * Math.PI * 2 + Math.PI/8; add(new THREE.CylinderGeometry(.18, .2, 3.4, 10), DANCHEONG_R, Math.cos(a) * 3.6, 2.3, Math.sin(a) * 3.6, g, true); }
+  if(!B){ const g = new THREE.Group(); g.position.set(-13, 0, T + 4); LR.add(g); add(new THREE.CylinderGeometry(4.4, 4.6, .6, 8), PBR('granite', 2), 0, .3, 0, g, true); for(let i=0;i<8;i++){ const a = i / 8 * Math.PI * 2 + Math.PI/8; add(new THREE.CylinderGeometry(.18, .2, 3.4, 10), DANCHEONG_R, Math.cos(a) * 3.6, 2.3, Math.sin(a) * 3.6, g, true); }
     add(new THREE.CylinderGeometry(4.4, 4.4, .5, 8), DANCHEONG_G, 0, 4.2, 0, g, true); add(new THREE.ConeGeometry(5.6, 2.6, 8), TILE_GREY, 0, 5.7, 0, g, true); add(new THREE.SphereGeometry(.3, 10, 8), TILE_RIDGE, 0, 7.1, 0, g); }
   A.circles.push([-13, T + 4, 4.8]);
-  face(signCanvas(384, 128, '#16130f', [['南山八角亭', 70, '#e3c264', 90]]), 1.8, .6, -13, 4.2, T + 8.42, 0);
+  const nameBoard = signCanvas(384, 128, '#16130f', [['南山八角亭', 70, '#e3c264', 90]]); if(!B) face(nameBoard, 1.8, .6, -13, 4.2, T + 8.42, 0);
+  else B.pavilion(T, -13, 4, g => face(nameBoard, 1.65, .55, 0, 3.98, 3.75, 0, g));
   // lock fence along the east side, with hundreds of locks
+  const m4 = new THREE.Matrix4(), col = new THREE.Color();
   const lockC = ['#e53935', '#fdd835', '#1e88e5', '#43a047', '#f48fb1', '#ffffff', '#fb8c00', '#8e24aa'];
+  if(!B){
   for(const [x0, z0, x1, z1] of [[20, T + 16, 20, T - 20]]){ add(box(.08, 1.3, 36), std('#5b6068', .5, .5), 20, .9, T - 2, LR, true); for(let z = T - 20; z <= T + 16; z += 3) add(box(.14, 1.7, .14), DARK, 20, .85, z, LR, true); }
-  const locks = new THREE.InstancedMesh(new THREE.BoxGeometry(.11, .13, .06), new THREE.MeshStandardMaterial({roughness:.4, metalness:.3}), 520); const m4 = new THREE.Matrix4(), col = new THREE.Color();
+  const locks = new THREE.InstancedMesh(new THREE.BoxGeometry(.11, .13, .06), new THREE.MeshStandardMaterial({roughness:.4, metalness:.3}), 520);
   for(let i=0;i<520;i++){ m4.makeTranslation(19.9, .35 + rnd() * 1.1, T - 20 + rnd() * 36); locks.setMatrixAt(i, m4); locks.setColorAt(i, col.set(lockC[(rnd() * lockC.length) | 0])); }
   locks.userData.noOcc = true; LR.add(locks);
-  for(const [x, z] of [[18.4, T + 6], [18.4, T - 8]]){ add(new THREE.CylinderGeometry(.5, .2, 2.2, 8), std('#e57399', .5), x, 1.1, z, LR, true); add(new THREE.SphereGeometry(.55, 12, 10), std('#e57399', .5), x, 2.5, z, LR, true); A.circles.push([x, z, .7]); }
-  add(box(.5, .9, .5), std('#37474f', .5), 19.2, .45, T - 1.4, LR, true); face(signCanvas(256, 128, '#37474f', [['열쇠함', 66, '#fff', 84]]), .5, .25, 18.94, .7, T - 1.4, -Math.PI/2); A.rects.push([18.9, 19.5, T - 1.7, T - 1.1]);
+  } else B.lockFence(T, 20, -20, 16, QS.key === 'low' ? 900 : 2400);
+  for(const [x, z] of [[18.4, T + 6], [18.4, T - 8]]){ if(B) B.lockTree(T, x, z - T, Math.abs(z)); else { add(new THREE.CylinderGeometry(.5, .2, 2.2, 8), std('#e57399', .5), x, 1.1, z, LR, true); add(new THREE.SphereGeometry(.55, 12, 10), std('#e57399', .5), x, 2.5, z, LR, true); } A.circles.push([x, z, .7]); }
+  if(B) B.keyBox(T, 19.2, -1.4, g => face(signCanvas(256, 128, '#2f6f74', [['열쇠함', 66, '#fff', 84]]), .4, .2, -.236, .62, 0, -Math.PI/2, g));
+  else { add(box(.5, .9, .5), std('#37474f', .5), 19.2, .45, T - 1.4, LR, true); face(signCanvas(256, 128, '#37474f', [['열쇠함', 66, '#fff', 84]]), .5, .25, 18.94, .7, T - 1.4, -Math.PI/2); } A.rects.push([18.9, 19.5, T - 1.7, T - 1.1]);
   A.rects.push([19.6, 20.4, T - 20, T + 16]);
   // lock shop
-  boxPBR(3, 2.6, 2.4, 11, 1.3, T + 14, 'wood', 1.6, {color:'#a37850'}, LR, true); add(box(3.2, .06, .8), PBR('wood', 1.2, {color:'#5d4037'}), 11, 1.05, T + 12.5, LR, true);
+  const shopSign = signCanvas(512, 160, '#e57399', [['사랑의 자물쇠', 76, '#fff', 86], ['LOVE LOCKS · 8,000원', 34, '#fff0f5', 140]]);
+  if(B) B.kiosk(T, 11, 14, g => face(shopSign, 2.8, .88, 0, 3.15, -1.42, Math.PI, g));
+  else { boxPBR(3, 2.6, 2.4, 11, 1.3, T + 14, 'wood', 1.6, {color:'#a37850'}, LR, true); add(box(3.2, .06, .8), PBR('wood', 1.2, {color:'#5d4037'}), 11, 1.05, T + 12.5, LR, true);
   for(let i=0;i<8;i++) add(box(.12, .14, .06), std(lockC[i], .4, .3), 10 + i * .28, 1.16, T + 12.5);
-  face(signCanvas(512, 160, '#e57399', [['사랑의 자물쇠', 76, '#fff', 86], ['LOVE LOCKS · 8,000원', 34, '#fff0f5', 140]]), 2.8, .88, 11, 2.2, T + 12.77, Math.PI);
+  face(shopSign, 2.8, .88, 11, 2.2, T + 12.77, Math.PI); }
   A.lockStaff = idlePerson(11, 0, T + 13.4, Math.PI, {top:'#e57399', bottom:'#1b2230', hair:HAIRS[0], skin:SKINS[1], hairStyle:'long', fem:true, height:1.62});
   A.rects.push([9.4, 12.6, T + 12.1, T + 15.4]);
   // bus stop (the yellow loop bus 01)
   add(box(.1, 2.6, .1), STEEL, -8, 1.3, T + 22, LR, true); face(signCanvas(256, 256, '#f2c230', [['01', 120, '#1b2230', 130], ['남산순환버스', 34, '#1b2230', 200]]), .9, .9, -8, 2.4, T + 21.93, Math.PI); A.rects.push([-8.3, -7.7, T + 21.7, T + 22.3]);
   A.busT = bus({color:'#f2c230', stripe:'#1b2230', text:'남산순환', route:'01', city:true}); A.busT.position.set(-15, 0, T + 24.6); A.busT.rotation.y = Math.PI/2; LR.add(A.busT); A.rects.push([-21, -9, T + 23.2, T + 26]);
   // railings west and south, the city far below
+  if(!B){
   for(const [x, z, w, d] of [[-21, T - 2, .1, 46], [0, T - 24.6, 14, .1]]){ if(x) add(box(w, 1.1, d), std('#5b6068', .5, .5), x, .75, z, LR, true); }
   const city = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), 700);
   for(let i=0;i<700;i++){ const a = Math.PI * (.55 + rnd() * 1.9), r = 60 + rnd() * 220, h = 3 + rnd() * 18, w = 3 + rnd() * 7; m4.compose(V(Math.cos(a) * r, -36 + h/2, T + Math.sin(a) * r), new THREE.Quaternion(), V(w, h, w)); city.setMatrixAt(i, m4); const k = rnd(); city.setColorAt(i, col.set(k < .5 ? '#ffcf8a' : k < .8 ? '#ffe9c9' : '#9ec9ff').multiplyScalar(.35 + rnd() * .9)); }
   city.userData.noOcc = true; LR.add(city);
   const land = add(new THREE.CircleGeometry(420, 40), std('#3b3a45', 1), 0, -36.2, T); land.rotation.x = -Math.PI/2; land.userData.noOcc = true;
   const hill = add(new THREE.ConeGeometry(70, 36, 20, 1, true), std('#4b6747', 1), 0, -18.2, T); hill.userData.noOcc = true;
-  for(const [x, z] of [[-18, T + 14], [16, T + 19], [-18, T - 18], [14, T - 20]]){ tree(x, z, {h:6, kind:'pine'}); A.circles.push([x, z, .5]); }
+  }
+  for(const [x, z] of [[-18, T + 14], [16, T + 19], [-18, T - 18], [14, T - 20]]){ if(B) B.pine(x, z, 7, Math.round(x)); else tree(x, z, {h:6, kind:'pine'}); A.circles.push([x, z, .5]); }
   for(const [x, z] of [[-6, T + 6], [6, T - 6], [-4, T - 14]]){ lampPost(x, z, 0, {h:4.6, color:'#ffe2b0', always:true}); A.circles.push([x, z, .3]); }
   bench(4, T + 8, 0); bench(-2, T - 4, Math.PI); A.rects.push([3, 5, T + 7.6, T + 8.4], [-3, -1, T - 4.4, T - 3.6]);
   wander({x:[-16, 16], z:[T - 20, T + 18], y:0}, 14, () => ({cup: Math.random() < .2}));
   A.couple = [idlePerson(18.9, 0, T + 2, Math.PI/2, {pose:'heart', fem:true}), idlePerson(18.9, 0, T + 2.8, Math.PI/2, {pose:'peace', fem:false})];
+}
+/* the lower station on its slope, and the street it opens to */
+function nmLow(B){
+  B.slope(); B.station(0, -10.2, 0, '남산 케이블카', 'NAMSAN CABLE CAR · 南山ケーブルカー'); B.cable([[0, 4.55, -12], [0, 40, -62], [4, 70, -118]], 0);
+  B.tickets(6.4, 1); face(signCanvas(512, 200, '#1f3a6e', [['매표소', 84, '#fff', 84], ['왕복 15,000 · 편도 12,000', 34, '#cfe0ff', 150]]), 2.4, .94, 4.62, 3.45, 1, -Math.PI/2);
+  B.terrace([[-9.5, -1, .5, 18], [9.5, -3.4, .5, 13.2]], 0);
+  floorPBR(110, 9, 0, -.02, 14.5, 'asphalt', 4, {}); const line = B.batch(); for(let x = -52; x < 53; x += 5) line.box(2.4, .012, .13, x, 0, 14.5); for(let x = -2.4; x < 2.5; x += .9) line.box(.48, .012, 5.4, x, 0, 14.5); line.end(std('#eceae4', .7), undefined, false); floorPBR(110, 4, 0, 0, 21, 'pavers', 3, {color:'#bdb6aa'});
+  for(const [x, w, h, style, shop, color, sub] of [[-33, 13, 11, 'brick', '남산 식당', '#6b3b2a', 'NAMSAN TABLE'], [-19, 14, 14, 'tile', '남산 왕돈까스', '#a8322a', 'PORK CUTLET · とんかつ'], [-5.5, 12, 11, 'brick', '카페 언덕', '#2d3b36', 'COFFEE'], [8, 14, 17, 'glass', '편의점', '#2a5c8f', '24H'], [22, 13, 11, 'tile', '산채 비빔밥 식당', '#4c6235', 'BIBIMBAP'], [36, 14, 14, 'brick', '기념품 · 소품', '#7a4a78', 'SOUVENIRS']]) building({x, z:28, w, d:10, h, ry:Math.PI, style, shop, shopColor:color, sub, lit:.55});
+}
+/* the summit: everything round the square, and Seoul below it */
+function nmTop(B, T){
+  B.station(0, T + 24.6, Math.PI, '케이블카 타는 곳', 'CABLE CAR · ケーブルカーのりば'); B.cable([[0, 4.55, T + 26], [0, -14, T + 74], [0, -84, T + 170]], 1);
+  B.seoulTower(T); B.foot(T, g => B.letters(g, 'N SEOUL TOWER', '전망대 · 展望台', 7.6, 1.5, 0, 4.7, 5.02, '#1b2230'));
+  B.crown(T); B.city(T); B.deck(T, -18.4, -2, 5, 46);
+  B.rails(T, [[-21, -25, -21, 21.6], [20, 16, 20, 27], [20, -20, 20, -25], [8.4, -25, 20, -25], [-21, -25, -8.4, -25], [9.6, 27, 20, 27]]);
+  floorPBR(16, 4.4, -14, .012, T + 24.9, 'asphalt', 4, {});
 }
 function nmRide(up){
   const L = LEVEL; S.ui = 'ride'; refreshHUD(); actBtn.hidden = true; fade(true);
@@ -7214,7 +7247,7 @@ LEVELS.namsan = {
     {id:'nm_key', title:'カギを回収箱（열쇠함）に入れる', hint:'南京錠をかけたあとで', done:()=> !!S.nm.lock && !S.nm.keyMiss},
     {id:'nm_pavilion', title:'八角亭の名前を読む', hint:'頂上の左のあずまや', done:()=> !!S.nm.pav}
   ],
-  build(){ nmBuild(this); },
+  build(){ this.side = null; rebuilt(4, B => nmBuild(this, B)); },
   spawn(){ S.lvl = 'G'; S.nm = {}; return {pos:V(-1.5, 0, 7.5), face:V(0,0,-1), suitcase:false, pose:'free'}; },
   ceil(){ return 80; },
   objective(){
@@ -7237,7 +7270,8 @@ LEVELS.namsan = {
     {x:1.8, z:T + 20, r:1.6, label:'ケーブルカーで下りる', sub:'내려가는 케이블카', when:()=> !!S.nm.top, run:()=>{ const s = S.nm; if(!s.lock || !s.photo){ toast('아직이에요', s.lock ? '写真がまだ。左の手すりへ' : 'まずは南京錠をかけよう', 1700); return; } if(s.ticket !== 'round') return fail('cableOneWay'); s.down = true; checkQuests(); nmRide(false); }},
     {x:-7.4, z:T + 20.6, r:1.6, label:'循環バスで下りる', sub:'01번 버스', when:()=> !!S.nm.top, run:()=>{ const s = S.nm; if(!s.lock || !s.photo){ toast('아직이에요', s.lock ? '写真がまだ。左の手すりへ' : 'まずは南京錠をかけよう', 1700); return; } toast('삑! 환승입니다', '交通カードをタッチして、01番バスで山を下りた', 2200); learn(P('남산순환버스','ナムサン スヌァン ポス','南山循環バス')); setTimeout(() => chapterClear('jjimjil'), 1200); }}
   ]; },
-  update(){},
+  /* only the half the player is in is drawn: the lower station and the summit are 200 m apart */
+  update(){ if(TOWN_STEP < 4) return; const top = player.position.z < -60; if(this.side !== top){ this.side = top; TOWN.half(top); } },
   map(){ const T = NM_TOP, top = player.position.z < -60; return top ? {label:'南山の頂上', x0:-22, x1:22, z0:T - 26, z1:T + 27, blocks:[[-8,8,T - 36,T - 26],[9.4,12.6,T + 12.1,T + 15.4],[-21,-9,T + 23.2,T + 26]], stripes:[[19.6,20.4,T - 20,T + 16,'#e57399']],
       pois:[[0,T - 30,'N','#1b2230','Nソウルタワー'],[-13,T + 4,'亭','#8a2a20','八角亭'],[11,T + 13.5,'錠','#e57399','南京錠の売店'],[19,T + 9,'♥','#e57399','南京錠フェンス'],[-19.4,T - 6,'写','#4a3426','写真'],[0,T + 23,'ケ','#c62828','ケーブルカー'],[-8,T + 22,'01','#c79a12','循環バス']]}
     : {label:'ケーブルカーのりば', x0:-9, x1:9, z0:-11, z1:10, blocks:[[4.4,8,-.6,2.6],[-1.4,1.4,-10.2,-6.4]], pois:[[6,1,'券','#1f3a6e','きっぷ売り場'],[0,-8,'ケ','#c62828','ケーブルカー']]}; }
