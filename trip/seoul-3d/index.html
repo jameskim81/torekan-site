@@ -459,6 +459,7 @@ import {REAL, PHOTO, loadPhotos, realEnvs, realLight, realShade} from './photo/p
 import {palaceKit} from './photo/palace.js';
 import {townKit} from './photo/town.js';
 import {beachKit} from './photo/beach.js';
+import {harborKit} from './photo/harbor.js';
 import {lightFile, nextTier, photoShelf, startTier, SURFACES, surfaceFiles, TIERS} from './flow.js';
 import {Water} from 'three/addons/objects/Water.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -479,7 +480,7 @@ const GUIDE = new URLSearchParams(location.search).get('map') === '1';
 const FLOW = new URLSearchParams(location.search).get('flow') === '1';
 /* ?hd=1 (flag tripDetail): surfaces of their own for each neighbourhood, twice as fine from 中＋ up; needs ?flow=1 and ?real=1 */
 const DETAIL = FLOW && REAL && new URLSearchParams(location.search).get('hd') === '1';
-/* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台. FRONT is the kit while such a place is being built */
+/* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台, 3 and 麗水. FRONT is the kit while such a place is being built */
 const TOWN_STEP = DETAIL ? Number(new URLSearchParams(location.search).get('town')) || 0 : 0;
 let FRONT = null, FRONT_N = 0;
 function rebuilt(step, build){ FRONT = TOWN_STEP >= step ? TOWN : null; FRONT_N = 0; try{ build(FRONT); }finally{ FRONT = null; } }
@@ -1518,6 +1519,7 @@ function trafficLight(x, z, ry=0, ped=true){
 const FOLIAGE = new THREE.MeshStandardMaterial({vertexColors:true, roughness:.88, metalness:0});
 const BARK = PBR_lazy('#5a4636');
 if(TOWN_STEP > 1) Object.assign(TOWN, beachKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, BARK, GLASS_TINT, leafyCrown, building, ridgeMountain, car, batch:TOWN.batch, root:() => LR}));
+if(TOWN_STEP > 2) Object.assign(TOWN, harborKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, markDyn, noise:vnoise, STEEL, DARK, GLASS, FOLIAGE, tree, glowSprite, batch:TOWN.batch, pine:TOWN.pine, root:() => LR}));
 function PBR_lazy(color){ return new THREE.MeshStandardMaterial({color, roughness:.95}); }
 keepMats.add(FOLIAGE); keepMats.add(BARK);
 /* a cut-out plant material: both sides keep the normal they were given (three.js turns the back side's normal over,
