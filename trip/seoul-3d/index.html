@@ -6,34 +6,35 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ソウル旅リハーサル</title>
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}
+{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./errands.js":"./errands.js?v=dbf5cbad86","./flow.js":"./flow.js?v=8e857867ae","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/harbor.js":"./photo/harbor.js?v=396d4f6fde","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/photo.js":"./photo/photo.js?v=c6e2846fb2","./photo/town.js":"./photo/town.js?v=746063786d","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=8950dd6660","./week/gyeongju.js":"./week/gyeongju.js?v=a11263e444","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=257bbe553d","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=3ff4ca7b82"}}
 </script>
 <!-- asked for at once instead of one after another as each file names the next -->
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.min.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/postprocessing/EffectComposer.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/postprocessing/RenderPass.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/postprocessing/UnrealBloomPass.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/postprocessing/GTAOPass.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/postprocessing/OutputPass.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/postprocessing/ShaderPass.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/postprocessing/Pass.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/postprocessing/MaskPass.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/shaders/CopyShader.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/shaders/LuminosityHighPassShader.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/shaders/GTAOShader.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/shaders/PoissonDenoiseShader.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/shaders/OutputShader.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/math/SimplexNoise.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/objects/Sky.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/objects/Water.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/environments/RoomEnvironment.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/utils/BufferGeometryUtils.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/geometries/RoundedBoxGeometry.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/EXRLoader.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/libs/fflate.module.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/three.module.min.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/postprocessing/EffectComposer.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/postprocessing/RenderPass.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/postprocessing/UnrealBloomPass.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/postprocessing/GTAOPass.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/postprocessing/OutputPass.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/postprocessing/ShaderPass.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/postprocessing/Pass.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/postprocessing/MaskPass.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/shaders/CopyShader.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/shaders/LuminosityHighPassShader.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/shaders/GTAOShader.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/shaders/PoissonDenoiseShader.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/shaders/OutputShader.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/math/SimplexNoise.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/objects/Sky.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/objects/Water.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/environments/RoomEnvironment.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/utils/BufferGeometryUtils.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/geometries/RoundedBoxGeometry.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/loaders/EXRLoader.js" crossorigin>
+<link rel="modulepreload" href="./three-0.165.0/jsm/libs/fflate.module.js" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<!-- a slow font server must not hold back the game: the scripts would wait for a plain stylesheet -->
+<link rel="preload" as="style" id="fontCss" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+KR:wght@500;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <style>
 /* Layout: full-bleed free-roam 3D; HUD (objective, wallet, minimap) on top, joystick bottom-left, action bottom-right, ticket-like sheet for talk */
 :root{
@@ -339,6 +340,8 @@ img.selfie{width:100%;border-radius:12px;border:6px solid #fff;box-shadow:0 8px 
 /* loader */
 .loader{position:absolute;inset:0;display:grid;place-content:center;gap:12px;z-index:9;pointer-events:none;color:#fff;text-align:center}
 .loader .spinner{width:40px;height:40px}
+.boot-note{position:absolute;left:16px;right:16px;bottom:max(24px,env(safe-area-inset-bottom));z-index:60;margin:auto;max-width:420px;padding:16px;border-radius:16px;background:var(--card);color:var(--ink);font-size:14px;line-height:1.7;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.boot-note button{display:block;width:100%;min-height:48px;margin-top:10px;border:0;border-radius:12px;background:var(--arex);color:#fff;font:inherit;font-weight:800}
 .loader span{font-size:12px;font-weight:800;letter-spacing:.12em;opacity:.85}
 
 /* stamp pop */
@@ -443,6 +446,40 @@ img.selfie{width:100%;border-radius:12px;border:6px solid #fff;box-shadow:0 8px 
   </div>
 </div>
 
+<script>
+/* Until the first scene is on the screen: never leave the player in front of an endless spinner. A script that cannot be
+   loaded or started says so at once; a slow line gets a word after 8 seconds and a button after 25. */
+(function(){
+  var loader = document.getElementById('loader'), box = null, up = false, t1, t2;
+  function note(text, retry){
+    if(up) return;
+    if(!box){ box = document.createElement('div'); box.className = 'boot-note'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
+    box.textContent = text;
+    if(!retry) return;
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'もう一度読みこむ'; box.appendChild(b);
+    b.addEventListener('click', function(){
+      b.disabled = true;
+      var go = function(){ location.reload(); };
+      setTimeout(go, 1500);
+      // a copy of a script kept from an earlier visit may be what is in the way
+      if(window.caches) caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return /^torekan-v/.test(k); }).map(function(k){ return caches.open(k).then(function(c){ return c.keys().then(function(rs){ return Promise.all(rs.filter(function(r){ return r.url.indexOf('/trip/seoul-3d/') > 0; }).map(function(r){ return c.delete(r); })); }); }); })); }).then(go, go);
+    });
+  }
+  function bad(e){
+    var n = e.target && e.target.tagName;
+    if(n && n !== 'SCRIPT') return;   // a picture or a font that did not come: the game does without
+    clearTimeout(t1); clearTimeout(t2); note('ゲームを読みこめませんでした。電波のいいところで、もう一度ためしてください。', true);
+  }
+  addEventListener('error', bad, true); addEventListener('unhandledrejection', bad);
+  t1 = setTimeout(function(){ note('はじめてのときは、少し時間がかかります。そのまま待ってね。'); }, 8000);
+  t2 = setTimeout(function(){ note('読みこみに時間がかかっています。もう少し待つか、もう一度読みこんでください。', true); }, 25000);
+  var seen = new MutationObserver(function(){
+    if(!loader.hidden) return;
+    up = true; seen.disconnect(); clearTimeout(t1); clearTimeout(t2); removeEventListener('error', bad, true); removeEventListener('unhandledrejection', bad); if(box) box.remove();
+  });
+  seen.observe(loader, {attributes:true, attributeFilter:['hidden']});
+})();
+</script>
 <script type="module">
 import { tripSpeechParts } from './recorded-speech.js';
 import { buyThing, coinsOf, COUNTS, dayOf as dateKey, finishErrand, FOODS, FURNITURE, itemText, KINDS, LINES, mergeHome, orderText, owns, PER_DAY, PLACES, rngOf, starsOf, starsToday, todaysErrands, trayRight, whyNot } from './errands.js';
@@ -9837,7 +9874,8 @@ function weekKit(){
 }
 async function boot(){
   if(SHELF && !MODE) SHELF.scene('airport', sceneLight('airport'));   // beside the fonts, not after them
-  try{ await Promise.race([Promise.all([document.fonts.load(`700 40px "Noto Sans KR"`, '공항철도'), document.fonts.load(`800 40px "M PLUS Rounded 1c"`, '空港鉄道')]), new Promise(r => setTimeout(r, 2500))]); }catch(_){}
+  const css = $('fontCss'), styled = css && css.rel !== 'stylesheet' ? new Promise(r => { css.addEventListener('load', r); css.addEventListener('error', r); }) : null;   // the signs are painted once: give their letters 2.5 seconds
+  try{ await Promise.race([Promise.resolve(styled).then(() => Promise.all([document.fonts.load(`700 40px "Noto Sans KR"`, '공항철도'), document.fonts.load(`800 40px "M PLUS Rounded 1c"`, '空港鉄道')])), new Promise(r => setTimeout(r, 2500))]); }catch(_){}
   if(REAL && !FLOW) await loadPhotos(persistTex);
   setQuality(QMODE, false);
   resize();
@@ -9853,7 +9891,7 @@ async function boot(){
     addEventListener('keydown', e => { if(e.key === 'Escape' && !ask.hidden){ ask.hidden = true; e.stopPropagation(); } }, true);
   }
   if(MODE){ modeBoot(); requestAnimationFrame(t => { last = t; step(t); }); return; }
-  if(WEEK){ try{ const m = await import(`./week/index.js${new URL(import.meta.url).search}`); WK_KIT = weekKit(); m.install(WK_KIT); if(!FLOW) await m.loadScenes(WK_KIT); WK = m; }catch(e){ console.warn('week trip not loaded', e); } }   // without it the three-day trip goes on
+  if(WEEK){ try{ const m = await Promise.race([import(`./week/index.js${new URL(import.meta.url).search}`), new Promise((_, no) => setTimeout(() => no(new Error('too slow')), 10000))]); WK_KIT = weekKit(); m.install(WK_KIT); if(!FLOW) await m.loadScenes(WK_KIT); WK = m; }catch(e){ console.warn('week trip not loaded', e); } }   // without it the three-day trip goes on
   const sv = safeSave(loadSave()); BOOT_SAVE = sv && sv.level && sv.level !== 'airport' ? sv : null;
   const ask = BOOT_SAVE && (() => {
       const path = pathNow(sv.s.week, sv.s.path || 'train'), idx = path.indexOf(keyOf(sv.level));
