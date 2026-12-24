@@ -98,11 +98,12 @@ export function townKit({THREE, add, box, PBR, std, glowC, canvasTex, persistTex
     dark.box(.09, h - shopH - .4, .09, w/2 - .16, (h + shopH)/2, z + .3); for(let y = shopH + 1; y < h; y += 2.4) dark.box(.15, .05, .16, w/2 - .16, y, z + .27);
     white.end(std('#e6e8e6', .5, .1), g); dark.end(DARK, g);
     if(!shop) return;
+    const tenants = !/BUSAN|OCEAN|HAEUNDAE|BEACH|COFFEE|SEA|24H|TERRACE/.test(sub || '');
     const pier = batch(); for(const s of [-1, 1]){ pier.box(.42, 2.92, .24, s*(w/2 - .21), 1.46, z + .06); pier.box(.5, .3, .3, s*(w/2 - .25), .15, z + .07); } pier.box(w, .12, .3, 0, 4.24, z + .12); pier.end(PBR('granite', 2.4, {color:i % 2 ? '#ddd6cb' : '#8d8a88'}), g, true);
     board(g, shop, sub, shopColor, w - .1, 3.62, z + .06, 1.02);
     if(i % 3 === 1) canopy(g, w*.94, 3.02, z + .1, .7); else awning(g, w*.92, 3.14, z + .1, .95, shopColor);
     /* one tenant a floor, all along one edge of the building as the tidied-up street has them */
-    const n = Math.min(3, nF); for(let k = 0; k < n; k++) tenantSign(g, i*3 + k, -w/2 + .5, 5.2 + k*1.15, z + .1);
+    const n = tenants ? Math.min(3, nF) : 0; for(let k = 0; k < n; k++) tenantSign(g, i*3 + k, -w/2 + .5, 5.2 + k*1.15, z + .1);
   }
 
   /** a wall screen with a cosmetics film still on it */
@@ -126,7 +127,7 @@ export function townKit({THREE, add, box, PBR, std, glowC, canvasTex, persistTex
     dark.box(1.42, .16, 1.42, 0, .1, 0); for(const sx of [-.58, .58]) for(const sz of [-.62, .62]){ const c = new THREE.CylinderGeometry(.1, .1, .07, 14); c.rotateZ(Math.PI/2); c.translate(sx, .1, sz); dark.geo(c); } dark.end(DARK, g);
     /* printed skirt round the body */
     const skirt = canvasTex(1024, 640, (c, W, H) => { const q = c.createLinearGradient(0, 0, 0, H); q.addColorStop(0, color); q.addColorStop(1, '#' + new THREE.Color(color).multiplyScalar(.55).getHexString()); c.fillStyle = q; c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(255,255,255,.1)'; for(let k = 0; k < 9; k++){ c.beginPath(); c.moveTo(k*140 - 60, 0); c.lineTo(k*140 + 10, 0); c.lineTo(k*140 - 90, H); c.lineTo(k*140 - 160, H); c.fill(); }
-      c.textAlign = 'center'; c.fillStyle = '#fffaf0'; fit(c, name, 200, W*.86); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 14; c.fillText(name, W/2, H*.44); c.shadowBlur = 0; c.fillStyle = '#ffe27a'; c.font = `900 104px ${KO}`; c.fillText(price, W/2, H*.68); c.fillStyle = 'rgba(0,0,0,.34)'; c.beginPath(); c.roundRect(W*.2, H*.76, W*.6, 88, 44); c.fill(); c.fillStyle = pay === 'cash' ? '#ffe9a8' : '#cdf7d8'; c.font = `800 50px ${KO}`; c.fillText(pay === 'cash' ? '현금만 · 現金のみ' : '카드 가능 · カードOK', W/2, H*.76 + 62); });
+      c.textAlign = 'center'; c.fillStyle = '#fffaf0'; fit(c, name, 200, W*.86); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 14; c.fillText(name, W/2, H*.44); c.shadowBlur = 0; c.fillStyle = '#ffe27a'; c.font = `900 104px ${KO}`; c.fillText(price, W/2, H*.68); if(!pay) return; c.fillStyle = 'rgba(0,0,0,.34)'; c.beginPath(); c.roundRect(W*.2, H*.76, W*.6, 88, 44); c.fill(); c.fillStyle = pay === 'cash' ? '#ffe9a8' : '#cdf7d8'; c.font = `800 50px ${KO}`; c.fillText(pay === 'cash' ? '현금만 · 現金のみ' : '카드 가능 · カードOK', W/2, H*.76 + 62); });
     const sm = new THREE.MeshStandardMaterial({map:skirt, roughness:.5});
     for(let k = 0; k < 4; k++){ const p = add(new THREE.PlaneGeometry(1.5, .82), sm, [0, .752, 0, -.752][k], .59, [.752, 0, -.752, 0][k], g, true); p.rotation.y = k*Math.PI/2; p.userData.noOcc = true; }
     /* tent */

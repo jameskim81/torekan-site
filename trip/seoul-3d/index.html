@@ -458,6 +458,7 @@ import {Sky} from 'three/addons/objects/Sky.js';
 import {REAL, PHOTO, loadPhotos, realEnvs, realLight, realShade} from './photo/photo.js';
 import {palaceKit} from './photo/palace.js';
 import {townKit} from './photo/town.js';
+import {beachKit} from './photo/beach.js';
 import {lightFile, nextTier, photoShelf, startTier, SURFACES, surfaceFiles, TIERS} from './flow.js';
 import {Water} from 'three/addons/objects/Water.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -478,9 +479,10 @@ const GUIDE = new URLSearchParams(location.search).get('map') === '1';
 const FLOW = new URLSearchParams(location.search).get('flow') === '1';
 /* ?hd=1 (flag tripDetail): surfaces of their own for each neighbourhood, twice as fine from 中＋ up; needs ?flow=1 and ?real=1 */
 const DETAIL = FLOW && REAL && new URLSearchParams(location.search).get('hd') === '1';
-/* ?town=1: streets rebuilt with real depth, one neighbourhood after the other (needs the photo look). FRONT is the kit while such a street is being built */
-const TOWN_ON = DETAIL && new URLSearchParams(location.search).get('town') === '1';
+/* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台. FRONT is the kit while such a place is being built */
+const TOWN_STEP = DETAIL ? Number(new URLSearchParams(location.search).get('town')) || 0 : 0;
 let FRONT = null, FRONT_N = 0;
+function rebuilt(step, build){ FRONT = TOWN_STEP >= step ? TOWN : null; FRONT_N = 0; try{ build(FRONT); }finally{ FRONT = null; } }
 const NATURE = new URLSearchParams(location.search).get('look') === 'new';
 /* きょうのおつかい / わたしのへや (see the end of this script); '' is the trip itself */
 const MODE = (m => m === 'errand' || m === 'room' ? m : '')(new URLSearchParams(location.search).get('go'));
@@ -1434,7 +1436,7 @@ function facadeNew({w, h, style='tile', shop, shopColor='#1d232b', sub, lit=.35,
 /* sides of a building: the same wall in metres, not one flat colour */
 function buildingBox(w, h, d){ const g = ubox(w, h, d), uv = g.attributes.uv; for(let i = 16; i < 20; i++) uv.setXY(i, uv.getX(i)/w, uv.getY(i)/h); return g; }
 function mkC2(W, H){ const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')]; }
-const TOWN = TOWN_ON ? townKit({THREE, add, box, PBR, std, glowC, canvasTex, persistTex, keepMats, mergeGeometries, KO, STEEL, DARK, root:() => LR}) : null;
+const TOWN = TOWN_STEP ? townKit({THREE, add, box, PBR, std, glowC, canvasTex, persistTex, keepMats, mergeGeometries, KO, STEEL, DARK, root:() => LR}) : null;
 function building({x, z, w, d, h, ry=0, style='tile', shop, shopColor, sub, lit, aptNo, roof='#8e959c', clutter=true, awning, parent}){
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; (parent || LR).add(g);
   const side = NATURE ? (style === 'brick' ? PBR('brick2', 1.8, {color:'#fff0e4'}) : PBR('concrete', 3, {color:roof})) : std(style === 'brick' ? '#7a4034' : roof, .85);
@@ -1515,6 +1517,7 @@ function trafficLight(x, z, ry=0, ped=true){
 /* ---------- trees & grass ---------- */
 const FOLIAGE = new THREE.MeshStandardMaterial({vertexColors:true, roughness:.88, metalness:0});
 const BARK = PBR_lazy('#5a4636');
+if(TOWN_STEP > 1) Object.assign(TOWN, beachKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, BARK, GLASS_TINT, leafyCrown, building, ridgeMountain, car, batch:TOWN.batch, root:() => LR}));
 function PBR_lazy(color){ return new THREE.MeshStandardMaterial({color, roughness:.95}); }
 keepMats.add(FOLIAGE); keepMats.add(BARK);
 /* a cut-out plant material: both sides keep the normal they were given (three.js turns the back side's normal over,
@@ -4678,7 +4681,7 @@ LEVELS.myeongdong = {
     {id:'md_tout', title:'客引きをきっぱり断る', hint:'「무료!」の看板の人', done:()=> !!S.md.declined},
     S.weather.mdRain ? {id:'md_umbrella', title:'コンビニで傘を買う', hint:'하루마트 명동점', done:()=> !!S.md.umbrella} : {id:'md_busk', title:'K-POPバスキングを応援する', hint:'通りの奥', done:()=> !!S.md.busk}
   ]; },
-  build(){ this.rects = []; FRONT = TOWN; FRONT_N = 0; try{ mdBuild(this); }finally{ FRONT = null; } this.sig = {t:4, green:false}; this.gate = MD_GATES.map(()=>0); this.restT = 0; },
+  build(){ this.rects = []; rebuilt(1, () => mdBuild(this)); this.sig = {t:4, green:false}; this.gate = MD_GATES.map(()=>0); this.restT = 0; },
   spawn(){
     S.lvl = 'G'; S.md = {food:false, rest:0, tapped:S.path !== 'train'};
     if(S.path === 'train') return {pos:V(100, 0, 4.2), face:V(0,0,-1)};
@@ -9798,7 +9801,7 @@ function weekKit(){
     building, hanokHall, hanokRoof, tiledWall, mountain, tree, bench, planter, lampPost, lightPool, glowSprite, makeSteam, stallFood, grassField, noticeBoard, car, bus, bird, animHuman, idlePerson, randomPerson, wander, wearHanbok, fadeable, pick, rand, clamp,
     player, suitcase, facing, wantFace, cam, key, scene, buddyPlace, actBtn, toast, say, chime, tone, learn, fail, beepOK, beepNG, stampSnd, refreshHUD, fade, openDialog, openPanel, closeUI, readSign, infoSheet, snapPhoto, showCup, goLevel, chapterClear, tripFinale,
     CHUNK, CL, catenary, makeConveyor, convTick, placeStation, drawStationName, backdrop, STN, ENVS, FAILS, LEVELS, DLG, PANELS, NAMES, DAY_FIRST, ZUKAN_GROUPS, ZUKAN_ALL, PHOTOS,
-    get LR(){ return LR; }, get LEVEL(){ return LEVEL; }, get npcs(){ return npcs; }};
+    get LR(){ return LR; }, get LEVEL(){ return LEVEL; }, get npcs(){ return npcs; }, rebuilt};
 }
 async function boot(){
   if(SHELF && !MODE) SHELF.scene('airport', sceneLight('airport'));   // beside the fonts, not after them
