@@ -324,6 +324,10 @@ img.selfie{width:100%;border-radius:12px;border:6px solid #fff;box-shadow:0 8px 
 .qlist li div{display:grid;gap:1px}
 .qlist b{font-size:13px}.qlist small{font-size:11.5px;color:var(--muted)}
 .qlist li.ok b{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+  .wk-album{display:flex; flex:none; gap:10px; overflow-x:auto; padding:4px 2px 10px}
+  .wk-album figure{flex:0 0 62%; margin:0; background:#fff; padding:6px 6px 8px; border-radius:6px; box-shadow:0 2px 8px rgba(20,30,50,.18)}
+  .wk-album img{display:block; width:100%; border-radius:3px}
+  .wk-album figcaption{font-size:12px; font-weight:700; text-align:center; margin-top:6px}
 .stampgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .stampgrid .st{border:2px dashed #d9a400;border-radius:14px;padding:8px;display:grid;justify-items:center;text-align:center;gap:2px;transform:rotate(-2deg)}
 .stampgrid .st:nth-child(even){transform:rotate(2deg)}
@@ -403,6 +407,8 @@ import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Sky} from 'three/addons/objects/Sky.js';
+import {REAL, PHOTO, loadPhotos, realEnvs, realLight, realShade} from './photo/photo.js';
+import {palaceKit} from './photo/palace.js';
 import {Water} from 'three/addons/objects/Water.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -575,6 +581,7 @@ if(NATURE){
 const sky = new Sky(); sky.scale.setScalar(900); sky.visible = false; sky.userData.noAO = true; scene.add(sky);
 const SUN = new THREE.Vector3(0, 1, 0);
 const pmrem = new THREE.PMREMGenerator(renderer);
+if(REAL){ renderer.toneMapping = THREE.ACESFilmicToneMapping; realShade(THREE); }
 const ENV_CACHE = {};
 const ENVS = {
   indoor:{type:'room', bth:2.0, envI:.8, bg:'#cfd8e0', hemi:['#ffffff','#7d8690',.28], key:['#fff3e2',1.55], sun:V(.35,.9,.25), exp:1.05, fog:null, bloom:.42, grade:{sat:1.1, contrast:1.06, vig:.3, lift:[.0,.0,.01], gain:[1,1,1]}},
@@ -613,9 +620,11 @@ function applyGrade(){
   if(bloomPass){ bloomPass.strength = ENV.bloom; bloomPass.threshold = ENV.bth ?? (ENV.night ? 1.0 : 2.2); }
 }
 function setEnv(k){
+  if(REAL) realEnvs(ENVS);
   ENV_KEY = k; ENV = ENVS[k];
   scene.environment = ENV.envFrom ? bakeEnv(ENV.envFrom, ENVS[ENV.envFrom]) : bakeEnv(k, ENV);
   scene.environmentIntensity = ENV.envI;
+  if(REAL) realLight(k, ENV, pmrem, tex => { if(ENV_KEY === k) scene.environment = tex; });
   if(ENV.type === 'sky'){
     setSkyUniforms(sky, ENV.sky);
     if(NATURE) sky.material.uniforms.uCloud.value = QS.key === 'low' ? 0 : ENV.sky.cloud ?? .5, sky.material.uniforms.uDeep.value = clamp((ENV.sky.elev - 12) / 18, 0, 1); sky.visible = true; scene.background = null;
@@ -987,6 +996,8 @@ const RECIPES = {
   }
 };
 function getTex(kind, opts){
+  if(REAL && PHOTO[kind.replace('2', '')] && !(opts && opts.wet)) return PHOTO[kind.replace('2', '')];
+  if(kind === 'ashlar') kind = 'granite';   // has no drawn version
   if(NATURE && RECIPES[kind + '2']) kind += '2';
   const k = kind + (opts ? JSON.stringify(opts) : '');
   if(TEX[k]) return TEX[k];
@@ -1002,10 +1013,10 @@ const PBR_CACHE = new Map();
 function PBR(kind, tile=2, opt={}){
   const key = kind + '|' + tile + '|' + JSON.stringify(opt);
   if(PBR_CACHE.has(key)) return PBR_CACHE.get(key);
-  const t = getTex(kind, opt.wet ? {wet:true} : null);
+  const sand = REAL && opt.sand && PHOTO.sand, t = getTex(sand ? 'sand' : kind, opt.wet ? {wet:true} : null);
   const rep = NATURE && kind === 'pavers' && tile >= 3 ? 2 / tile : 1 / tile;
   const cl = x => { if(!x) return null; const c = x.clone(); c.repeat.set(rep, rep); c.needsUpdate = true; return c; };
-  const m = new THREE.MeshStandardMaterial({map:cl(t.map), normalMap:cl(t.normalMap), roughnessMap:cl(t.roughnessMap), roughness:opt.rough ?? 1, metalness:opt.metal ?? 0, color:opt.color || '#ffffff'});
+  const m = new THREE.MeshStandardMaterial({map:cl(t.map), normalMap:cl(t.normalMap), roughnessMap:cl(t.roughnessMap), roughness:opt.rough ?? 1, metalness:opt.metal ?? 0, color:sand ? '#ffffff' : opt.color || '#ffffff'});
   m.normalScale.set(opt.ns ?? 1, opt.ns ?? 1);
   if(opt.refl) reflective(m, opt.refl, opt.blur ?? 1);
   PBR_CACHE.set(key, m); keepMats.add(m);
@@ -1284,6 +1295,9 @@ function facadeNew({w, h, style='tile', shop, shopColor='#1d232b', sub, lit=.35,
     uAtlas:{value:shopAtlas()}, uRoom:{value:new THREE.Vector3(w / Math.max(1, Math.round(w/4.4)), 2.86, kind)}, uFront:{value:kind === 0 || kind === 4 ? 7 : 6}};
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
+    // photo look: panes mirror the street and the sky as real glass does; the shop glass less, so that the room behind stays readable
+    if(REAL) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+      if(fcM.g < .1) material.specularColor = vec3(fcM.b > .5 ? .09 : .42);`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       uniform vec2 uSize; uniform sampler2D uDet, uDetN, uAtlas; uniform vec3 uDetT, uRoom; uniform float uFront;
       vec3 fcT, fcB, fcIn; vec4 fcM; vec2 fcP;
@@ -1462,7 +1476,7 @@ function leafyCrown(blobs, needles){
       const s = o.r * (.30 + lrnd()*.16);
       t.set(lrnd() - .5, lrnd() - .5, lrnd() - .5).cross(n).normalize(); b.crossVectors(n, t).addScaledVector(n, (lrnd() - .5) * 1.4).normalize();
       // brighter where the sky reaches, deeper green below and inside
-      const up = (p.y - lo) / (hi - lo); c.set(o.color).offsetHSL((lrnd() - .5)*.035, .02 + (lrnd() - .5)*.1, -.05 + up*.15 + (lrnd() - .5)*.05);
+      const up = (p.y - lo) / (hi - lo); c.set(o.color).offsetHSL((lrnd() - .5)*.035, .02 + (lrnd() - .5)*.1, (REAL ? .02 : -.05) + up*.15 + (lrnd() - .5)*.05);
       for(const [sx, sy] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
         pos.push(p.x + (t.x*sx + b.x*sy)*s, p.y + (t.y*sx + b.y*sy)*s, p.z + (t.z*sx + b.z*sy)*s);
         uv.push((sx + 1)/2, (sy + 1)/2); nrm.push(n.x, n.y*.8 + .25, n.z); col.push(c.r, c.g, c.b);
@@ -2624,13 +2638,17 @@ const QUIZ = {
   ]}
 };
 /* the trip is three days: day 1 ends at the Han river (the original game), day 2 and 3 follow for everyone */
+/* …and with ?week=1 (flag tripWeek) the trip can go on: days 4–7 by train and bus, in week/*.js. S.week = this run goes on after day 3 */
+const WEEK = !MODE && new URLSearchParams(location.search).get('week') === '1';
+let WK = null;   // week/index.js once loaded; null = the three-day trip
 const DAY2 = ['gyeongbok','bukchon','gwangjang','ddp'], DAY3 = ['hongdae','namsan','jjimjil','depart'];
 const LATER = [...DAY2, ...DAY3];
-const PATHS = {train:['airport','arex','seoul','line4','myeongdong','seongsu','hangang', ...LATER], bus:['airport','bus','myeongdong','seongsu','hangang', ...LATER], taxi:['airport','taxi','myeongdong','seongsu','hangang', ...LATER]};
+const PATHS3 = {train:['airport','arex','seoul','line4','myeongdong','seongsu','hangang', ...LATER], bus:['airport','bus','myeongdong','seongsu','hangang', ...LATER], taxi:['airport','taxi','myeongdong','seongsu','hangang', ...LATER]};
+const pathNow = (wk = S.week, route = S.path) => { const p = PATHS3[route] || PATHS3.train; return WK && wk ? [...p.slice(0, -1), ...WK.WEEK_SCENES, 'depart'] : p; };
 const dayOf = id => DAY3.includes(id) ? 3 : DAY2.includes(id) ? 2 : 1;
 const DAY_FIRST = {1:'airport', 2:DAY2[0], 3:DAY3[0]};
 const NAMES = {airport:'仁川空港', arex:'空港鉄道', seoul:'ソウル駅', line4:'地下鉄4号線', bus:'リムジンバス', taxi:'タクシー', myeongdong:'明洞', seongsu:'聖水', hangang:'漢江公園', gyeongbok:'景福宮', bukchon:'北村・仁寺洞・益善洞', gwangjang:'広蔵市場', ddp:'東大門', hongdae:'弘大', namsan:'Nソウルタワー', jjimjil:'チムジルバン', depart:'帰国'};
-const keyOf = id => id.startsWith('arex') ? 'arex' : id;
+const keyOf = id => id.startsWith('arex') ? 'arex' : (WK && WK.WEEK_PARTS[id]) || id;
 const LEVELS = {};
 const DLG = {};
 const PANELS = {};
@@ -2641,12 +2659,12 @@ let LEVEL = null, LEVEL_ID = null;
 function freshState(){
   Object.assign(S, {ui:'intro', lvl:'G', yen:30000, won:0, card:false, bal:0, single:false, single4:false, singleRide:false, singleUsed:false, express:false, busTicket:false, exchanged:false, pending:0,
     mistakes:0, fails:[], learned:[], stamps:[], elapsed:0, ride:'arexGeneral', path:'train', sim:false,
-    ap:{}, ss:{}, md:{}, su:{}, hg:{}, bus:{}, tx:{}, gb:{}, bk:{}, gj:{}, dd:{}, hd:{}, nm:{}, jj:{}, dp:{}, hanbok:null, day1Done:false, chStart:0, chMiss:0, done:false,
+    ap:{}, ss:{}, md:{}, su:{}, hg:{}, bus:{}, tx:{}, gb:{}, bk:{}, gj:{}, dd:{}, hd:{}, nm:{}, jj:{}, dp:{}, hanbok:null, day1Done:false, week:false, wk:{}, chStart:0, chMiss:0, done:false,
     weather:{mdRain: Math.random() < .4}, koPeek:0, koClean:(() => { try{ return localStorage.getItem('seoulRehearsal.koOnly') === '1'; }catch(_){ return false; } })()});
 }
 freshState();
 const SAVE_KEY = 'seoulRehearsal.v3';
-const SAVE_FIELDS = ['yen','won','card','bal','single','single4','singleRide','singleUsed','express','busTicket','exchanged','mistakes','fails','learned','stamps','ride','path','sim','weather','koPeek','koClean','bus','tx','hanbok','day1Done'];
+const SAVE_FIELDS = ['yen','won','card','bal','single','single4','singleRide','singleUsed','express','busTicket','exchanged','mistakes','fails','learned','stamps','ride','path','sim','weather','koPeek','koClean','bus','tx','hanbok','day1Done','week','wk'];
 function save(lv){ if(MODE) return; try{ const s = {}; for(const k of SAVE_FIELDS) s[k] = S[k]; s.elapsed = lv ? S.elapsed : S.elapsed + (performance.now() - S.chStart); localStorage.setItem(SAVE_KEY, JSON.stringify({level:lv || LEVEL_ID, s})); }catch(_){} }
 function loadSave(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); }catch(_){ return null; } }
 function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(_){} }
@@ -3431,7 +3449,7 @@ function makeConveyor(T, R){
   T.pool = {}; T.active = []; T.v = 0;
   const types = new Set(R.types);
   const opts = {gy:R.groundY, platY:R.platY ?? 0, doorZ:T.doorZ || [0]};
-  const counts = {stationA:1, stationU:1, busstop:2, portal:1};
+  const counts = {stationA:1, stationU:1, busstop:2, portal:1, coastStop:1, restStop:1};
   const make = (tp, i) => {
     const g = new THREE.Group(); markDyn(g); LR.add(g); const o = {...opts, gantry: tp === 'highway' && i === 0, tower: tp === 'bridgeRoad' && i === 0};
     CHUNK[tp](g, o);
@@ -5852,7 +5870,9 @@ function latticeTex(palace){
     g.lineWidth = 4; for(let i=1;i<6;i++){ g.beginPath(); g.moveTo(i*42.6, 8); g.lineTo(i*42.6, 248); g.stroke(); g.beginPath(); g.moveTo(8, i*42.6); g.lineTo(248, i*42.6); g.stroke(); } });
 }
 let _latP = null, _latH = null;
+const PALACE = REAL ? palaceKit({THREE, add, box, ubox, PBR, std, canvasTex, persistTex, root:() => LR}) : null;
 function hanokHall(x, z, w, d, o={}){
+  if(PALACE && o.palace) return PALACE.hall(x, z, w, d, o);
   const h = o.h ?? 3, ry = o.ry || 0, palace = !!o.palace, base = o.base ?? .35;
   const g = new THREE.Group(); g.position.set(x, o.y || 0, z); g.rotation.y = ry; (o.parent || LR).add(g);
   add(ubox(w + 1.2, base, d + 1.2), PBR('granite', 2), 0, base/2, 0, g, true);
@@ -5999,26 +6019,26 @@ function gbBuild(A){
   face(canvasTex(512, 128, (g)=>{ g.fillStyle = '#ffffff'; g.fillRect(0,0,512,128); lineBadge(g, 64, 64, '3', '#ef7c1c', 44); g.fillStyle = '#1b2230'; g.font = `900 52px ${KO}`; g.fillText('경복궁역', 130, 62); g.font = `700 30px ${KO}`; g.fillText('5번 출구 · 景福宮', 132, 104); }), 3.2, .8, -6, 2.3, 37.0, Math.PI);
   A.rects.push([-8.3, -3.7, 37, 40.4]);
   /* Gwanghwamun: stone base with three openings, a two-tier pavilion, the plaque */
-  for(const [x0, x1] of [[-17, -9.6], [-6, -2.4], [2.4, 6], [9.6, 17]]){ boxPBR(x1 - x0, 4.4, 8, (x0 + x1)/2, 2.2, 0, 'granite', 3, {color:'#cfc8b8'}, LR, true).userData.occ = true; A.rects.push([x0, x1, -4, 4]); }
-  boxPBR(34, 2.2, 8, 0, 5.5, 0, 'granite', 3, {color:'#cfc8b8'}, LR, true);
-  for(const x of [-7.8, 0, 7.8]) for(const z of [-4.02, 4.02]) add(box(x ? 3.7 : 4.9, .5, .1), std('#8d8676', .9), x, 4.2, z);
+  for(const [x0, x1] of [[-17, -9.6], [-6, -2.4], [2.4, 6], [9.6, 17]]){ if(!PALACE) boxPBR(x1 - x0, 4.4, 8, (x0 + x1)/2, 2.2, 0, 'granite', 3, {color:'#cfc8b8'}, LR, true).userData.occ = true; A.rects.push([x0, x1, -4, 4]); }
+  if(PALACE) PALACE.gate(); else boxPBR(34, 2.2, 8, 0, 5.5, 0, 'granite', 3, {color:'#cfc8b8'}, LR, true);
+  if(!PALACE) for(const x of [-7.8, 0, 7.8]) for(const z of [-4.02, 4.02]) add(box(x ? 3.7 : 4.9, .5, .1), std('#8d8676', .9), x, 4.2, z);
   hanokHall(0, 0, 27, 6.4, {y:6.6, palace:true, tiers:2, h:2.6, base:.25, rise:1.5});
-  face(canvasTex(512, 200, (g)=>{ g.fillStyle = '#16130f'; g.fillRect(0,0,512,200); g.strokeStyle = '#c9a54a'; g.lineWidth = 10; g.strokeRect(8,8,496,184); g.fillStyle = '#e3c264'; g.font = `900 130px ${JA}`; g.textAlign = 'center'; g.fillText('光化門', 256, 148); }), 3.6, 1.4, 0, 12.3, 2.5);
+  face(canvasTex(512, 200, (g)=>{ g.fillStyle = '#16130f'; g.fillRect(0,0,512,200); g.strokeStyle = '#c9a54a'; g.lineWidth = 10; g.strokeRect(8,8,496,184); g.fillStyle = '#e3c264'; g.font = `900 130px ${JA}`; g.textAlign = 'center'; g.fillText('光化門', 256, 148); }), PALACE ? 3 : 3.6, PALACE ? 1.17 : 1.4, 0, PALACE ? 11.72 : 12.3, PALACE ? 3 : 2.5);
   tiledWall(A, -40, 0, -17, 0, 5.2, {t:1.2}); tiledWall(A, 17, 0, 40, 0, 5.2, {t:1.2});
   /* courtyard walls, Heungnyemun, Geunjeongjeon */
   tiledWall(A, -22, -4, -22, -110, 3.6); tiledWall(A, 22, -4, 22, -110, 3.6);
   tiledWall(A, -22, -48, -11, -48, 3.6); tiledWall(A, 11, -48, 22, -48, 3.6);
   hanokHall(0, -48, 20, 5, {palace:true, h:3.6, open:true, base:.2, rise:1.3});
   A.rects.push([-11, -1.15, -50.6, -45.4], [1.15, 11, -50.6, -45.4]);
-  face(signCanvas(384, 128, '#16130f', [['興禮門', 86, '#e3c264', 96]]), 2.0, .66, 0, 3.5, -45.4);
+  face(signCanvas(384, 128, '#16130f', [['興禮門', 86, '#e3c264', 96]]), 2.0, .66, 0, 3.5, PALACE ? -45.12 : -45.4);
   boxPBR(34, 1.1, 24, 0, .55, -100, 'granite', 4, {color:'#cfc8b8'}, LR, true); boxPBR(29, 1.0, 20, 0, 1.6, -100, 'granite', 4, {color:'#d6cfbf'}, LR, true);
   for(let i=0;i<5;i++) boxPBR(7, .42, .5, 0, .21 + i*.42, -87.8 - i*.5, 'granite', 1.5, {color:'#c9c2b2'});
   hanokHall(0, -100, 21, 11, {y:2.1, palace:true, tiers:2, h:4.2, base:.2, rise:2.0});
-  face(signCanvas(384, 128, '#16130f', [['勤政殿', 86, '#e3c264', 96]]), 2.6, .86, 0, 12.6, -95.9);
+  face(signCanvas(384, 128, '#16130f', [['勤政殿', 86, '#e3c264', 96]]), 2.6, .86, 0, PALACE ? 9.35 : 12.6, PALACE ? -95.5 : -95.9);
   A.rects.push([-17, 17, -112, -87.6]);
   for(const sx of [-1, 1]) for(let i=0;i<8;i++){ add(box(.22, .42, .22), PBR('granite', 1), sx * 4.2, .21, -58 - i*3.2, LR, true); }
   /* haetae statues, ticket office, notice board */
-  for(const sx of [-1, 1]){ boxPBR(1.6, .9, 2.2, sx * 12.6, .45, 7.2, 'granite', 1.2, {}, LR, true); const b = add(new THREE.SphereGeometry(.7, 14, 10), PBR('granite', 1.2), sx * 12.6, 1.5, 7.3, LR, true); b.scale.set(.9, .9, 1.3); add(new THREE.SphereGeometry(.42, 12, 9), PBR('granite', 1.2), sx * 12.6, 2.15, 8.0, LR, true); A.rects.push([sx * 12.6 - .9, sx * 12.6 + .9, 6, 8.4]); }
+  for(const sx of [-1, 1]){ if(PALACE){ PALACE.haetae(sx * 12.6, 7.2); A.rects.push([sx * 12.6 - 1.1, sx * 12.6 + 1.1, 5.7, 8.7]); continue; } boxPBR(1.6, .9, 2.2, sx * 12.6, .45, 7.2, 'granite', 1.2, {}, LR, true); const b = add(new THREE.SphereGeometry(.7, 14, 10), PBR('granite', 1.2), sx * 12.6, 1.5, 7.3, LR, true); b.scale.set(.9, .9, 1.3); add(new THREE.SphereGeometry(.42, 12, 9), PBR('granite', 1.2), sx * 12.6, 2.15, 8.0, LR, true); A.rects.push([sx * 12.6 - .9, sx * 12.6 + .9, 6, 8.4]); }
   boxPBR(3.4, 2.7, 3.4, 18.6, 1.35, 13, 'wood', 1.6, {color:'#8a6a4a'}, LR, true); hanokRoof(3.4, 3.4, 18.6, 2.7, 13, 0, {over:.5});
   add(box(.08, 1.0, 2.2), GLASS, 16.86, 1.75, 13); add(box(.5, .08, 2.6), PBR('wood', 1.2, {color:'#5d4037'}), 16.7, 1.2, 13, LR, true);
   face(signCanvas(512, 160, '#1f3a6e', [['매표소', 84, '#fff', 84], ['Tickets · チケット売り場', 34, '#cfe0ff', 136]]), 2.6, .8, 16.84, 2.95, 13, -Math.PI/2);
@@ -7345,7 +7365,7 @@ Object.assign(DLG, {
   dpGate:{who:'保安検査の職員', look:[2.2, -21], color:'#2b3a55', start:()=> 'g1', nodes:{
     g1:{npc:P('탑승권과 여권 보여 주세요. 가방에 액체류 있으세요?','タプスンックォングァ ヨックォン ポヨ ジュセヨ。カバンエ エクチェリュ イッスセヨ？','搭乗券とパスポートを見せてください。バッグに液体類はありますか？'), choices:()=> S.dp.gochu === 'carry' ? [
       {...P('고추장이 있어요.','コチュジャンイ イッソヨ','コチュジャンがあります。'), act:()=> ({fail:'liquids', after:()=>{ S.dp.gochu = 'tossed'; toast('고추장은 포기…', 'コチュジャンはここで手放すことに…', 2000); openDialog('dpGate'); }})}] : [
-      {...P('아니요, 없어요.','アニヨ、オプソヨ','いいえ、ありません。'), end:true, after:()=>{ S.dp.through = true; learn(P('액체류','エクチェリュ','液体類')); toast('안녕히 가세요!', 'さようなら、ソウル。また来ます！', 2400); say('안녕히 가세요!'); setTimeout(() => tripFinale(3), 1800); }}]}
+      {...P('아니요, 없어요.','アニヨ、オプソヨ','いいえ、ありません。'), end:true, after:()=>{ S.dp.through = true; learn(P('액체류','エクチェリュ','液体類')); toast('안녕히 가세요!', 'さようなら、ソウル。また来ます！', 2400); say('안녕히 가세요!'); setTimeout(() => tripFinale(lastDay()), 1800); }}]}
   }}
 });
 function dpDrop(){ S.dp.bag = true; suitcase.visible = false; player.userData.pose = 'free'; toast('짐 부치기 완료', 'スーツケースを預けた。身軽になった！', 2000); learn(P('수하물표','スハムルピョ','手荷物の引換証')); refreshHUD(); }
@@ -8417,7 +8437,7 @@ function chips(){
 }
 function refreshHUD(){
   if(!LEVEL) return;
-  const path = PATHS[S.path], idx = path.indexOf(keyOf(LEVEL_ID));
+  const path = pathNow(), idx = path.indexOf(keyOf(LEVEL_ID));
   $('sceneNum').textContent = `SCENE ${idx + 1}/${path.length}`; $('sceneName').textContent = LEVEL.name;
   $('objText').textContent = S.done ? 'クリア！' : LEVEL.objective();
   $('wallet').innerHTML = MODE ? coinChip() : chips();
@@ -8570,7 +8590,8 @@ sheet.addEventListener('click', e => {
   else if(k === 'continue'){ const sv = BOOT_SAVE || loadSave(); if(sv){ Object.assign(S, sv.s); S.elapsed = sv.s.elapsed || 0; goLevel(sv.level, true); } }
   else if(k === 'restart'){ clearSave(); freshState(); goLevel('airport'); }
   else if(k === 'day2') routeQuiz('toGyeongbok');
-  else if(k === 'fromDay'){ const d = +a.dataset.day; clearSave(); freshState(); if(d > 1) Object.assign(S, {won:80000, card:true, bal:15000, exchanged:true, day1Done:true}); goLevel(DAY_FIRST[d] || 'airport'); }
+  else if(k === 'goWeek'){ S.week = true; goLevel(WK.WEEK_SCENES[0]); }
+  else if(k === 'fromDay'){ const d = +a.dataset.day; clearSave(); freshState(); if(d > 3) S.week = true; if(d > 1) Object.assign(S, {won:80000, card:true, bal:15000, exchanged:true, day1Done:true}); goLevel(DAY_FIRST[d] || 'airport'); }
   else if(LEVEL && LEVEL.act && LEVEL.act(k, a)) return;
 });
 
@@ -8891,7 +8912,7 @@ function renderMenu(tab){
   }else if(tab === 'quest'){
     if(MODE){ body.innerHTML = `<h3>いまのミッション</h3><div class="mission"><em>MAIN</em>${esc(LEVEL.objective())}</div>`; return; }
     const q = (LEVEL.quests || []);
-    const path = PATHS[S.path];
+    const path = pathNow();
     body.innerHTML = `<h3>いまのミッション</h3><div class="mission"><em>MAIN</em>${esc(LEVEL.objective())}</div>
       <h3>サブクエスト · ${esc(LEVEL.name)}</h3>${q.length ? `<ul class="qlist">${q.map(x => { const ok = S.stamps.some(s => s.id === x.id); return `<li class="${ok ? 'ok' : ''}"><span>${ok ? '★' : '☆'}</span><div><b>${esc(x.title)}</b><small>${esc(x.hint || '')}</small></div></li>`; }).join('')}</ul>` : '<p class="muted">このシーンにはサブクエストはありません。</p>'}
       <h3>旅のルート</h3><ol class="chapters">${path.map((k,i) => { const cur = path.indexOf(keyOf(LEVEL_ID)); return `<li class="${i < cur ? 'done' : i === cur ? 'now' : ''}"><span>${i+1}</span>${esc(NAMES[k])}</li>`; }).join('')}</ol>
@@ -9010,7 +9031,7 @@ function goLevel(id, resumed, noSave){
     perfArm();
     setTimeout(() => { fade(false); loaderEl.hidden = true; }, 60);
     if(LEVEL.noIntro){ S.ui = null; cam.mode = 'third'; refreshHUD(); return; }
-    const it = LEVEL.intro, path = PATHS[S.path], idx = path.indexOf(keyOf(id));
+    const it = LEVEL.intro, path = pathNow(), idx = path.indexOf(keyOf(id));
     S.ui = 'intro';
     if(LEVEL.introHTML){ showSheet(LEVEL.introHTML()); refreshHUD(); return; }
     showSheet(`<div class="eyebrow">SCENE ${idx + 1} · ${esc(it.eyebrow)}</div><h2>${esc(it.title)}</h2><p>${esc(it.text)}</p><div class="mission"><em>GOAL</em>${esc(it.goal)}</div>${LEVEL.quests && LEVEL.quests.length ? `<p class="muted">サブクエスト ${LEVEL.quests.length}個 · メニューの「クエスト」で確認できます</p>` : ''}${progressHTML(id)}${KO_ONLY ? '' : readingPickHTML()}<button class="btn" type="button" data-act="start">はじめる</button>${id === 'airport' && !resumed ? dayPickHTML() : ''}`);
@@ -9018,27 +9039,29 @@ function goLevel(id, resumed, noSave){
   }, 380);
 }
 function dayPickHTML(){
-  return `<div class="rd-pick"><b>ほかの日から遊ぶ</b><div class="segs"><button class="seg" type="button" data-act="fromDay" data-day="2">2日目：景福宮・北村・広蔵市場・東大門</button><button class="seg" type="button" data-act="fromDay" data-day="3">3日目：弘大・Nソウルタワー・チムジルバン・帰国</button></div></div>`;
+  return `<div class="rd-pick"><b>ほかの日から遊ぶ</b><div class="segs"><button class="seg" type="button" data-act="fromDay" data-day="2">2日目：景福宮・北村・広蔵市場・東大門</button><button class="seg" type="button" data-act="fromDay" data-day="3">3日目：弘大・Nソウルタワー・チムジルバン・帰国</button>${WK ? WK.dayButtons() : ''}</div></div>`;
 }
+const lastDay = () => S.week ? 7 : 3;
 /* the end of day 2 (and later days): results so far, photos, what to do next */
 function tripFinale(day){
+  const last = day === lastDay(), wt = WK && WK.DAY_TEXT[day];
   S.done = true; S.ui = 'end'; S.elapsed += performance.now() - S.chStart; S.chStart = performance.now(); checkQuests(); refreshHUD();
   const secs = Math.round(S.elapsed / 1000), miss = S.fails.length + S.mistakes, learned = S.learned.slice(-16);
-  const next = DAY_FIRST[day + 1]; if(next) save(next); else clearSave();   // the next start continues with the next day
+  const next = last ? null : DAY_FIRST[day + 1]; if(next) save(next); else clearSave();   // the next start continues with the next day
   const shots = Object.keys(PHOTOS).filter(k => PHOTOS[k]);
-  const names = {fourcut:'4カット写真', selfie:'漢江セルカ', palace:'景福宮の写真', guard:'守門将との写真', bukchon:'北村の写真', ddp:'DDPの写真', namsan:'南山の写真'};
+  const names = {fourcut:'4カット写真', selfie:'漢江セルカ', palace:'景福宮の写真', guard:'守門将との写真', bukchon:'北村の写真', ddp:'DDPの写真', namsan:'南山の写真', ...(WK ? WK.PHOTO_NAMES : {})};
   { let b = {}; try{ b = JSON.parse(localStorage.getItem(BRIDGE_KEY) || '{}') || {}; }catch(_){} bridgeSave({daysDone:Math.max(day, b.daysDone || 0)}); }
-  showSheet(`<div class="stamp"><small>SEOUL REHEARSAL</small><strong>${day === 3 ? '全日程' : day + '日目'}</strong><span>${day === 3 ? '完走' : 'クリア'}</span></div>
-    <h2>${day === 2 ? '東大門の夜、ホテルへ帰ろう' : day === 3 ? '2泊3日のソウル旅、おつかれさま！' : '旅の1日が終わった'}</h2>
+  showSheet(`<div class="stamp"><small>SEOUL REHEARSAL</small><strong>${last ? '全日程' : day + '日目'}</strong><span>${last ? '完走' : 'クリア'}</span></div>
+    <h2>${day === 2 ? '東大門の夜、ホテルへ帰ろう' : last ? (day === 7 ? '6泊7日の旅、おつかれさま！' : '2泊3日のソウル旅、おつかれさま！') : wt ? wt[0] : '旅の1日が終わった'}</h2>${wt && !last ? `<p>${esc(wt[1])}</p>` : ''}${day === 7 && last && WK ? WK.albumHTML(PHOTOS, esc) : ''}
     <p>ここまでのプレイ時間 ${Math.floor(secs/60)}分${secs%60}秒 · ミス ${miss}回 · スタンプ ${S.stamps.length}個<br>残金 ${won(S.won)}・${yen(S.yen)}</p>
     ${progressHTML('done')}
     ${S.stamps.length ? `<div class="eyebrow">スタンプ帳</div><div class="stampgrid">${S.stamps.map(s => `<div class="st"><b>★</b><span>${esc(s.title)}</span><small>${esc(s.place)}</small></div>`).join('')}</div>` : ''}
     ${S.fails.length ? `<div class="eyebrow">失敗ノート（${S.fails.length}）</div><ul class="notes">${S.fails.map(k => `<li><b>${esc(FAILS[k].title)}</b>${esc(FAILS[k].tip)}</li>`).join('')}</ul>` : '<div class="tip">失敗ゼロ。本番のソウル旅もきっと大丈夫！</div>'}
     ${learned.length ? `<div class="eyebrow">使った韓国語</div><ul class="learned">${learned.map(p => `<li><b>${esc(p.ko)}</b><span>${esc(p.ja)}</span></li>`).join('')}</ul>` : ''}
-    ${nekoLine(day === 3 ? `いっしょに旅ができて楽しかったにゃ！ 失敗図鑑は ${zukanCount()}/${ZUKAN_ALL.length}。また来ようにゃ！` : `${day}日目もおつかれさまにゃ！ 失敗図鑑は ${zukanCount()}/${ZUKAN_ALL.length}。`, 'happy')}
+    ${nekoLine(last ? `いっしょに旅ができて楽しかったにゃ！ 失敗図鑑は ${zukanCount()}/${ZUKAN_ALL.length}。また来ようにゃ！` : `${day}日目もおつかれさまにゃ！ 失敗図鑑は ${zukanCount()}/${ZUKAN_ALL.length}。`, 'happy')}
     ${IN_TOREKAN && S.learned.length ? `<button class="btn tk-note" type="button" data-act="noteSave">使った韓国語（${S.learned.length}こ）をトレ韓のノートに保存</button>` : ''}
     ${shots.length ? `<div class="btn-row">${shots.map(k => `<button class="btn ghost" type="button" data-act="sharePhoto" data-k="${k}">${esc(names[k] || '写真')}を保存</button>`).join('')}</div>` : ''}
-    <div class="btn-row">${next ? `<button class="btn" type="button" data-act="next" data-to="${next}">${day + 1}日目へ</button>` : '<div class="tip">仁川空港から漢江、景福宮、東大門、南山まで。本番のソウル旅も、きっと大丈夫！</div>'}<button class="btn ghost" type="button" data-act="fromDay" data-day="${day}">${day}日目をもう一度</button><button class="btn ghost" type="button" data-act="restart">1日目の最初から</button>${IN_TOREKAN ? '<a class="btn ghost" href="../../#/trip3d">トレ韓にもどる</a>' : ''}</div>
+    <div class="btn-row">${next ? `<button class="btn" type="button" data-act="next" data-to="${next}">${day + 1}日目へ</button>` : `<div class="tip">${day === 7 ? 'ソウルから慶州、釜山、麗水まで。本番の韓国旅も、きっと大丈夫！' : '仁川空港から漢江、景福宮、東大門、南山まで。本番のソウル旅も、きっと大丈夫！'}</div>`}<button class="btn ghost" type="button" data-act="fromDay" data-day="${day}">${day}日目をもう一度</button><button class="btn ghost" type="button" data-act="restart">1日目の最初から</button>${IN_TOREKAN ? '<a class="btn ghost" href="../../#/trip3d">トレ韓にもどる</a>' : ''}</div>
     <div class="note">空間・動線は実際の場所を参考に簡略化しています。料金・営業時間・支払い方法の一部はゲーム内の設定です。</div>`);
   say('오늘 하루 수고했어요!'); buddyFace('happy', 8000);
 }
@@ -9047,7 +9070,7 @@ function readingPickHTML(){
   return `<div class="rd-pick"><b>韓国語の読み方</b><div class="segs">${b('kana', 'カタカナ')}${b('roman', 'ローマ字（英語表記）')}</div></div>`;
 }
 function progressHTML(id){
-  const path = PATHS[S.path], idx = id === 'done' ? path.length : path.indexOf(keyOf(id));
+  const path = pathNow(), idx = id === 'done' ? path.length : path.indexOf(keyOf(id));
   return `<ol class="chapters">${path.map((k,i) => `<li class="${i < idx ? 'done' : i === idx ? 'now' : ''}"><span>${i+1}</span>${esc(NAMES[k])}</li>`).join('')}</ol>`;
 }
 function chapterClear(next, quiet){
@@ -9061,7 +9084,7 @@ function chapterClear(next, quiet){
   showSheet(`<div class="failhead"><b style="background:var(--ok)">CLEAR</b><span>${esc(LEVEL.name)}</span></div>
     <p>${miss === 0 ? 'ノーミス！ この調子。' : `このシーンのミス ${miss}回。失敗ノートは最後にまとめて見られます。`}${q.length ? `<br>サブクエスト ${got}/${q.length}` : ''}</p>
     ${nekoLine(NEKO_CLEAR_LINES[BUDDY.who], 'get')}
-    <button class="btn" type="button" data-act="next" data-to="${next}">次へ：${esc(nm)}</button>`);
+    ${WK && !S.week && LEVEL_ID === 'jjimjil' ? WK.choiceHTML() : ''}<button class="btn${WK && !S.week && LEVEL_ID === 'jjimjil' ? ' ghost' : ''}" type="button" data-act="next" data-to="${next}">${WK && !S.week && LEVEL_ID === 'jjimjil' ? '帰国する（3日で終わり）' : `次へ：${esc(nm)}`}</button>`);
   beepOK(); buddyFace('get', 4000); bridgeSave();
 }
 function finaleSheet(){
@@ -9582,8 +9605,29 @@ function modeBoot(){
 }
 
 /* ---------- boot ---------- */
+/* a save made with the week trip opened without it: go on from the way home, and drop what this page does not know */
+function safeSave(sv){
+  if(!sv || !sv.s) return sv;
+  if(!WK){ if(sv.level && !LEVELS[sv.level] && sv.level !== 'arex') sv.level = 'depart'; sv.s.week = false; }
+  if(Array.isArray(sv.s.fails)) sv.s.fails = sv.s.fails.filter(k => FAILS[k]);
+  return sv;
+}
+const texKeep = new Map();
+/* the toolbox handed to week/*.js; what changes from scene to scene is read through getters */
+function weekKit(){
+  const extend = m => { keepMats.add(m); return m; };
+  const litCache = new Map();
+  extend.tex = (k, make) => { if(!texKeep.has(k)){ const t = make(); persistTex.add(t); texKeep.set(k, t); } return texKeep.get(k); };
+  extend.lit = (m, color, k) => { const id = m.uuid + color + k; if(!litCache.has(id)){ const c = m.clone(); if(c.emissive){ c.emissive.set(color); c.emissiveIntensity = k; if(c.map) c.emissiveMap = c.map; } keepMats.add(c); litCache.set(id, c); } return litCache.get(id); };
+  return {THREE, V, Water, add, box, ubox, ucyl, uplane, plane, face, std, paint, glowC, PBR, floorPBR, boxPBR, canvasTex, signCanvas, signTex, hangSign, shopSign, markDyn, collectAndMerge, vnoise, getTex, QS:() => QS, SUN, S, KO, JA, STEEL, CHROME, DARK, BLACK, WHITE, GLASS, GLASS_TINT, DARKGLASS, PLASTER, WOOD_DARK, TILE_GREY, HAIRS, SKINS, extend,
+    building, hanokHall, hanokRoof, tiledWall, mountain, tree, bench, planter, lampPost, lightPool, glowSprite, makeSteam, stallFood, grassField, noticeBoard, car, bus, bird, animHuman, idlePerson, randomPerson, wander, wearHanbok, fadeable, pick, rand, clamp,
+    player, suitcase, facing, wantFace, cam, key, scene, buddyPlace, actBtn, toast, say, chime, tone, learn, fail, beepOK, beepNG, stampSnd, refreshHUD, fade, openDialog, openPanel, closeUI, readSign, infoSheet, snapPhoto, showCup, goLevel, chapterClear, tripFinale,
+    CHUNK, CL, catenary, makeConveyor, convTick, placeStation, drawStationName, backdrop, STN, ENVS, FAILS, LEVELS, DLG, PANELS, NAMES, DAY_FIRST, ZUKAN_GROUPS, ZUKAN_ALL, PHOTOS,
+    get LR(){ return LR; }, get LEVEL(){ return LEVEL; }, get npcs(){ return npcs; }};
+}
 async function boot(){
   try{ await Promise.race([Promise.all([document.fonts.load(`700 40px "Noto Sans KR"`, '공항철도'), document.fonts.load(`800 40px "M PLUS Rounded 1c"`, '空港鉄道')]), new Promise(r => setTimeout(r, 2500))]); }catch(_){}
+  if(REAL) await loadPhotos(persistTex);
   setQuality(QMODE, false);
   resize();
   buddyInit();
@@ -9598,11 +9642,12 @@ async function boot(){
     addEventListener('keydown', e => { if(e.key === 'Escape' && !ask.hidden){ ask.hidden = true; e.stopPropagation(); } }, true);
   }
   if(MODE){ modeBoot(); requestAnimationFrame(t => { last = t; step(t); }); return; }
-  const sv = loadSave(); BOOT_SAVE = sv && sv.level && sv.level !== 'airport' ? sv : null;
+  if(WEEK){ try{ const m = await import(`./week/index.js${new URL(import.meta.url).search}`); m.install(weekKit()); WK = m; }catch(e){ console.warn('week trip not loaded', e); } }   // without it the three-day trip goes on
+  const sv = safeSave(loadSave()); BOOT_SAVE = sv && sv.level && sv.level !== 'airport' ? sv : null;
   goLevel('airport', false, !!BOOT_SAVE);
   if(BOOT_SAVE){
     setTimeout(() => {
-      const path = PATHS[sv.s.path || 'train'], idx = path.indexOf(keyOf(sv.level));
+      const path = pathNow(sv.s.week, sv.s.path || 'train'), idx = path.indexOf(keyOf(sv.level));
       showSheet(`<div class="eyebrow">ソウル旅リハーサル</div><h2>続きから遊びますか？</h2><p>前回は「SCENE ${idx + 1} · ${esc(NAMES[keyOf(sv.level)] || '')}」まで進んでいます。</p><div class="btn-row"><button class="btn" type="button" data-act="continue">続きから</button><button class="btn ghost" type="button" data-act="restart">最初から</button></div>`);
     }, 520);
   }

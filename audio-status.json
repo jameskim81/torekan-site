@@ -1,13 +1,13 @@
 {
- "updatedAt": "2026-12-24T10:55:07.535Z",
+ "updatedAt": "2026-12-24T12:17:09.461Z",
  "voice": "gpt-audio-1.5 / marin",
- "texts": 9328,
+ "texts": 9511,
  "recordedV1": 6243,
  "reused": 6243,
- "generated": 3085,
+ "generated": 3268,
  "missing": [],
  "lastRun": {
-  "created": 0,
+  "created": 183,
   "failed": 0,
   "keySet": true
  }
