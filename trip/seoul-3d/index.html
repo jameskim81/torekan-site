@@ -197,6 +197,30 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);overflow:hidd
 .quizhead{display:flex;align-items:center;gap:12px}
 .qbadge{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;font-family:var(--f-ko)}
 .quizhead h2{font-size:17px}
+.sheet-inner.tall{max-height:88vh;gap:9px;padding:14px 16px 12px}
+.tall .choice{padding:6px 14px;min-height:44px;align-content:center}
+.tall .choice .ko{font-size:16.5px}
+.sheet p.rm-how{margin:-4px 0 0;font-size:13px;font-weight:700;line-height:1.5;color:var(--ink)}
+.rmap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rm-line{background:var(--soft);border-radius:14px;padding:8px 6px 8px 10px;min-width:0}
+.rm-line>b{display:flex;align-items:center;gap:5px;font-size:12px;margin-bottom:4px}
+.rm-line>b span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff}
+.rm-line ol{list-style:none;margin:0;padding:0}
+.rm-line li{position:relative;padding:1px 0 1px 18px;min-height:20px;font-size:12px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.rm-line li::before{content:'';position:absolute;left:5px;top:0;bottom:0;width:4px;background:var(--c)}
+.rm-line li:not(.gap)::after{content:'';position:absolute;left:2px;top:4px;width:6px;height:6px;border-radius:50%;background:var(--card);border:2px solid var(--c)}
+.rm-line li.gap{min-height:9px;padding:0}
+.rm-line li.gap::before{background:repeating-linear-gradient(var(--c) 0 2px,transparent 2px 4px)}
+.rm-line li [lang=ko]{font-family:var(--f-ko)}
+.rm-line li div{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px}
+.rm-line li i{font-style:normal;font-size:11px;line-height:1}
+.rm-line li small{font-size:10.5px;color:var(--muted);line-height:1.2}
+.rm-line li em{display:inline-block;font-style:normal;font-size:10.5px;font-weight:900;border-radius:999px;padding:0 7px;line-height:1.5}
+.rm-line li em.now{background:var(--arex);color:#fff}
+.rm-line li em.goal{background:#ffe45c;color:#0f2240}
+.rm-exits{display:grid;gap:6px}
+.rm-exits>div{display:flex;align-items:center;gap:12px;background:#ffd400;color:#111;border-radius:12px;padding:8px 14px}
+.rm-exits b{font-size:28px}.rm-exits [lang=ko]{font-family:var(--f-ko);font-weight:800;font-size:18px}.rm-exits small{display:block;font-size:12px}
 .machine.kiosk{background:#fbfaf7;color:#2b1d14;border-color:#3e2723}
 .machine.kiosk .scr-sub{color:#8d6e63}.machine.kiosk .scr-ja{color:#6d4c41}
 .machine.kiosk .mbtn{background:#efe6dc;color:#2b1d14}.machine.kiosk .mbtn .kana{color:#8d6e63}.machine.kiosk .mbtn .ja{color:#5d4037}
@@ -399,6 +423,7 @@ img.selfie{width:100%;border-radius:12px;border:6px solid #fff;box-shadow:0 8px 
 <script type="module">
 import { tripSpeechParts } from './recorded-speech.js';
 import { buyThing, coinsOf, COUNTS, dayOf as dateKey, finishErrand, FOODS, FURNITURE, itemText, KINDS, LINES, mergeHome, orderText, owns, PER_DAY, PLACES, rngOf, starsOf, starsToday, todaysErrands, trayRight, whyNot } from './errands.js';
+import { routeMapHTML } from './routes.js';
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -422,6 +447,8 @@ const $ = id => document.getElementById(id);
 const canvas = $('view');
 const DEBUG = /^#debug\b/.test(location.hash);
 /* 「look=new」 (トレ韓's tripNature flag): leafy trees, lit grass that sways, clouds. Without it the scenery is as before. */
+/* ?map=1 (flag tripRouteMap): a line map to read before every question about trains, and Japanese on their buttons and ticket machines from the start */
+const GUIDE = new URLSearchParams(location.search).get('map') === '1';
 const NATURE = new URLSearchParams(location.search).get('look') === 'new';
 /* きょうのおつかい / わたしのへや (see the end of this script); '' is the trip itself */
 const MODE = (m => m === 'errand' || m === 'room' ? m : '')(new URLSearchParams(location.search).get('go'));
@@ -2654,7 +2681,7 @@ const DLG = {};
 const PANELS = {};
 
 /* ---------- state ---------- */
-const S = {sound:true, hint:false};
+const S = {sound:true, hint:false, railJa:true};
 let LEVEL = null, LEVEL_ID = null;
 function freshState(){
   Object.assign(S, {ui:'intro', lvl:'G', yen:30000, won:0, card:false, bal:0, single:false, single4:false, singleRide:false, singleUsed:false, express:false, busTicket:false, exchanged:false, pending:0,
@@ -8523,11 +8550,13 @@ function infoSheet(eyebrow, title, html, btn='OK', act='close'){ S.ui = 'info'; 
 
 /* ---------- panels: machines, kiosks, apps ---------- */
 function openPanel(p){ S.ui = 'panel'; S.panel = p; focusOn(typeof p.look === 'function' ? p.look() : p.look); panelGo(p.start); }
+/* ticket machines and the deposit machine: the first Korean a traveller has to read */
+function railPanel(p){ return GUIDE && [PANELS.arexMachine, PANELS.metroMachine, PANELS.refund].some(x => x && p.screens === x.screens); }
 function panelGo(id){
   if(id === 'close' || id == null){ closeUI(); return; }
   let scr = S.panel.screens[id]; if(typeof scr === 'function') scr = scr();
   S.pscreen = id; S.pscr = scr;
-  const h = S.hint && !KO_ONLY, p = S.panel;
+  const p = S.panel, h = (railPanel(p) ? S.railJa : S.hint) && !KO_ONLY;
   showSheet(`<div class="eyebrow">${esc(p.eyebrow)}</div>
     <div class="machine ${p.skin}">${scr.img ? `<img class="pimg" src="${scr.img}" alt="">` : ''}<div class="scr-title">${esc(scr.title.ko)}</div>${h ? `<div class="scr-sub">${esc(rd(scr.title))}</div><div class="scr-ja">${esc(scr.title.ja)}</div>` : ''}${scr.sub ? `<div class="scr-ja">${esc(scr.sub)}</div>` : ''}${scr.html || ''}
     ${scr.btns.length ? `<div class="mgrid ${scr.cols === 1 ? 'one' : ''}">${scr.btns.map((b,i) => `<button class="mbtn ${b.alt ? 'alt' : ''} ${b.go ? 'go' : ''}" type="button" data-act="m" data-i="${i}"><span class="ko">${esc(b.ko)}</span>${h ? `<span class="kana">${esc(rd(b))}</span><span class="ja">${esc(b.ja)}</span>` : ''}</button>`).join('')}</div>` : '<div class="spinner" aria-hidden="true"></div>'}</div>
@@ -8543,12 +8572,14 @@ function panelPress(i){
 /* ---------- route quiz ---------- */
 function routeQuiz(id){ S.ui = 'quiz'; S.quiz = {id, i:0, wrong:new Set(), msg:null}; renderQuiz(); }
 function renderQuiz(){
-  const Q = QUIZ[S.quiz.id], st = Q.steps[S.quiz.i], q = S.quiz;
+  const Q = QUIZ[S.quiz.id], st = Q.steps[S.quiz.i], q = S.quiz, ja = GUIDE ? S.railJa : S.hint;
   showSheet(`<div class="eyebrow">移動ナビ · ${esc(Q.from)} → ${esc(Q.to)} · ${q.i + 1}/${Q.steps.length}</div>
     <div class="quizhead"><span class="qbadge" style="background:${st.badge[1]}">${esc(st.badge[0])}</span><h2>${esc(st.q)}</h2></div>
+    ${GUIDE ? routeMapHTML(q.id, q.i, KO_ONLY) : ''}
     ${q.msg ? `<div class="bubble miss"><div class="ko"><span>${esc(q.msg.ko)}</span></div><div class="ja">${esc(q.msg.tip)}</div></div>` : ''}
-    <div class="choices">${st.opts.map(([p], i) => `<button class="choice ${q.wrong.has(i) ? 'wrong' : ''}" type="button" data-act="quiz" data-i="${i}"><span class="ko">${esc(p.ko)}</span>${KO_ONLY ? '' : `<span class="kana">${esc(rd(p))}</span>`}${S.hint && !KO_ONLY ? `<span class="ja">${esc(p.ja)}</span>` : ''}</button>`).join('')}</div>
-    ${KO_ONLY ? '<p class="ko-mode">韓国語だけモード · チャレンジ中</p>' : `<label class="hint"><input type="checkbox" ${S.hint ? 'checked' : ''} data-act="qhint"> 日本語訳を表示</label>`}`);
+    <div class="choices">${st.opts.map(([p], i) => `<button class="choice ${q.wrong.has(i) ? 'wrong' : ''}" type="button" data-act="quiz" data-i="${i}"><span class="ko">${esc(p.ko)}</span>${KO_ONLY ? '' : `<span class="kana">${esc(rd(p))}</span>`}${ja && !KO_ONLY ? `<span class="ja">${esc(p.ja)}</span>` : ''}</button>`).join('')}</div>
+    ${KO_ONLY ? '<p class="ko-mode">韓国語だけモード · チャレンジ中</p>' : `<label class="hint"><input type="checkbox" ${ja ? 'checked' : ''} data-act="qhint"> 日本語訳を表示</label>`}`);
+  if(GUIDE) sheet.firstElementChild?.classList.add('tall');
   refreshHUD();
 }
 function quizPick(i){
@@ -8574,8 +8605,8 @@ sheet.addEventListener('click', e => {
   const k = a.dataset.act;
   if(k === 'choose') choose(+a.dataset.i);
   else if(k === 'hint'){ S.hint = a.checked; renderDialog(null, null, true); }
-  else if(k === 'mhint'){ S.hint = a.checked; panelGo(S.pscreen); }
-  else if(k === 'qhint'){ S.hint = a.checked; renderQuiz(); }
+  else if(k === 'mhint'){ if(railPanel(S.panel)) S.railJa = a.checked; else S.hint = a.checked; panelGo(S.pscreen); }
+  else if(k === 'qhint'){ if(GUIDE) S.railJa = a.checked; else S.hint = a.checked; renderQuiz(); }
   else if(k === 'quiz') quizPick(+a.dataset.i);
   else if(k === 'm') panelPress(+a.dataset.i);
   else if(k === 'close') closeUI();
@@ -9653,7 +9684,7 @@ async function boot(){
   }
   requestAnimationFrame(t => { last = t; step(t); });
 }
-if(DEBUG) window.__dbg = {E:() => E, home:() => HOME, errand:(q) => { MODE_IDX.force = q; goLevel(q.place.id); }, setDt:v => { DTMAX = v; }, input, keys, sim:(dt, n, stop) => { let i = 0; for(; i < n; i++){ movePlayer(dt); clock += dt; LEVEL.update && LEVEL.update(dt, clock); updateNPCs(dt, clock); if(stop && stop()) break; } return i; }, S, cam, npcList:()=>npcs, go:goLevel, pos:()=>player.position.toArray(), campos:()=>camera.position.toArray(), tp:(x,y,z,lvl)=>{ player.position.set(x,y,z); if(lvl) S.lvl = lvl; }, L:()=>LEVEL, info:()=>renderer.info.render, q:()=>QS.key, setQ:setQuality, npcs:()=>npcs.length, calls:()=> new Promise(r => { renderer.info.autoReset = false; renderer.info.reset(); requestAnimationFrame(() => requestAnimationFrame(() => { const c = {calls:renderer.info.render.calls, tris:renderer.info.render.triangles, geo:renderer.info.memory.geometries, tex:renderer.info.memory.textures}; renderer.info.autoReset = true; r(c); })); }), THREE, scene, camera, renderer, player, LEVELS, DLG, PANELS, openDialog, openPanel, fail, closeUI, choose, panelPress, quizPick, routeQuiz, spots:()=>spotList, curSpot:()=>curSpot, BUDDY, buddyFace, buddySay, VOICE, speakKo, CHIBI, makeHuman, makeHumanReal, makeChibi, lineup:debugLineup, facing, wantFace, finale:()=>finaleSheet(), tripFinale, PHOTOS, AUTO, autoGo, autoPath, SFX, suShoot, hgSelfie, hgMountBike, act:()=>{ if(curSpot && !S.ui){ const s = curSpot; curSpot = null; s.run(); } }};
+if(DEBUG) window.__dbg = {quiz:routeQuiz, E:() => E, home:() => HOME, errand:(q) => { MODE_IDX.force = q; goLevel(q.place.id); }, setDt:v => { DTMAX = v; }, input, keys, sim:(dt, n, stop) => { let i = 0; for(; i < n; i++){ movePlayer(dt); clock += dt; LEVEL.update && LEVEL.update(dt, clock); updateNPCs(dt, clock); if(stop && stop()) break; } return i; }, S, cam, npcList:()=>npcs, go:goLevel, pos:()=>player.position.toArray(), campos:()=>camera.position.toArray(), tp:(x,y,z,lvl)=>{ player.position.set(x,y,z); if(lvl) S.lvl = lvl; }, L:()=>LEVEL, info:()=>renderer.info.render, q:()=>QS.key, setQ:setQuality, npcs:()=>npcs.length, calls:()=> new Promise(r => { renderer.info.autoReset = false; renderer.info.reset(); requestAnimationFrame(() => requestAnimationFrame(() => { const c = {calls:renderer.info.render.calls, tris:renderer.info.render.triangles, geo:renderer.info.memory.geometries, tex:renderer.info.memory.textures}; renderer.info.autoReset = true; r(c); })); }), THREE, scene, camera, renderer, player, LEVELS, DLG, PANELS, openDialog, openPanel, fail, closeUI, choose, panelPress, quizPick, routeQuiz, spots:()=>spotList, curSpot:()=>curSpot, BUDDY, buddyFace, buddySay, VOICE, speakKo, CHIBI, makeHuman, makeHumanReal, makeChibi, lineup:debugLineup, facing, wantFace, finale:()=>finaleSheet(), tripFinale, PHOTOS, AUTO, autoGo, autoPath, SFX, suShoot, hgSelfie, hgMountBike, act:()=>{ if(curSpot && !S.ui){ const s = curSpot; curSpot = null; s.run(); } }};
 boot();
 </script>
 
