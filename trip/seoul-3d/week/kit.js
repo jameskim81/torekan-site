@@ -66,7 +66,7 @@ export function makeKit(K){
     const m = add(rs, PBR('grass', 3.2, {color:o.color || '#dfe8bd'}), x, .01, z, K.LR, true); m.userData.occ = true;
     const im = grassField(-1, -1, 1, 1, Math.round(r*r*9));
     if(im){ const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V(0,1,0), n = V(0,0,0), s = V(0,0,0), at = V(0,0,0);
-      for(let i=0;i<im.count;i++){ const a = Math.random()*7, d = Math.sqrt(Math.random())*.985, y = domeY(d, h), e = (domeY(Math.min(1, d + .02), h) - y)/(.02*r); n.set(-Math.cos(a)*e, 1, -Math.sin(a)*e).normalize(); q.setFromUnitVectors(up, n); const k = .35 + Math.random()*.35; s.set(k, k, k); at.set(x + Math.cos(a)*d*r, y - .02, z + Math.sin(a)*d*r); im.setMatrixAt(i, m4.compose(at, q, s)); }
+      for(let i=0;i<im.count;i++){ const a = Math.random()*7, d = Math.sqrt(Math.random())*.985, y = domeY(d, h), e = (domeY(Math.min(1, d + .02), h) - y)/(.02*r); n.set(-Math.cos(a)*e, 1, -Math.sin(a)*e).normalize(); q.setFromUnitVectors(up, n); const k = (.35 + Math.random()*.35)*(o.mown ? .62 : 1); s.set(k, k*(o.mown ? .7 : 1), k); at.set(x + Math.cos(a)*d*r, y - .02, z + Math.sin(a)*d*r); im.setMatrixAt(i, m4.compose(at, q, s)); }
       im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); }
     A.mounds.push([x, z, r]); return m;
   };

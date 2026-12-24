@@ -148,7 +148,8 @@ export function gyeongjuScenes({K, W, L}){
   W.miss('wkNoPhoto', {title:'撮影禁止の場所で写真を撮った', who:'天馬塚の案内員', ko:'안에서는 사진 찍으시면 안 돼요.', tip:'「촬영 금지」は撮影禁止のこと。展示室や古墳の中では、入口の表示を確かめてからカメラを出そう。'});
   const CMC = {x:460, z:0};   // inside Cheonmachong
   const SHOPS = [['황남빵', 'SINCE 1939 · 皇南パン', '#7a2e1f'], ['한복 대여', 'HANBOK RENTAL', '#a23c6a'], ['경주 커피', 'HANOK CAFE', '#4b3a2a'], ['기념품', 'SOUVENIRS', '#2e5f58'], ['쫀드기', 'SNACK', '#b5652a'], ['사진관', 'PHOTO STUDIO', '#3a3f4a'], ['서점', 'BOOKS', '#4a5f3a'], ['찰보리빵', 'BARLEY BREAD', '#8a5a2b']];
-  const shopFront = (x, z, s, [ko, en, c], A) => {   // a low hanok with a glass shop front towards the lane (s: which side of the lane it stands on)
+  const shopFront = (x, z, s, [ko, en, c], A, B, i) => {   // a low hanok with a glass shop front towards the lane (s: which side of the lane it stands on)
+    if(B){ B.shop(x, z, s, [ko, en, c], i); A.rects.push([Math.min(x - s*3.67, x + s*4), Math.max(x - s*3.67, x + s*4), z - 4.7, z + 4.7]); return; }
     const g = hanokHall(x, z, 8.6, 6.4, {ry:-s*Math.PI/2, h:2.7, open:false}); const fx = x - s*3.32, ry = -s*Math.PI/2;
     add(box(.08, 2.1, 6.4), std('#f0d9ae', .7), fx + s*.1, 1.5, z); const warm = add(plane(6.2, 2), glowC('#ffe2b0', .62), fx + s*.02, 1.5, z); warm.rotation.y = ry; warm.userData.noOcc = true;
     for(let i=0;i<4;i++) add(box(.3, rand(.5, 1.2), .9), PBR('wood', 1, {color:pick(['#8a6238', '#b98a55', '#6d4a2c'])}), fx - s*.02, .75, z - 2.4 + i*1.6); add(box(.05, 2.2, 6.4), GLASS, fx - s*.16, 1.5, z);
@@ -167,39 +168,40 @@ export function gyeongjuScenes({K, W, L}){
       {id:'wk_gj_hanbok', title:'韓服を着て歩く', hint:'皇理団キルの한복 대여', done:done('gjHanbok')},
       {id:'wk_gj_sign', title:'看板を2つ読む', hint:'大陵苑の門と、芝生の札', done:() => !!S.wk.gjGate && !!S.wk.gjLawn}
     ],
-    build(){
+    build(){ K.rebuilt(11, B => this.lay(B)); },
+    lay(B){   // B: the kit of the rebuilt place, or null
       const A = this; A.rects = []; A.circles = []; A.mounds = []; A.warn = 0;
       floorPBR(260, 330, 0, 0, -60, 'grass', 4, {color:'#e4e9c4'});
       /* gate and stone wall */
-      hanokHall(0, 5.5, 9, 4, {h:3.4, open:true, base:.12}); face(signCanvas(768, 200, '#2a1c12', [['대릉원', 130, '#f0dfb4', 142]]), 3, .78, 0, 3.0, 7.75, 0); face(signCanvas(768, 200, '#2a1c12', [['대릉원', 130, '#f0dfb4', 142]]), 3, .78, 0, 3.0, 3.25, Math.PI);
-      for(const s of [-1, 1]){ tiledWall(A, s*5, 5.5, s*46, 5.5, 2.3); add(box(.14, 2.9, 2), WOOD_DARK, s*2.2, 1.5, 4.6, K.LR, true); }
+      if(B) B.gate(5.5, 9, true, 1); else hanokHall(0, 5.5, 9, 4, {h:3.4, open:true, base:.12}); face(signCanvas(768, 200, '#2a1c12', [['대릉원', 130, '#f0dfb4', 142]]), 3, .78, 0, B ? 3.22 : 3.0, B ? 7.29 : 7.75, 0); face(signCanvas(768, 200, '#2a1c12', [['대릉원', 130, '#f0dfb4', 142]]), 3, .78, 0, B ? 3.22 : 3.0, B ? 3.78 : 3.25, Math.PI);
+      for(const s of [-1, 1]){ tiledWall(A, s*5, 5.5, s*46, 5.5, 2.3); if(!B) add(box(.14, 2.9, 2), WOOD_DARK, s*2.2, 1.5, 4.6, K.LR, true); }
       floorPBR(26, 14, 0, .012, 13.6, 'pavers', 1.6, {color:'#d9cfbd'}); wander({x:[-9, 9], z:[10, 17], y:0}, 5);
       /* the sandy path winds between the mounds */
       const path = PBR('concrete', 2.6, {color:'#e6cfa2', rough:1, sand:true}); const seg = (x0, z0, x1, z1, w) => { const len = Math.hypot(x1 - x0, z1 - z0), m = add(K.uplane(w, len + w*.5), path, (x0 + x1)/2, .02 + Math.random()*.004, (z0 + z1)/2); m.rotation.set(-Math.PI/2, 0, Math.atan2(-(x1 - x0), -(z1 - z0))); m.userData.noOcc = true; };
       const P = this.path = [[0, 4], [0, -10], [3.4, -26], [-2.4, -44], [2, -62], [0, -80], [0, -96]]; for(let i=1;i<P.length;i++) seg(...P[i - 1], ...P[i], 4.4); seg(-2.4, -44, -11.4, -44, 3); floorPBR(7, 7, -10.6, .026, -44, 'pavers', 1.6, {color:'#cfc4b0'});
-      for(const [x, z, r, h] of [[-15, -12, 9.5, 6], [16.5, -15, 11, 7.6], [18, -42, 14, 11], [-14, -28.5, 8, 5], [-25, -45, 11.5, 9.4], [20.5, -68, 13, 9], [-15.5, -66, 12, 8.4], [-40, -20, 14, 9], [44, -26, 15, 10], [-44, -72, 15, 11], [46, -58, 15, 11.5]]) W.mound(A, x, z, r, h);
+      for(const [x, z, r, h] of [[-15, -12, 9.5, 6], [16.5, -15, 11, 7.6], [18, -42, 14, 11], [-14, -28.5, 8, 5], [-25, -45, 11.5, 9.4], [20.5, -68, 13, 9], [-15.5, -66, 12, 8.4], [-40, -20, 14, 9], [44, -26, 15, 10], [-44, -72, 15, 11], [46, -58, 15, 11.5]]) W.mound(A, x, z, r, h, B ? {mown:true, color:'#d6dba0'} : {}); if(B){ B.grove(); B.edging(P); B.meadow(A.mounds); }
       /* Cheonmachong: the mound you can enter */
-      boxPBR(3.4, 3.2, 3.4, -14.6, 1.6, -44, 'sago', 2, {}, K.LR, true); add(box(.2, 2.4, 1.9), BLACK, -12.86, 1.2, -44); face(signCanvas(512, 160, '#2a1c12', [['천마총', 104, '#f0dfb4', 114]]), 2, .62, -12.82, 2.82, -44, Math.PI/2); A.rects.push([-16.4, -12.7, -45.8, -42.2]);
+      if(B) B.mouth(); else{ boxPBR(3.4, 3.2, 3.4, -14.6, 1.6, -44, 'sago', 2, {}, K.LR, true); add(box(.2, 2.4, 1.9), BLACK, -12.86, 1.2, -44); } face(signCanvas(512, 160, '#2a1c12', [['천마총', 104, '#f0dfb4', 114]]), 2, .62, -12.82, 2.82, -44, Math.PI/2); A.rects.push([-16.4, -12.7, -45.8, -42.2]);
       hanokHall(-6.8, -39.4, 3, 2.6, {h:2.5, gap:1.6, ry:-.0}); face(signCanvas(768, 200, '#7a2e1f', [['천마총 매표소', 104, '#fff', 128]]), 2.6, .68, -6.8, 2.6, -37.9, 0); add(box(1.8, 1, .3), PBR('wood', 1, {color:'#8a6238'}), -6.8, .85, -37.95, K.LR, true); A.staff = idlePerson(-6.8, 0, -38.8, 0, {top:'#3b5d50', bottom:'#2b2f36', hair:HAIRS[0], skin:SKINS[0], hairStyle:'bob', fem:true, height:1.62, lanyard:true}); A.rects.push([-8.6, -5, -41, -37.7]);
       noticeBoard(A, 4.8, -9, 0, signCanvas(512, 320, '#f4efe0', [['잔디에', 84, '#2f5f3a', 110], ['들어가지 마세요', 62, '#2f5f3a', 200], ['Keep off the grass', 34, '#555', 270]]), 1.3, .82); noticeBoard(A, -4.4, 10.4, 0, signCanvas(512, 320, '#3a2a1c', [['대릉원 정문', 80, '#f0dfb4', 130], ['Daereungwon Main Gate', 32, '#d9c8a0', 210]]), 1.4, .88);
-      const pines = [[-6.4, -4], [6.6, -5], [7.6, -28], [-7.4, -19], [-4.6, -53], [6.6, -54], [-5.4, -76], [7, -82], [-8, -90], [8.6, -91], [-24, -26], [29, -29], [-28, -58], [31, -52], [-30, -84], [30, -86], [-22, 0], [24, 0]]; for(const [x, z] of pines){ tree(x, z, {h:rand(6.5, 9), kind:'pine'}); A.circles.push([x, z, .45]); }
-      grassField(-8, -92, 8, 2, 2600); for(const [x, z] of [[-3, -16], [5.8, -36], [-5.2, -60], [3.6, -73]]) add(new THREE.CylinderGeometry(.1, .12, .7, 10), std('#4a4036', .7), x, .35, z, K.LR, true), add(box(.26, .2, .26), glowC('#ffe9c0', 1), x, .76, z);
+      const pines = [[-6.4, -4], [6.6, -5], [7.6, -28], [-7.4, -19], [-4.6, -53], [6.6, -54], [-5.4, -76], [7, -82], [-8, -90], [8.6, -91], [-24, -26], [29, -29], [-28, -58], [31, -52], [-30, -84], [30, -86], [-22, 0], [24, 0]]; for(const [x, z] of pines){ if(B) B.pine(x, z, 5.6 + Math.abs(x*7 + z) % 2.4, Math.round(x*3 + z)); else tree(x, z, {h:rand(6.5, 9), kind:'pine'}); A.circles.push([x, z, .45]); }
+      const turf = grassField(-8, -92, 8, 2, 2600); if(B) B.clear(turf, P); for(const [x, z] of [[-3, -16], [5.8, -36], [-5.2, -60], [3.6, -73]]) add(new THREE.CylinderGeometry(.1, .12, .7, 10), std('#4a4036', .7), x, .35, z, K.LR, true), add(box(.26, .2, .26), glowC('#ffe9c0', 1), x, .76, z);
       bench(4.2, -47, -Math.PI/2); wander({x:[-1.6, 1.6], z:[-92, -48], y:0}, 6); wander({x:[-1.4, 1.6], z:[-34, -2], y:0}, 5);
       A.helper = idlePerson(5.2, 0, -31, -Math.PI/2, {top:'#d9b04a', bottom:'#3b4c6b', hair:HAIRS[2], skin:SKINS[1], hairStyle:'pony', fem:true, height:1.65, bag:'cross'});
       /* back gate → Hwangnidan-gil */
-      for(const s of [-1, 1]) tiledWall(A, s*3, -97, s*46, -97, 2.3); hanokHall(0, -97, 6, 3, {h:3.1, open:true, base:.08});
+      for(const s of [-1, 1]) tiledWall(A, s*3, -97, s*46, -97, 2.3); if(B) B.gate(-97, 6, false, 1); else hanokHall(0, -97, 6, 3, {h:3.1, open:true, base:.08});
       floorPBR(9.4, 74, 0, .014, -135, 'pavers', 1.5, {color:'#c6bfb2'}); floorPBR(3.2, 74, 0, .02, -135, 'asphalt', 2.4, {color:'#d6d2c8'});
-      let k = 0; for(let i=0;i<7;i++) for(const s of [-1, 1]) shopFront(s*8.2, -104.4 - i*9.9, s, SHOPS[(k++) % SHOPS.length], A);
+      let k = 0; for(let i=0;i<7;i++) for(const s of [-1, 1]) shopFront(s*8.2, -104.4 - i*9.9, s, SHOPS[(k++) % SHOPS.length], A, B, k); if(B) B.ends();
       for(const [x, z] of [[-4, -109.4], [4, -119], [-4, -129], [4, -139], [-4, -149], [4, -159]]){ lampPost(x, z, x < 0 ? Math.PI/2 : -Math.PI/2, {h:3.6, arm:.6}); A.circles.push([x, z, .2]); }
       const wire = std('#1f2226', .8); for(let i=0;i<5;i++){ const c = add(new THREE.CylinderGeometry(.012, .012, 10, 4), wire, 0, 4.6, -108 - i*12); c.rotation.z = Math.PI/2; for(let j=0;j<8;j++) add(new THREE.SphereGeometry(.07, 8, 6), glowC('#ffe0a0', 1.8), -4 + j*1.14, 4.5, -108 - i*12); }
-      const bun = new THREE.Group(); bun.position.set(-3.9, 0, -104.4); K.LR.add(bun); add(box(1, .9, 2.4), PBR('wood', 1.2, {color:'#8a6238'}), 0, .45, 0, bun, true); for(let i=0;i<20;i++){ const b = add(new THREE.SphereGeometry(.09, 14, 8), std(i % 3 ? '#a8622c' : '#b9702f', .35), -.28 + (i % 4)*.19, .95, -.9 + Math.floor(i/4)*.42, bun, true); b.scale.y = .55; add(new THREE.TorusGeometry(.035, .012, 5, 10), std('#7d421a', .5), -.28 + (i % 4)*.19, .995, -.9 + Math.floor(i/4)*.42, bun).rotation.x = Math.PI/2; } if(QS().dust) makeSteam(0, 1, 0, bun); A.rects.push([-4.5, -3.3, -105.7, -103.1]);
+      const bun = new THREE.Group(); bun.position.set(-3.9, 0, -104.4); K.LR.add(bun); if(B) B.bakery(bun); else{ add(box(1, .9, 2.4), PBR('wood', 1.2, {color:'#8a6238'}), 0, .45, 0, bun, true); for(let i=0;i<20;i++){ const b = add(new THREE.SphereGeometry(.09, 14, 8), std(i % 3 ? '#a8622c' : '#b9702f', .35), -.28 + (i % 4)*.19, .95, -.9 + Math.floor(i/4)*.42, bun, true); b.scale.y = .55; add(new THREE.TorusGeometry(.035, .012, 5, 10), std('#7d421a', .5), -.28 + (i % 4)*.19, .995, -.9 + Math.floor(i/4)*.42, bun).rotation.x = Math.PI/2; } } if(QS().dust) makeSteam(0, 1, 0, bun); A.rects.push([-4.5, -3.3, -105.7, -103.1]);
       A.baker = idlePerson(-4.75, 0, -104.4, Math.PI/2, {top:'#f2f2f0', apron:'#7a2e1f', bottom:'#2b2f36', hair:HAIRS[0], skin:SKINS[1], hairStyle:'bun', fem:true, height:1.6, cap:'#f2f2f0'}); A.dress = idlePerson(3.9, 0, -104.4, -Math.PI/2, {top:'#e6c3d2', bottom:'#3b3140', hair:HAIRS[1], skin:SKINS[0], hairStyle:'bun', fem:true, height:1.63});
       for(const p of wander({x:[-2.8, 2.8], z:[-164, -108], y:0}, 14)) if(Math.random() < .35) wearHanbok(p);
-      for(const [x, z, r, h] of [[-120, -210, 90, 60], [40, -260, 130, 74], [150, -190, 90, 56], [-170, -90, 80, 48], [180, -60, 80, 46]]) mountain(x, z, r, h, '#5c7d55');
+      for(const [x, z, r, h] of [[-120, -210, 90, 60], [40, -260, 130, 74], [150, -190, 90, 56], [-170, -90, 80, 48], [180, -60, 80, 46]]) mountain(x, B && z < -180 ? z - 130 : z, r, h, B ? '#4c6646' : '#5c7d55');
       /* inside Cheonmachong: a low round room, the wooden chamber under its heap of stones, the gold crown */
-      const X = CMC.x; floorPBR(16, 14, X, 0, 0, 'granite', 2, {color:'#8a8076'}); const dome = add(new THREE.SphereGeometry(9, 32, 12, 0, 7, 0, Math.PI/2), new THREE.MeshStandardMaterial({color:'#4a4038', roughness:.95, side:THREE.BackSide}), X, -.05, 0); dome.scale.y = .55; dome.userData.occ = true;
+      const X = CMC.x; floorPBR(16, 14, X, 0, 0, 'granite', 2, {color:'#8a8076'}); if(B) B.chamber(X); else{ const dome = add(new THREE.SphereGeometry(9, 32, 12, 0, 7, 0, Math.PI/2), new THREE.MeshStandardMaterial({color:'#4a4038', roughness:.95, side:THREE.BackSide}), X, -.05, 0); dome.scale.y = .55; dome.userData.occ = true;
       for(let i=0;i<260;i++){ const a = -Math.random()*Math.PI, r = rand(2.4, 5.6), h = Math.max(.1, 2.9 - r*.42); const st = add(new THREE.IcosahedronGeometry(rand(.16, .34), 0), PBR('granite', 1, {color:'#a39a8d'}), X + Math.cos(a)*r, rand(.1, h), Math.sin(a)*r*.7 - 1.6, K.LR, true); st.rotation.set(a, r, a*2); }
-      for(let i=0;i<9;i++) add(box(3.6, .22, .24), PBR('wood', 1, {color:'#6a4c30'}), X, .12 + i*.23, -2.2, K.LR, true); add(box(3.2, .3, 1.6), PBR('wood', 1, {color:'#7a5836'}), X, .3, -1.2, K.LR, true);
+      for(let i=0;i<9;i++) add(box(3.6, .22, .24), PBR('wood', 1, {color:'#6a4c30'}), X, .12 + i*.23, -2.2, K.LR, true); add(box(3.2, .3, 1.6), PBR('wood', 1, {color:'#7a5836'}), X, .3, -1.2, K.LR, true); }
       const gold = std('#f2b632', .22, 1), cr = new THREE.Group(); cr.position.set(X + 3.4, 1.12, 1.6); K.LR.add(cr); add(new THREE.CylinderGeometry(.16, .16, .05, 32, 1, true), gold, 0, 0, 0, cr); gold.side = THREE.DoubleSide; for(let i=0;i<5;i++){ const a = Math.PI/2 + (i - 2)*.62, b = new THREE.Group(); b.position.set(Math.cos(a)*.16, .02, Math.sin(a)*.16); b.rotation.y = -a + Math.PI/2; cr.add(b); add(box(.02, .32, .008), gold, 0, .16, 0, b); for(const y of [.1, .19, .28]) for(const s of [-1, 1]){ add(box(.05, .016, .008), gold, s*.025, y, 0, b); add(box(.016, .06, .008), gold, s*.05, y + .024, 0, b); } add(new THREE.SphereGeometry(.014, 8, 6), std('#3f9d78', .2), 0, .34, 0, b); }
       add(box(.9, 1, .9), std('#26221e', .5), X + 3.4, .5, 1.6, K.LR, true); add(box(.8, .8, .8), GLASS, X + 3.4, 1.42, 1.6); glowSprite(X + 3.4, 1.7, 1.6, 1.4, '#ffd98a', .5); lightPool(X + 3.4, .02, 1.6, 2, '#ffd98a', .5); lightPool(X, .02, .6, 3.4, '#ffdca8', .4);
       face(signCanvas(512, 320, '#ffffff', [['내부 촬영 금지', 70, '#c62828', 130], ['NO PHOTOS · 撮影禁止', 34, '#333', 220]]), 1.1, .7, X - 4.6, 1.6, 1.2, Math.PI/3); A.rects.push([X + 2.9, X + 3.9, 1.1, 2.1], [X - 6, X + 6, -6, -.3]); idlePerson(X - 3.6, 0, .4, .6, {top:'#3b5d50', bottom:'#2b2f36', hair:HAIRS[1], skin:SKINS[0], hairStyle:'short', height:1.74, lanyard:true});
@@ -267,8 +269,9 @@ export function gyeongjuScenes({K, W, L}){
       {id:'wk_wj_talk', title:'となりの人と旅の話をする', hint:'手すりの前の人', done:done('wjTalk')},
       {id:'wk_wj_sign', title:'「관람 방향」の札を読む', hint:'入口の先', done:done('wjWay')}
     ],
-    build(){
-      const A = this; A.rects = []; A.circles = [];
+    build(){ K.rebuilt(11, B => this.lay(B)); },
+    lay(B){   // B: the kit of the rebuilt place, or null
+      const A = this; if(B) B.nightSky(); A.rects = []; A.circles = [];
       floorPBR(200, 200, 0, -.02, -30, 'grass', 4, {color:'#aab58a'});
       // the ground is cut away where the pond is: banks of stone around it
       for(const o of [...K.LR.children]) if(o.geometry?.type === 'PlaneGeometry') K.LR.remove(o);
@@ -276,23 +279,24 @@ export function gyeongjuScenes({K, W, L}){
       W.sea(A, {x:-3, z:-31, w:38, d:58, y:-.75, color:0x0c1a22, sun:0x000000, wave:.35, size:1.6});
       for(const [x, z, w, d] of [[-3, -3.7, 35, .9], [-3, -58.3, 35, .9], [14.3, -31, .9, 55], [-20.3, -31, .9, 55]]) boxPBR(w, 1.6, d, x, -.72, z, 'sago', 2, {}, K.LR);
       /* an island with pines, the three restored halls on their stone platforms over the west bank */
-      const isl = add(new THREE.SphereGeometry(5, 24, 10, 0, 7, 0, Math.PI/2), PBR('grass', 3, {color:'#7f8c62'}), 2, -1.1, -44, K.LR); isl.scale.set(1.2, .34, .9); for(const [x, z] of [[0, -44.4], [3.6, -43], [1.8, -46]]) tree(x, z, {h:5, kind:'pine'}).position.y = .3;
+      const isl = add(new THREE.SphereGeometry(5, 24, 10, 0, 7, 0, Math.PI/2), PBR('grass', 3, {color:'#7f8c62'}), 2, -1.1, -44, K.LR); isl.scale.set(1.2, .34, .9); for(const [x, z] of [[0, -44.4], [3.6, -43], [1.8, -46]]) (B ? B.pine(x, z, 4.6, Math.round(x*5)) : tree(x, z, {h:5, kind:'pine'})).position.y = .3;
       for(const [z, w] of [[-14, 9], [-31, 12], [-48, 9]]){ boxPBR(9, 2, w + 2, -19.4, -.1, z, 'sago', 2, {}, K.LR, true); const h = hanokHall(-19.6, z, w, 6, {y:.9, ry:Math.PI/2, h:3.3, palace:true, open:true, base:.3, rise:2}); lit(h, .62); for(let i=0;i<5;i++) glowSprite(-15.6, 1.5, z - w/2 + (i + .5)*w/5, 2.6, '#ffb552', .55); for(const s of [-1, 1]) glowSprite(-19.6, 4.4, z + s*w*.36, 6, '#ffae48', .32); lightPool(-16, .02, z, 5, '#ffb552', .3); }
+      if(B){ B.bank(); B.walk(); B.booth(); }
       const back = hanokHall(-34, -31, 16, 7, {ry:Math.PI/2, h:3.6, palace:true, open:true, rise:2.4}); lit(back, .4);
       /* the walk round the pond */
       const sand = {color:'#b9a27c', sand:true}; floorPBR(5, 66, 17.6, .012, -31, 'concrete', 2.6, sand); floorPBR(38, 5, 1, .016, -61.4, 'concrete', 2.6, sand); floorPBR(26, 14, 8, .014, 5.6, 'pavers', 1.6, {color:'#a59b89'});
       for(let z=-4;z>=-57;z-=2.4){ add(new THREE.CylinderGeometry(.05, .06, .95, 8), WOOD_DARK, 14.9, .47, z, K.LR, true); add(box(.05, .06, 2.4), WOOD_DARK, 14.9, .86, z - 1.2, K.LR, true); } A.rects.push([14, 15.1, -58, -3.4]);
       for(let z=-6;z>=-60;z-=6){ add(new THREE.CylinderGeometry(.08, .1, .6, 10), DARK, 20.4, .3, z, K.LR, true); add(box(.2, .16, .2), glowC('#ffe2ae', 2), 20.4, .68, z); glowSprite(20.4, .7, z, 1.5, '#ffd79a', .7); lightPool(20, .02, z, 2.2, '#ffd79a', .34); }
-      for(const [x, z] of [[25, -8], [27, -20], [25, -34], [28, -47], [24, -58], [-28, -8], [-27, -56], [-6, -70], [8, -72], [30, 4], [-14, 6]]){ tree(x, z, {h:rand(6, 9), kind:pick(['pine', 'zelkova'])}); A.circles.push([x, z, .45]); }
+      for(const [x, z] of [[25, -8], [27, -20], [25, -34], [28, -47], [24, -58], [-28, -8], [-27, -56], [-6, -70], [8, -72], [30, 4], [-14, 6]]){ if(B && (x + z) % 2) B.pine(x, z, 6.5, x + z); else tree(x, z, {h:rand(6, 9), kind:B ? 'zelkova' : pick(['pine', 'zelkova'])}); A.circles.push([x, z, .45]); }
       grassField(22, -60, 32, -2, 1200);
       /* entrance */
-      boxPBR(4, 2.8, 3, 1.5, 1.4, 8.4, 'wood', 1.6, {color:'#7a5836'}, K.LR, true); add(box(2.6, 1, .06), glowC('#ffdba0', .55), 1.5, 1.7, 6.86); K.hanokRoof(4, 3, 1.5, 2.9, 8.4); face(signCanvas(1024, 256, '#241a12', [['동궁과 월지', 120, '#ffd98a', 128], ['입장 마감 21시 30분', 56, '#fff', 212]]), 3.4, .85, 1.5, 2.75, 6.8, Math.PI); A.staff = idlePerson(1.5, 0, 6.4, Math.PI, {top:'#3b4a6a', bottom:'#1b2230', hair:HAIRS[0], skin:SKINS[0], hairStyle:'bob', fem:true, height:1.63, lanyard:true}); A.rects.push([-.6, 3.6, 6.8, 10]);
+      if(!B){ boxPBR(4, 2.8, 3, 1.5, 1.4, 8.4, 'wood', 1.6, {color:'#7a5836'}, K.LR, true); add(box(2.6, 1, .06), glowC('#ffdba0', .55), 1.5, 1.7, 6.86); K.hanokRoof(4, 3, 1.5, 2.9, 8.4); } face(signCanvas(1024, 256, '#241a12', [['동궁과 월지', 120, '#ffd98a', 128], ['입장 마감 21시 30분', 56, '#fff', 212]]), 3.4, .85, 1.5, B ? 2.62 : 2.75, B ? 6.62 : 6.8, Math.PI); A.staff = idlePerson(1.5, 0, 6.4, Math.PI, {top:'#3b4a6a', bottom:'#1b2230', hair:HAIRS[0], skin:SKINS[0], hairStyle:'bob', fem:true, height:1.63, lanyard:true}); A.rects.push([-.6, 3.6, 6.8, 10]);
       for(const x of [9, 12.6, 16.2, 19.8]) add(box(.24, 1.2, .24), PBR('granite', 1), x, .6, 0, K.LR, true), A.rects.push([x - .3, x + .3, -.3, .3]); add(box(3.2, .06, .1), std('#c62828', .5), 10.8, 1, 0); add(box(3.2, .06, .1), std('#2e7d5b', .5), 18, 1.02, 0); A.rects.push([-20, 9, -.4, .4], [12.6, 16.2, -.25, .25], [19.8, 34, -.4, .4]); tiledWall(null, -20, 0, 9, 0, 1.4); tiledWall(null, 20, 0, 34, 0, 1.4);
       face(signCanvas(384, 200, '#2e7d5b', [['입구', 100, '#fff', 106], ['ENTRANCE', 40, '#d5f0e2', 166]]), 1.1, .57, 18, 1.8, .06, 0); face(signCanvas(384, 200, '#b3352b', [['출구', 100, '#fff', 106], ['EXIT', 40, '#ffdcd6', 166]]), 1.1, .57, 10.8, 1.8, .06, 0);
       noticeBoard(A, 20.4, -4.4, 0, signCanvas(512, 320, '#2a2018', [['관람 방향', 96, '#ffd98a', 140], ['▲', 110, '#fff', 270]]), 1.3, .82);
       A.friend = idlePerson(15.8, 0, -24, -Math.PI/2, {top:'#c9d3e6', bottom:'#3b3140', hair:HAIRS[2], skin:SKINS[1], hairStyle:'long', fem:true, height:1.64, bag:'cross'});
       for(const z of [-13, -19, -37, -46]) idlePerson(15.7, 0, z, -Math.PI/2, null).userData.pose = pick(['phone', null, 'peace']); wander({x:[17, 19.6], z:[-54, -6], y:0}, 7); wander({x:[4, 18], z:[3, 5.4], y:0}, 3);
-      const moon = add(new THREE.CircleGeometry(9, 40), glowC('#fff6dc', 1.5), -150, 74, -120); moon.lookAt(16, 1, -28); moon.material.fog = false; moon.userData.noAO = true; for(const [x, z, r, h] of [[-160, -60, 80, 30], [-60, -190, 100, 34], [90, -180, 90, 30]]) mountain(x, z, r, h, '#2c3a33');
+      if(!B){ const moon = add(new THREE.CircleGeometry(9, 40), glowC('#fff6dc', 1.5), -150, 74, -120); moon.lookAt(16, 1, -28); moon.material.fog = false; moon.userData.noAO = true; } for(const [x, z, r, h] of [[-160, -60, 80, 30], [-60, -190, 100, 34], [90, -180, 90, 30]]) mountain(x, z, r, h, '#2c3a33');
     },
     spawn(){ S.lvl = 'G'; for(const k of Object.keys(S.wk)) if(k.startsWith('wj')) delete S.wk[k]; return {pos:V(6, 0, 4.2), face:V(-1, 0, 0), suitcase:false, pose:'free'}; },
     ceil(){ return 60; },
