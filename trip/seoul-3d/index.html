@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ソウル旅リハーサル</title>
 <script type="importmap">
-{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./errands.js":"./errands.js?v=dbf5cbad86","./flow.js":"./flow.js?v=f9c2bfea02","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/curves.js":"./photo/curves.js?v=febc403985","./photo/factory.js":"./photo/factory.js?v=5b6e27679b","./photo/hanok.js":"./photo/hanok.js?v=0d205ee8d8","./photo/harbor.js":"./photo/harbor.js?v=02f9888400","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/parts.js":"./photo/parts.js?v=fbc57efb60","./photo/photo.js":"./photo/photo.js?v=c6e2846fb2","./photo/river.js":"./photo/river.js?v=efb521eec7","./photo/summit.js":"./photo/summit.js?v=c030703801","./photo/town.js":"./photo/town.js?v=746063786d","./photo/youth.js":"./photo/youth.js?v=d757f0c883","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=8950dd6660","./week/gyeongju.js":"./week/gyeongju.js?v=a11263e444","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=257bbe553d","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=3ff4ca7b82"}}
+{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./errands.js":"./errands.js?v=dbf5cbad86","./flow.js":"./flow.js?v=f9c2bfea02","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/curves.js":"./photo/curves.js?v=febc403985","./photo/factory.js":"./photo/factory.js?v=5b6e27679b","./photo/hanok.js":"./photo/hanok.js?v=0d205ee8d8","./photo/harbor.js":"./photo/harbor.js?v=02f9888400","./photo/market.js":"./photo/market.js?v=c9bd7498b5","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/parts.js":"./photo/parts.js?v=fbc57efb60","./photo/photo.js":"./photo/photo.js?v=c6e2846fb2","./photo/river.js":"./photo/river.js?v=efb521eec7","./photo/summit.js":"./photo/summit.js?v=c030703801","./photo/town.js":"./photo/town.js?v=746063786d","./photo/youth.js":"./photo/youth.js?v=d757f0c883","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=8950dd6660","./week/gyeongju.js":"./week/gyeongju.js?v=a11263e444","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=257bbe553d","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=3ff4ca7b82"}}
 </script>
 <!-- asked for at once instead of one after another as each file names the next -->
 <link rel="modulepreload" href="./three-0.165.0/three.module.min.js" crossorigin>
@@ -503,6 +503,7 @@ import {factoryKit} from './photo/factory.js';
 import {hanokKit} from './photo/hanok.js';
 import {riverKit} from './photo/river.js';
 import {curvesKit} from './photo/curves.js';
+import {marketKit} from './photo/market.js';
 import {lightFile, nextTier, photoShelf, startTier, SURFACES, surfaceFiles, TIERS} from './flow.js';
 import {Water} from 'three/addons/objects/Water.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -523,7 +524,7 @@ const GUIDE = new URLSearchParams(location.search).get('map') === '1';
 const FLOW = new URLSearchParams(location.search).get('flow') === '1';
 /* ?hd=1 (flag tripDetail): surfaces of their own for each neighbourhood, twice as fine from 中＋ up; needs ?flow=1 and ?real=1 */
 const DETAIL = FLOW && REAL && new URLSearchParams(location.search).get('hd') === '1';
-/* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台, 3 and 麗水, 4 and 南山, 5 and 弘大, 6 and 聖水, 7 and 北村〜益善洞, 8 and 漢江公園, 9 and 東大門. FRONT is the kit while such a place is being built */
+/* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台, 3 and 麗水, 4 and 南山, 5 and 弘大, 6 and 聖水, 7 and 北村〜益善洞, 8 and 漢江公園, 9 and 東大門, 10 and 広蔵市場. FRONT is the kit while such a place is being built */
 const TOWN_STEP = DETAIL ? Number(new URLSearchParams(location.search).get('town')) || 0 : 0;
 let FRONT = null, FRONT_N = 0;
 /* two places may name a part alike (a road, a station): each gets the kit as it was when that place was made, never a later one */
@@ -1603,6 +1604,7 @@ towns(6, () => factoryKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, pe
 towns(7, () => hanokKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, GLASS_TINT, leafyCrown, tree, building, hanokRoof:(...a) => hanokRoof(...a), batch:TOWN.batch, root:() => LR}));
 towns(8, () => riverKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, markDyn, KO, STEEL, DARK, GLASS_TINT, ridgeMountain, tree, batch:TOWN.batch, root:() => LR}));
 towns(9, () => curvesKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, GLASS_TINT, building, glowSprite, tree, batch:TOWN.batch, root:() => LR}));
+towns(10, () => marketKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, GLASS_TINT, building, glowSprite, tree, batch:TOWN.batch, root:() => LR}));
 function PBR_lazy(color){ return new THREE.MeshStandardMaterial({color, roughness:.95}); }
 keepMats.add(FOLIAGE); keepMats.add(BARK);
 /* a cut-out plant material: both sides keep the normal they were given (three.js turns the back side's normal over,
@@ -6697,16 +6699,22 @@ const GJ_STALLS = [
   {z:-40, name:'육회 자매집', sub:'육회 · 육회비빔밥', c:'#8a2a20', food:'#b23a3a'},
   {z:-48, name:'손칼국수 · 만두', sub:'칼국수 6,000', c:'#1f3a6e', food:'#e8dcc4'}
 ];
-function gjStall(A, st){
+function gjStall(A, st, B){
   const z = st.z, g = new THREE.Group(); g.position.set(0, 0, z); LR.add(g);
+  if(B) B.stall(g, st, !!st.main);
+  else{
   for(const sx of [-1, 1]){ add(box(.5, .82, 3.2), std('#c7ccd1', .35, .6), sx * .75, .41, 0, g, true); add(box(.34, .42, 3.0), PBR('wood', 1.2, {color:'#8e6a4a'}), sx * 1.4, .21, 0, g, true); }
-  add(box(1.0, .06, 1.2), std('#2a2c30', .3, .8), 0, .86, .6, g); if(NATURE) stallFood({'-8':'bindae', '-16':'gimbap', '-24':'tteok', '-40':'yukhoe'}[z] || 'mandu', g, .89, .6, 1.0, 1.1); else for(let i=0;i<6;i++){ const f = add(new THREE.CylinderGeometry(.16, .16, .04, 12), std(st.food, .6), -.28 + (i%3)*.28, .92, .3 + Math.floor(i/3)*.34, g, true); }
+  add(box(1.0, .06, 1.2), std('#2a2c30', .3, .8), 0, .86, .6, g);
+  }
+  if(NATURE) stallFood({'-8':'bindae', '-16':'gimbap', '-24':'tteok', '-40':'yukhoe'}[z] || 'mandu', g, .89, .6, 1.0, 1.1); else for(let i=0;i<6;i++){ const f = add(new THREE.CylinderGeometry(.16, .16, .04, 12), std(st.food, .6), -.28 + (i%3)*.28, .92, .3 + Math.floor(i/3)*.34, g, true); }
+  if(!B){
   for(let i=0;i<5;i++) add(new THREE.CylinderGeometry(.13, .1, .1, 10), std('#e9e6df', .4), (i%2 ? .75 : -.75), .88, -1.2 + i*.55, g);
   for(const sz of [-1.7, 1.7]) for(const sx of [-.95, .95]) add(new THREE.CylinderGeometry(.03, .03, 2.7, 6), STEEL, sx, 1.35, sz, g);
   const t = canvasTex(1024, 256, (c)=>{ c.fillStyle = st.c; c.fillRect(0,0,1024,256); c.fillStyle = '#fff'; c.font = `900 110px ${KO}`; c.fillText(st.name, 30, 124); c.font = `800 50px ${KO}`; c.fillStyle = '#ffe9b0'; c.fillText(st.sub, 34, 208); });
   for(const s of [-1, 1]) face(t, 3.2, .8, s * 1.0, 2.75, 0, s * Math.PI/2, g);
   add(box(1.96, .86, 3.3), std('#22262c', .6), 0, 2.75, 0, g);
   for(let i=0;i<4;i++) add(new THREE.SphereGeometry(.07, 8, 6), glowC('#ffd36a', 2.2), 0, 2.25, -1.2 + i*.8, g);
+  }
   lightPool(0, .01, z, 3.0, '#ffc56e', .25);
   if(QS.dust) makeSteam(0, 1.0, .6, g);
   const v = makeHuman({top:'#f2f2f0', apron:st.c, bottom:'#2b2f36', hair:pick(['#2a1f19', '#5a5a5a']), skin:pick(SKINS), height:1.6, hairStyle:'bun', fem:true, pose:'cook', cap:'#f2f2f0'});
@@ -6716,13 +6724,16 @@ function gjStall(A, st){
   A.rects.push([-1.62, 1.62, z - 1.75, z + 1.75]);
   collectAndMerge(g, {occ:false, local:true});
 }
-function gjBuild(A){
+function gjBuild(A, B){
   A.rects = []; A.circles = [];
   floorPBR(13, 74, 0, 0, -27, 'concrete', 5, {color:'#b9b4ab'});
   floorPBR(40, 5, 0, .005, -32, 'concrete', 3, {color:'#c2bdb4'});
   /* arcade roof: steel ribs, translucent panels, strings of flags */
+  if(B){ B.floor(); B.roof(); B.lamps(); B.alleys(); B.gates(); }
+  else{
   const roof = add(plane(13, 74), new THREE.MeshStandardMaterial({color:'#eef3f6', roughness:.6, emissive:'#dfe9ee', emissiveIntensity:.55}), 0, 7.6, -27); roof.rotation.x = Math.PI/2; roof.userData.ceiling = true;
   for(let z=8; z>=-62; z-=5){ add(box(13, .18, .18), std('#4f6a5c', .5, .5), 0, 7.4, z); for(const sx of [-6.2, 6.2]) add(box(.2, 7.4, .2), std('#4f6a5c', .5, .5), sx, 3.7, z, LR, true); }
+  }
   const flagC = ['#e53935', '#1e88e5', '#fdd835', '#43a047', '#ffffff', '#fb8c00'];
   const flags = new THREE.InstancedMesh(new THREE.PlaneGeometry(.42, .3), new THREE.MeshBasicMaterial({side:THREE.DoubleSide}), 220); let fi = 0; const m4 = new THREE.Matrix4(), col = new THREE.Color();
   for(let z=6; z>=-60; z-=6) for(let i=0;i<20 && fi < 220;i++){ const x = -5.6 + i * .59; m4.makeTranslation(x, 6.5 - Math.sin(i / 19 * Math.PI) * .7, z + (i%2)*.02); flags.setMatrixAt(fi, m4); flags.setColorAt(fi++, col.set(flagC[(i + Math.abs(z)) % flagC.length])); }
@@ -6732,24 +6743,29 @@ function gjBuild(A){
   let si = 0;
   for(const sx of [-1, 1]) for(const [z, len] of [[4.2, 7.6], [-3.6, 7.6], [-11.4, 7.6], [-19.2, 7.6], [-26.3, 6], [-37.7, 6], [-44.8, 7.6], [-52.6, 7.6], [-59.4, 5.4]]){
     const [nm, c] = shops[si++ % shops.length];
+    if(B){ B.shop(sx, z, len, nm, c, si); continue; }
     add(box(.4, 3.4, len), std('#e7e1d6', .8), sx * 6.5, 1.7, z, LR, true);
     face(shopSign(nm, 'GWANGJANG MARKET', c), len * .84, 1.0, sx * 6.27, 3.9, z, sx > 0 ? -Math.PI/2 : Math.PI/2);
     for(let i=0;i<Math.floor(len - 1);i++){ add(new THREE.CylinderGeometry(.14, .14, 1.2, 8), std(pick(['#f6c1d6', '#9ad0e6', '#f5d76e', '#c9b3e6', '#b9e3c6', '#e53935', '#ffffff']), .8), sx * 6.0, .6, z - len/2 + 1 + i, LR, true); }
     add(box(.7, .5, len - 1), PBR('wood', 1.5, {color:'#a37850'}), sx * 5.85, .25, z);
   }
-  for(const sx of [-1, 1]){ A.rects.push([sx > 0 ? 5.45 : -7, sx > 0 ? 7 : -5.45, -29.4, 9], [sx > 0 ? 5.45 : -7, sx > 0 ? 7 : -5.45, -64, -34.6]); add(box(.3, 7.4, 5), std('#d9d3c6', .8), sx * 6.6, 3.7, -32); }
+  for(const sx of [-1, 1]){ A.rects.push([sx > 0 ? 5.45 : -7, sx > 0 ? 7 : -5.45, -29.4, 9], [sx > 0 ? 5.45 : -7, sx > 0 ? 7 : -5.45, -64, -34.6]); if(!B) add(box(.3, 7.4, 5), std('#d9d3c6', .8), sx * 6.6, 3.7, -32); }
   /* gate sign, exit sign */
   face(signCanvas(1024, 256, '#1f3a6e', [['광장시장', 150, '#fff', 150, 512], ['GWANGJANG MARKET · 北2門 · 広蔵市場', 44, '#cfe0ff', 222, 512]]), 9, 2.2, 0, 5.6, 7.9, Math.PI);
   face(signCanvas(1024, 200, '#2b2f36', [['청계천 · 동대문 →', 110, '#fff', 120, 512], ['Cheonggyecheon · DDP 徒歩15分', 40, '#cfd8dc', 180, 512]]), 7, 1.4, 0, 5.2, -61.9, 0);
   face(signCanvas(512, 160, '#8a2a20', [['육회 골목 →', 86, '#fff', 110]]), 3.0, .95, 0, 4.6, -32, 0);
   /* stalls down the middle */
-  for(const st of GJ_STALLS) gjStall(A, st);
+  for(const st of GJ_STALLS) gjStall(A, st, B);
   /* ATM at the gate, the doughnut shop with its queue */
+  if(B) B.atm(); else{
   add(box(.8, 1.9, .7), std('#0d3b2a', .4, .3), -5.0, .95, 5.2, LR, true); add(plane(.5, .4), glowC('#bfe9d2', 1.2), -4.59, 1.3, 5.2).rotation.y = Math.PI/2;
-  face(signCanvas(256, 96, '#0d3b2a', [['ATM', 60, '#fff', 68]]), .8, .3, -4.59, 2.05, 5.2, Math.PI/2); A.rects.push([-5.45, -4.55, 4.8, 5.6]);
+  face(signCanvas(256, 96, '#0d3b2a', [['ATM', 60, '#fff', 68]]), .8, .3, -4.59, 2.05, 5.2, Math.PI/2); }
+  A.rects.push([-5.45, -4.55, 4.8, 5.6]);
+  if(B) B.twist(); else{
   add(box(.6, 1.0, 2.6), std('#f6e7c8', .6), 5.1, .5, 2.4, LR, true); add(box(.7, .06, 2.7), PBR('wood', 1.2, {color:'#8e6a4a'}), 5.05, 1.03, 2.4);
   for(let i=0;i<9;i++) add(new THREE.TorusGeometry(.09, .04, 6, 10), std('#c98a3d', .7), 5.0, 1.12, 1.4 + i*.25, LR, true).rotation.x = Math.PI/2;
   face(signCanvas(512, 200, '#c98a3d', [['찹쌀 꽈배기', 84, '#fff', 96], ['1개 1,000원 · 줄 서세요', 36, '#fff3d6', 164]]), 2.6, 1.0, 4.74, 2.5, 2.4, -Math.PI/2);
+  }
   A.twistStaff = idlePerson(5.3, 0, 2.4, -Math.PI/2, {top:'#f2f2f0', apron:'#c98a3d', bottom:'#2b2f36', hair:HAIRS[0], skin:SKINS[0], hairStyle:'short', fem:false, height:1.7, cap:'#f2f2f0'});
   A.rects.push([4.75, 5.45, 1.0, 3.8]);
   A.queue = []; for(let i=0;i<4;i++) A.queue.push(idlePerson(4.2, 0, 1.6 + i * .95, Math.PI, {pose:i === 1 ? 'phone' : null}));
@@ -6781,7 +6797,7 @@ LEVELS.gwangjang = {
     {id:'gj_twist', title:'行列に並んでクァベギを買う', hint:'入口の右「찹쌀 꽈배기」', done:()=> !!S.gj.twist && !S.gj.jump},
     {id:'gj_yukhoe', title:'ユッケの店で話してみる', hint:'「육회 골목」の先', done:()=> !!S.gj.yukhoe}
   ],
-  build(){ gjBuild(this); },
+  build(){ rebuilt(10, B => gjBuild(this, B)); },
   spawn(){ S.lvl = 'G'; S.gj = {}; S.hanbok = null; return {pos:V(-3.4, 0, 5.4), face:V(0,0,-1), suitcase:false, pose:'free'}; },
   ceil(){ return 7.4; },
   objective(){
