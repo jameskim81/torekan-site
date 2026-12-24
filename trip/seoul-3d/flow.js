@@ -15,6 +15,27 @@ export const SCENE_PHOTOS = {
 /* the airport opens first, so it waits only for its hall: the street outside its windows (about 1% of the picture) follows at once */
 export const SOON_PHOTOS = {airport:'granite asphalt pavers wood'};
 
+/* ---------- ?hd=1 (flag tripDetail): each neighbourhood in its own surfaces, twice as fine where the picture is ---------- */
+/* a surface that takes the place of one of the nine; `size` = how much more ground its picture covers than the one it replaces */
+export const SURFACES = {
+  paversBlock:{of:'pavers', size:1.5}, paversMix:{of:'pavers', size:1.4}, paversStone:{of:'pavers', size:1.6}, graniteGrid:{of:'granite', size:1.2}, brickOld:{of:'brick', size:1.7}, brickDark:{of:'brick', size:1},
+  concretePanel:{of:'concrete', size:1.3}, plaster:{of:'concrete', size:.7}, woodDark:{of:'wood', size:1}, woodDeck:{of:'wood', size:1}, lawn:{of:'grass', size:1},
+};
+/* what the ground and the walls are made of there: interlocking blocks in Hongdae and Jagalchi, granite slabs in the palace and the
+   hanok lanes, old red brick in Seongsu, weathered decks by the sea, plaster on the houses of Gamcheon, mown lawn on the royal tombs */
+export const SCENE_LOOK = {
+  seoul:{granite:'graniteGrid'}, myeongdong:{pavers:'paversMix', concrete:'concretePanel'}, seongsu:{brick:'brickOld', concrete:'concretePanel'}, hangang:{pavers:'paversBlock', wood:'woodDeck', grass:'lawn'},
+  gyeongbok:{pavers:'paversStone', wood:'woodDark'}, bukchon:{pavers:'paversStone', wood:'woodDark', concrete:'plaster'}, gwangjang:{concrete:'concretePanel'}, ddp:{granite:'graniteGrid', concrete:'concretePanel'},
+  hongdae:{pavers:'paversBlock', brick:'brickDark'}, namsan:{pavers:'paversMix', wood:'woodDeck'},
+  ktx:{granite:'graniteGrid', concrete:'concretePanel'}, gyeongju:{pavers:'paversStone', grass:'lawn', wood:'woodDark'}, wolji:{pavers:'paversStone', grass:'lawn', wood:'woodDark'}, haeundae:{pavers:'paversMix', wood:'woodDeck'}, haeundaeRide:{grass:'lawn'},
+  jagalchi:{pavers:'paversBlock', concrete:'concretePanel'}, gamcheon:{concrete:'plaster', pavers:'paversBlock'}, wbusStop:{pavers:'paversBlock'}, yeosu:{pavers:'paversMix', concrete:'plaster'}, yeosunight:{pavers:'paversMix', wood:'woodDeck'}, back:{granite:'graniteGrid'},
+};
+/** the pictures that will do for a surface in a scene, best first; the first one is what the scene asks for */
+export function surfaceFiles(kind, id, fine){
+  const own = (SCENE_LOOK[id] || {})[kind], names = own ? [own, kind] : [kind];
+  return fine ? names.flatMap(n => ['hd/' + n, n]) : names;
+}
+
 /* the photographed light behind each preset: the same choice as realLight() in photo/photo.js */
 export const LIGHT = {day:'day', sea:'city', ride:'city', sunset:'sunset', dusk:'dusk', rain:'night', night:'night', indoor:'indoor', station:'station', tunnel:'station'};
 export const lightFile = (key, env) => LIGHT[key] || (env.night ? 'night' : env.type === 'room' ? 'indoor' : 'day');
@@ -38,26 +59,27 @@ export function nextTier(auto, fps, now){
 }
 
 /* ---------- photographs, one kind at a time ---------- */
-/** `load(kind)` gives the maps of a kind, `light(file)` puts a light into the browser's cache, `into` is where finished kinds go */
-export function photoShelf({load, light, into}){
+/** `load(kind)` gives the maps of a kind, `light(file)` puts a light into the browser's cache, `into` is where finished kinds go,
+    `file(kind, scene)` names the picture that a scene wants for a kind */
+export function photoShelf({load, light, into, file = k => k, arrived = () => {}}){
   const asked = new Map(), waiting = new Map();
   const once = (key, get) => {
     // a failed one is forgotten, so the next scene that wants it tries again
     if(!asked.has(key)) asked.set(key, get().catch(() => { asked.delete(key); }));
     return asked.get(key);
   };
-  const kind = k => once(k, () => load(k).then(maps => { into[k] = maps; for(const use of waiting.get(k) || []) use(maps); waiting.delete(k); }));
+  const kind = k => once(k, () => load(k).then(maps => { into[k] = maps; arrived(k); for(const use of waiting.get(k) || []) use(maps); waiting.delete(k); }));
   return {
     /** resolves when everything the scene shows has arrived, or after `ms`: a slow line never keeps the player waiting longer */
-    scene(id, file, ms = 5000){
-      const all = (SCENE_PHOTOS[id] || '').split(' ').filter(Boolean).map(kind);
-      if(file) all.push(once('light ' + file, () => light(file)));
+    scene(id, env, ms = 5000){
+      const all = (SCENE_PHOTOS[id] || '').split(' ').filter(Boolean).map(k => kind(file(k, id)));
+      if(env) all.push(once('light ' + env, () => light(env)));
       return Promise.race([Promise.all(all), new Promise(r => setTimeout(r, ms))]).then(() => {});
     },
     /** a surface was drawn before its photograph came: swap it when it does. Shared materials ask long before anyone sees them, so asking fetches nothing by itself */
     watch(k, use){ if(into[k]) return; if(!waiting.has(k)) waiting.set(k, []); waiting.get(k).push(use); },
     /** the rest of the scene on the screen */
-    async soon(id){ for(const k of (SOON_PHOTOS[id] || '').split(' ').filter(Boolean)) await kind(k); },
+    async soon(id){ for(const k of (SOON_PHOTOS[id] || '').split(' ').filter(Boolean)) await kind(file(k, id)); },
     /** what was drawn but is in no scene's list */
     rest(){ return Promise.all([...waiting.keys()].map(kind)).then(() => {}); },
   };

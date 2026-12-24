@@ -29,6 +29,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // fonts, firebase: let the browser handle them
+  // the fine pictures of the 3D trip are many: kept here they would push out the files the app needs offline
+  if (url.pathname.includes('/trip/seoul-3d/photo/hd/')) return;
   // Keep recordings and the number audio in the same offline cache.
   if (url.pathname.includes('/audio/') || url.pathname.includes('/number-audio/')) {
     e.respondWith(audioResponse(req));

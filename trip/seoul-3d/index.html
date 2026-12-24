@@ -457,7 +457,7 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Sky} from 'three/addons/objects/Sky.js';
 import {REAL, PHOTO, loadPhotos, realEnvs, realLight, realShade} from './photo/photo.js';
 import {palaceKit} from './photo/palace.js';
-import {lightFile, nextTier, photoShelf, startTier, TIERS} from './flow.js';
+import {lightFile, nextTier, photoShelf, startTier, SURFACES, surfaceFiles, TIERS} from './flow.js';
 import {Water} from 'three/addons/objects/Water.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -475,6 +475,8 @@ const DEBUG = /^#debug\b/.test(location.hash);
 const GUIDE = new URLSearchParams(location.search).get('map') === '1';
 /* ?flow=1 (flag tripFlow): photographs and days 4–7 are fetched scene by scene, the picture gets sharper on phones that keep up (flow.js) */
 const FLOW = new URLSearchParams(location.search).get('flow') === '1';
+/* ?hd=1 (flag tripDetail): surfaces of their own for each neighbourhood, twice as fine from 中＋ up; needs ?flow=1 and ?real=1 */
+const DETAIL = FLOW && REAL && new URLSearchParams(location.search).get('hd') === '1';
 const NATURE = new URLSearchParams(location.search).get('look') === 'new';
 /* きょうのおつかい / わたしのへや (see the end of this script); '' is the trip itself */
 const MODE = (m => m === 'errand' || m === 'room' ? m : '')(new URLSearchParams(location.search).get('go'));
@@ -1062,8 +1064,14 @@ const RECIPES = {
     return {a, h, r:null, ns:3};
   }
 };
+/* ?hd=1: the scene that the materials are dressed for, and whether the fine pictures are worth their weight there */
+let DRESS = null;
+const fine = () => (QS.key === 'plus' || QS.key === 'high') && !(navigator.connection && navigator.connection.saveData);
+const photoName = kind => surfaceFiles(kind, DRESS, fine()).find(f => PHOTO[f]);
+const photoOf = kind => DETAIL ? PHOTO[photoName(kind)] : PHOTO[kind];
+const photoSize = kind => { const s = DETAIL && SURFACES[(photoName(kind) || '').replace('hd/', '')]; return s ? s.size : 1; };
 function getTex(kind, opts){
-  if(REAL && PHOTO[kind.replace('2', '')] && !(opts && opts.wet)) return PHOTO[kind.replace('2', '')];
+  const shot = REAL && !(opts && opts.wet) && photoOf(kind.replace('2', '')); if(shot) return shot;
   if(kind === 'ashlar') kind = 'granite';   // has no drawn version
   if(NATURE && RECIPES[kind + '2']) kind += '2';
   const k = kind + (opts ? JSON.stringify(opts) : '');
@@ -1079,22 +1087,35 @@ const PBR_CACHE = new Map();
 /* ?flow=1: photographs by the kind, as loadPhotos() of photo/photo.js makes them all at once */
 const PHOTO_KINDS = ['asphalt', 'concrete', 'pavers', 'granite', 'brick', 'wood', 'grass', 'sand', 'ashlar'];
 const photoURL = name => new URL('./photo/' + name, import.meta.url).href;
-const SHELF = FLOW && REAL ? photoShelf({into:PHOTO,
+const SHELF = FLOW && REAL ? photoShelf({into:PHOTO, file:DETAIL ? (kind, id) => surfaceFiles(kind, id, fine())[0] : undefined, arrived:DETAIL ? file => dress(file) : undefined,
   light:file => fetch(photoURL(file + '.exr')).then(r => { if(!r.ok) throw new Error('light ' + r.status); return r.arrayBuffer(); }),
-  load:kind => Promise.all(['', '-n', '-r'].map(part => new THREE.TextureLoader(new THREE.LoadingManager()).loadAsync(photoURL(kind + part + '.webp')).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if(!part) t.colorSpace = THREE.SRGBColorSpace; persistTex.add(t); return t; }))).then(([map, normalMap, roughnessMap]) => ({map, normalMap, roughnessMap}))}) : null;
+  load:kind => Promise.all(['', '-n', '-r'].map(part => new THREE.TextureLoader(new THREE.LoadingManager()).loadAsync(photoURL((part === '-r' ? kind.replace('hd/', '') : kind) + part + '.webp')).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if(!part) t.colorSpace = THREE.SRGBColorSpace; persistTex.add(t); return t; }))).then(([map, normalMap, roughnessMap]) => ({map, normalMap, roughnessMap}))}) : null;
+/* ?hd=1: one material serves many scenes, so it changes clothes at the door. `file`: only what waits for this picture */
+const WARDROBE = [];
+function dressOne(w){
+  const name = photoName(w.kind); if(!name || w.name === name) return;
+  const p = PHOTO[name], old = [w.m.map, w.m.normalMap, w.m.roughnessMap], had = !!w.m.normalMap;
+  w.name = name; w.m.map = w.cl(p.map, photoSize(w.kind)); w.m.normalMap = w.cl(p.normalMap, photoSize(w.kind)); w.m.roughnessMap = w.cl(p.roughnessMap, photoSize(w.kind));
+  if(w.kind === 'sand') w.m.color.set('#ffffff'); if(!had) w.m.needsUpdate = true;
+  for(const t of old) if(t) t.dispose();
+}
+function dress(file){ for(const w of WARDROBE) if(!file || surfaceFiles(w.kind, DRESS, fine()).includes(file)) dressOne(w); }
+/** the next scene: free the pictures of the last one on the graphics card (a material that is used again sends its own back) */
+function dressFor(id){ DRESS = id; dress(); for(const w of WARDROBE) for(const t of [w.m.map, w.m.normalMap, w.m.roughnessMap]) if(t) t.dispose(); }
 /* world-meter UVs: geometry UVs are in metres, the material repeat sets the tile size */
 function PBR(kind, tile=2, opt={}){
   const key = kind + '|' + tile + '|' + JSON.stringify(opt);
   if(PBR_CACHE.has(key)) return PBR_CACHE.get(key);
-  const sand = REAL && opt.sand && PHOTO.sand, t = getTex(sand ? 'sand' : kind, opt.wet ? {wet:true} : null);
+  const sand = REAL && opt.sand && photoOf('sand'), t = getTex(sand ? 'sand' : kind, opt.wet ? {wet:true} : null);
   const rep = NATURE && kind === 'pavers' && tile >= 3 ? 2 / tile : 1 / tile;
-  const cl = x => { if(!x) return null; const c = x.clone(); c.repeat.set(rep, rep); c.needsUpdate = true; return c; };
+  const cl = (x, size = 1) => { if(!x) return null; const c = x.clone(); c.repeat.set(rep / size, rep / size); c.needsUpdate = true; return c; };
   const shot = REAL && opt.sand ? 'sand' : kind.replace('2', '');
   const m = new THREE.MeshStandardMaterial({map:cl(t.map), normalMap:cl(t.normalMap), roughnessMap:cl(t.roughnessMap), roughness:opt.rough ?? 1, metalness:opt.metal ?? 0, color:sand ? '#ffffff' : opt.color || '#ffffff'});
   m.normalScale.set(opt.ns ?? 1, opt.ns ?? 1);
   if(opt.refl) reflective(m, opt.refl, opt.blur ?? 1);
   PBR_CACHE.set(key, m); keepMats.add(m);
-  if(SHELF && !opt.wet && PHOTO_KINDS.includes(shot)) SHELF.watch(shot, p => { m.map = cl(p.map); m.normalMap = cl(p.normalMap); m.roughnessMap = cl(p.roughnessMap); if(shot === 'sand') m.color.set('#ffffff'); m.needsUpdate = true; });
+  if(DETAIL && !opt.wet && PHOTO_KINDS.includes(shot)){ const w = {m, kind:shot, cl, name:''}; WARDROBE.push(w); dressOne(w); }
+  else if(SHELF && !opt.wet && PHOTO_KINDS.includes(shot)) SHELF.watch(shot, p => { m.map = cl(p.map); m.normalMap = cl(p.normalMap); m.roughnessMap = cl(p.roughnessMap); if(shot === 'sand') m.color.set('#ffffff'); m.needsUpdate = true; });
   return m;
 }
 function uvScaleBox(g, w, h, d){
@@ -1366,7 +1387,7 @@ function facadeNew({w, h, style='tile', shop, shopColor='#1d232b', sub, lit=.35,
   const mk = (c, srgb) => { const t = new THREE.CanvasTexture(c); if(srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   const mat = new THREE.MeshStandardMaterial({map:mk(a, true), roughnessMap:mk(r, false), roughness:1, metalness:.05, emissiveMap:mk(e, true), emissive:'#ffffff', emissiveIntensity:.25});
   const dt = getTex(S_.brick ? 'brick2' : 'concrete');
-  const U = {uSize:{value:new THREE.Vector2(w, h)}, uDet:{value:dt.map}, uDetN:{value:dt.normalMap}, uDetT:{value:S_.brick ? new THREE.Vector3(1/1.8, 1.5, .8) : new THREE.Vector3(1/3, 2.05, .5)},
+  const U = {uSize:{value:new THREE.Vector2(w, h)}, uDet:{value:dt.map}, uDetN:{value:dt.normalMap}, uDetT:{value:S_.brick ? new THREE.Vector3(1/1.8/photoSize('brick'), 1.5, .8) : new THREE.Vector3(1/3/photoSize('concrete'), 2.05, .5)},
     uAtlas:{value:shopAtlas()}, uRoom:{value:new THREE.Vector3(w / Math.max(1, Math.round(w/4.4)), 2.86, kind)}, uFront:{value:kind === 0 || kind === 4 ? 7 : 6}};
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
@@ -9113,6 +9134,7 @@ async function flowOpen(id, open, shown){
       return;
     }
   }
+  if(DETAIL && QMODE === 'auto' && QS.key !== AUTOQ.tier){ await faded; if(run !== FLOW_RUN) return; setQuality('auto', false); }   // the step decides which pictures to ask for
   await Promise.all([faded, SHELF && SHELF.scene(id, sceneLight(id))]);
   if(run !== FLOW_RUN) return;   // another scene was asked for meanwhile
   HOLD = true;   // no frame until the new scene is ready to be drawn
@@ -9135,6 +9157,7 @@ function goLevel(id, resumed, noSave, shown){
   const open = () => {
     disposeLevel();
     LEVEL_ID = id; LEVEL = MODE ? modeLevel(id) : LEVELS[id];
+    if(DETAIL) dressFor(id);
     LEVEL.seated = false;
     setEnv(typeof LEVEL.env === 'function' ? LEVEL.env() : LEVEL.env);
     LR = new THREE.Group(); scene.add(LR); seed = 11;
