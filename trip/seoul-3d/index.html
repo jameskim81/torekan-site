@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ソウル旅リハーサル</title>
 <script type="importmap">
-{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./errands.js":"./errands.js?v=dbf5cbad86","./flow.js":"./flow.js?v=f9c2bfea02","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/harbor.js":"./photo/harbor.js?v=02f9888400","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/photo.js":"./photo/photo.js?v=c6e2846fb2","./photo/summit.js":"./photo/summit.js?v=c030703801","./photo/town.js":"./photo/town.js?v=746063786d","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=8950dd6660","./week/gyeongju.js":"./week/gyeongju.js?v=a11263e444","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=257bbe553d","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=3ff4ca7b82"}}
+{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./errands.js":"./errands.js?v=dbf5cbad86","./flow.js":"./flow.js?v=f9c2bfea02","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/harbor.js":"./photo/harbor.js?v=02f9888400","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/photo.js":"./photo/photo.js?v=c6e2846fb2","./photo/summit.js":"./photo/summit.js?v=c030703801","./photo/town.js":"./photo/town.js?v=746063786d","./photo/youth.js":"./photo/youth.js?v=d757f0c883","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=8950dd6660","./week/gyeongju.js":"./week/gyeongju.js?v=a11263e444","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=257bbe553d","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=3ff4ca7b82"}}
 </script>
 <!-- asked for at once instead of one after another as each file names the next -->
 <link rel="modulepreload" href="./three-0.165.0/three.module.min.js" crossorigin>
@@ -498,6 +498,7 @@ import {townKit} from './photo/town.js';
 import {beachKit} from './photo/beach.js';
 import {harborKit} from './photo/harbor.js';
 import {summitKit} from './photo/summit.js';
+import {youthKit} from './photo/youth.js';
 import {lightFile, nextTier, photoShelf, startTier, SURFACES, surfaceFiles, TIERS} from './flow.js';
 import {Water} from 'three/addons/objects/Water.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -518,7 +519,7 @@ const GUIDE = new URLSearchParams(location.search).get('map') === '1';
 const FLOW = new URLSearchParams(location.search).get('flow') === '1';
 /* ?hd=1 (flag tripDetail): surfaces of their own for each neighbourhood, twice as fine from 中＋ up; needs ?flow=1 and ?real=1 */
 const DETAIL = FLOW && REAL && new URLSearchParams(location.search).get('hd') === '1';
-/* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台, 3 and 麗水, 4 and 南山. FRONT is the kit while such a place is being built */
+/* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台, 3 and 麗水, 4 and 南山, 5 and 弘大. FRONT is the kit while such a place is being built */
 const TOWN_STEP = DETAIL ? Number(new URLSearchParams(location.search).get('town')) || 0 : 0;
 let FRONT = null, FRONT_N = 0;
 function rebuilt(step, build){ FRONT = TOWN_STEP >= step ? TOWN : null; FRONT_N = 0; try{ build(FRONT); }finally{ FRONT = null; } }
@@ -1589,6 +1590,7 @@ const BARK = PBR_lazy('#5a4636');
 if(TOWN_STEP > 1) Object.assign(TOWN, beachKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, BARK, GLASS_TINT, leafyCrown, building, ridgeMountain, car, batch:TOWN.batch, root:() => LR}));
 if(TOWN_STEP > 2) Object.assign(TOWN, harborKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, markDyn, noise:vnoise, STEEL, DARK, GLASS, FOLIAGE, tree, glowSprite, batch:TOWN.batch, pine:TOWN.pine, root:() => LR}));
 if(TOWN_STEP > 3) Object.assign(TOWN, summitKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, markDyn, noise:vnoise, KO, tree, pine:TOWN.pine, STEEL, DARK, GLASS, GLASS_TINT, batch:TOWN.batch, ground:TOWN.ground, spire:TOWN.tower, root:() => LR}));
+if(TOWN_STEP > 4) Object.assign(TOWN, youthKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, GLASS_TINT, tree, building, batch:TOWN.batch, root:() => LR}));
 function PBR_lazy(color){ return new THREE.MeshStandardMaterial({color, roughness:.95}); }
 keepMats.add(FOLIAGE); keepMats.add(BARK);
 /* a cut-out plant material: both sides keep the normal they were given (three.js turns the back side's normal over,
@@ -4454,7 +4456,7 @@ function mdRoom(A, r, o){
   for(const z of [da, db, r.z0 + .1, r.z1 - .1]) add(box(.12, H, .1), std('#22262c', .5, .4), fx, H/2, z, LR, true);
   add(box(.3, .5, D), std('#22262c', .5, .4), fx, H - .25, cz, LR, true);
   // ceiling + lights
-  const c = add(plane(W, D), std('#f3f1ec', .9), cx, H, cz); c.rotation.x = Math.PI/2; c.userData.ceiling = true;
+  const c = add(plane(W, D), o.ceil ? new THREE.MeshBasicMaterial({color:o.ceil}) : std('#f3f1ec', .9), cx, H, cz); c.rotation.x = Math.PI/2; c.userData.ceiling = true;
   for(let z = r.z0 + 1.6; z < r.z1 - .8; z += 2.4) for(const x of [cx - W/4, cx + W/4]){ add(new THREE.CylinderGeometry(.16, .16, .03, 16), glowC(o.light || '#fff1dc', 1.7), x, H - .02, z); lightPool(x, .01, z, 1.8, o.light || '#fff1dc', .16); }
   // sign band above the door
   if(o.sign && FRONT && o.name){ const g = new THREE.Group(); g.position.set(fx, 0, cz); g.rotation.y = sgn > 0 ? Math.PI/2 : -Math.PI/2; LR.add(g); FRONT.board(g, ...o.name, D*.94, H + .5, .02, 1); }
@@ -6973,57 +6975,69 @@ Object.assign(FAILS, {
 const HD_BEAUTY = {x0:-12.5, x1:-4.5, z0:-22, z1:-10, door:[-17.5, -14.5], front:'x1'};
 const HD_KARA = {x0:4.5, x1:12.5, z0:-45, z1:-35, door:[-41.5, -38.5], front:'x0'};
 const HD_BUSK = [0, -28, 2.5];
-function hdBuild(A){
+function hdBuild(A, B){
   A.rects = []; A.circles = [];
   townGround();
   floorPBR(9.4, 82, 0, 0, -32, 'pavers', 4, {color:'#c9a9a0'});
-  for(let z=0; z>-70; z-=10){ const m = add(plane(1.2, .5), std('#f2f2ee', .6), 0, .006, z - 5); m.rotation.x = -Math.PI/2; }
+  if(B){ B.road(-70, 7); B.groundWord('RED ROAD\n홍대', .6); B.groundWord('HONGDAE', -46); B.mural(-9.2, 4.83, 8.8, 7.6, 0); B.mural(9.2, 5.83, 8.8, 9.2, 1); B.across(); B.railPark(); B.bulbs([[-7, 6.4], [-19, 6.8], [-33, 6.4], [-48, 6.8]]);
+    B.neon('star', -1, 5.4, -23.4); B.neon('note', 1, 5.4, -35.8); B.neon('heart', 1, 5.4, -46.4); B.neon('bolt', -1, 5.4, -55.4); for(const [s, z] of [[-1, -.6], [-1, -5.4], [1, -17.4], [1, -26.6]]) B.rail(s, z); }
+  else for(let z=0; z>-70; z-=10){ const m = add(plane(1.2, .5), std('#f2f2ee', .6), 0, .006, z - 5); m.rotation.x = -Math.PI/2; }
   floorPBR(60, 10, 0, -.02, 13, 'asphalt', 4);
   /* station exit 9 */
+  if(B) B.exit(-1, 9.7, 4.4, 3.2, '9', '9번 출구 · 弘大入口', Math.PI); else {
   boxPBR(4.4, .3, 3.2, -1, 2.9, 9.6, 'concrete', 1.5, {color:'#e8ebee'}, LR, true); for(const sx of [-2, 2]) add(box(.14, 2.9, .14), STEEL, -1 + sx, 1.45, 8.2, LR, true);
   face(canvasTex(512, 128, (g)=>{ g.fillStyle = '#ffffff'; g.fillRect(0,0,512,128); lineBadge(g, 64, 64, '2', LINE_COLORS.l2, 44); g.fillStyle = '#1b2230'; g.font = `900 50px ${KO}`; g.fillText('홍대입구역', 130, 62); g.font = `700 30px ${KO}`; g.fillText('9번 출구 · 弘大入口', 132, 104); }), 3.2, .8, -1, 2.3, 8.0, Math.PI);
+  }
   A.rects.push([-3.3, 1.3, 8, 11.4]);
   /* rooms */
-  mdRoom(A, HD_BEAUTY, {floor:['terrazzo', 2.4, {color:'#ffffff', refl:.15}], wall:'#f3fbf4', light:'#ffffff', upper:9, style:'glass', sign:shopSign('올리브 뷰티', 'K-BEAUTY · TAX FREE · 1+1', '#2e7d5b')});
-  mdRoom(A, HD_KARA, {floor:['tile', 2, {color:'#3a3350'}], wall:'#2a2440', light:'#c9a6ff', upper:8, style:'tile', sign:shopSign('코인노래방 24', 'COIN KARAOKE · 1,000원 2곡', '#6a3fa0')});
+  mdRoom(A, HD_BEAUTY, {floor:['terrazzo', 2.4, {color:'#ffffff', refl:.15}], wall:'#f3fbf4', light:'#ffffff', upper:9, style:'glass', name:['올리브 뷰티', 'K-BEAUTY · TAX FREE · 1+1', '#2e7d5b'], ceil:B && '#f2f4f2', sign:shopSign('올리브 뷰티', 'K-BEAUTY · TAX FREE · 1+1', '#2e7d5b')});
+  mdRoom(A, HD_KARA, {floor:['tile', 2, {color:'#3a3350'}], wall:'#2a2440', light:'#c9a6ff', upper:8, style:'tile', name:['코인노래방 24', 'COIN KARAOKE · 1,000원 2곡', '#6a3fa0'], ceil:B && '#1d1830', sign:shopSign('코인노래방 24', 'COIN KARAOKE · 1,000원 2곡', '#6a3fa0')});
   for(const b of [
     {x:-9, z:-2.5, w:14.6, s:-1, shop:'옷가게 무드', sub:'FASHION', c:'#263238', h:9},
-    {x:-9, z:-30, w:15.6, s:-1, shop:'인생사진관', sub:'PHOTO BOOTH', c:'#111111', h:11},
-    {x:-9, z:-46, w:16, s:-1, shop:'홍대 닭갈비', sub:'DAKGALBI · 2인분부터', c:'#c62828', h:10},
-    {x:-9, z:-63, w:17.6, s:-1, shop:'라이브 클럽 FF', sub:'LIVE CLUB', c:'#4a148c', h:9},
-    {x:9, z:-2, w:15.6, s:1, shop:'캐릭터 스토어', sub:'CHARACTER GOODS', c:'#e57399', h:12},
+    {x:-9, z:-30, w:15.6, s:-1, shop:'인생사진관', sub:'PHOTO BOOTH', c:'#111111', h:11, st:'glass'},
+    {x:-9, z:-46, w:16, s:-1, shop:'홍대 닭갈비', sub:'DAKGALBI · 2인분부터', c:'#c62828', h:10, st:'brick'},
+    {x:-9, z:-63, w:17.6, s:-1, shop:'라이브 클럽 FF', sub:'LIVE CLUB', c:'#4a148c', h:9, st:'concrete'},
+    {x:9, z:-2, w:15.6, s:1, shop:'캐릭터 스토어', sub:'CHARACTER GOODS', c:'#e57399', h:12, st:'tile'},
     {x:9, z:-22.4, w:24.8, s:1, shop:'보세 옷 · 액세서리', sub:'ACCESSORIES 3,000~', c:'#37474f', h:10},
-    {x:9, z:-58.5, w:26.6, s:1, shop:'만화카페 · 보드게임', sub:'COMIC CAFE', c:'#1f3a6e', h:11}
-  ]){ building({x:b.x, z:b.z, w:b.w, d:9.2, h:b.h, ry:b.s < 0 ? Math.PI/2 : -Math.PI/2, style:b.s < 0 ? 'tile' : 'brick', shop:b.shop, sub:b.sub, shopColor:b.c, lit:.2, roof:'#4a4f55'}); A.rects.push([b.s < 0 ? -14 : 4.5, b.s < 0 ? -4.5 : 14, b.z - b.w/2, b.z + b.w/2]); }
-  for(const [x, z] of [[-3.8, -6], [3.8, -14], [-3.8, -36], [3.8, -50], [-3.8, -58]]){ tree(x, z, {h:5, kind:'ginkgo', scale:.8}); A.circles.push([x, z, .4]); }
+    {x:9, z:-58.5, w:26.6, s:1, shop:'만화카페 · 보드게임', sub:'COMIC CAFE', c:'#1f3a6e', h:11, st:'concrete'}
+  ]){ building({x:b.x, z:b.z, w:b.w, d:9.2, h:b.h, ry:b.s < 0 ? Math.PI/2 : -Math.PI/2, style:B && b.st || (b.s < 0 ? 'tile' : 'brick'), shop:b.shop, sub:b.sub, shopColor:b.c, lit:.2, roof:'#4a4f55'}); A.rects.push([b.s < 0 ? -14 : 4.5, b.s < 0 ? -4.5 : 14, b.z - b.w/2, b.z + b.w/2]); }
+  for(const [x, z] of [[-3.8, -6], [3.8, -14], [-3.8, -36], [3.8, -50], [-3.8, -58]]){ tree(x, z, {h:5, kind:'ginkgo', scale:.8}); if(B) B.grille(x, z); A.circles.push([x, z, .4]); }
   /* beauty store inside */
   const goods = new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshStandardMaterial({roughness:.5}), 150); let gi = 0; const m4 = new THREE.Matrix4(), col = new THREE.Color(), q = new THREE.Quaternion(), sv = V(1,1,1), pv = V(0,0,0);
-  for(const z of [-19.6, -17.2, -13.4]){ add(ubox(4.2, 1.3, .6), std('#ffffff', .5), -9.4, .65, z, LR, true); A.rects.push([-11.55, -7.25, z - .35, z + .35]); for(let i=0;i<24;i++){ pv.set(-11.3 + (i%12)*.34, 1.38 + Math.floor(i/12)*0, z + (i < 12 ? -.14 : .14)); sv.set(.12, .16 + rnd()*.1, .12); m4.compose(pv, q, sv); goods.setMatrixAt(gi, m4); goods.setColorAt(gi++, col.set(pick(['#f6c1d6', '#b9e3c6', '#ffe082', '#c5cae9', '#ffffff', '#ffccbc']))); } }
-  goods.count = gi; LR.add(goods);
+  for(const z of [-19.6, -17.2, -13.4]){ if(B) B.island(-9.4, z, Math.round(-z)); else add(ubox(4.2, 1.3, .6), std('#ffffff', .5), -9.4, .65, z, LR, true); A.rects.push([-11.55, -7.25, z - .35, z + .35]); for(let i=0;i<24;i++){ pv.set(-11.3 + (i%12)*.34, 1.38 + Math.floor(i/12)*0, z + (i < 12 ? -.14 : .14)); sv.set(.12, .16 + rnd()*.1, .12); m4.compose(pv, q, sv); goods.setMatrixAt(gi, m4); goods.setColorAt(gi++, col.set(pick(['#f6c1d6', '#b9e3c6', '#ffe082', '#c5cae9', '#ffffff', '#ffccbc']))); } }
+  goods.count = gi; if(B){ goods.dispose(); B.wallShelves(-12.36, -21.7, -10.3); } else LR.add(goods);
   face(signCanvas(256, 256, '#e53935', [['1+1', 130, '#fff', 140], ['마스크팩', 44, '#fff', 210]]), .7, .7, -9.4, 2.2, -17.2 + .31, 0);
-  add(box(1.8, 1.0, .7), std('#f3fbf4', .5), -6.4, .5, -11.2, LR, true); A.rects.push([-7.4, -5.4, -11.7, -10.7]);
+  if(B) B.till(-6.4, -11.2); else add(box(1.8, 1.0, .7), std('#f3fbf4', .5), -6.4, .5, -11.2, LR, true);
+  A.rects.push([-7.4, -5.4, -11.7, -10.7]);
   A.beautyStaff = idlePerson(-6.4, 0, -10.6, Math.PI, {top:'#2e7d5b', bottom:'#1b2230', hair:HAIRS[0], skin:SKINS[1], hairStyle:'pony', fem:true, height:1.64, lanyard:true});
   /* coin karaoke inside: booths, a change machine */
-  for(let i=0;i<3;i++){ const z = -36.6 - i * 2.9; add(box(2.2, 2.6, .1), std('#3a3350', .7), 11.2, 1.3, z - 1.3, LR, true); add(box(.08, 2.2, 2.2), GLASS_TINT, 10.1, 1.2, z); add(box(.5, .9, .6), std('#1b1b1d', .5), 12.0, .45, z, LR, true); add(plane(.5, .34), glowC(i === 1 ? '#ffd6f2' : '#8fb7ff', 1.4), 11.72, 1.3, z).rotation.y = -Math.PI/2; if(i !== 1){ const sng = idlePerson(11.0, 0, z, Math.PI/2, {pose:'wave'}); } }
+  for(let i=0;i<3;i++){ const z = -36.6 - i * 2.9; if(B) B.booth(z, i); else { add(box(2.2, 2.6, .1), std('#3a3350', .7), 11.2, 1.3, z - 1.3, LR, true); add(box(.08, 2.2, 2.2), GLASS_TINT, 10.1, 1.2, z); add(box(.5, .9, .6), std('#1b1b1d', .5), 12.0, .45, z, LR, true); add(plane(.5, .34), glowC(i === 1 ? '#ffd6f2' : '#8fb7ff', 1.4), 11.72, 1.3, z).rotation.y = -Math.PI/2; } if(i !== 1){ const sng = idlePerson(11.0, 0, z, Math.PI/2, {pose:'wave'}); } }
   A.rects.push([10.0, 12.4, -45, -41.1], [10.0, 12.4, -38.0, -35], [11.6, 12.4, -41.1, -38]);
-  add(box(.6, 1.5, .5), std('#f2c230', .4, .3), 5.2, .75, -36.0, LR, true); face(signCanvas(256, 96, '#1b1b1d', [['지폐 교환기', 40, '#f2c230', 62]]), .56, .2, 5.2, 1.3, -35.74, 0); A.rects.push([4.85, 5.55, -36.3, -35.7]);
+  if(B) B.changer(5.2, -36.0); else add(box(.6, 1.5, .5), std('#f2c230', .4, .3), 5.2, .75, -36.0, LR, true);
+  face(signCanvas(256, 96, '#1b1b1d', [['지폐 교환기', 40, '#f2c230', 62]]), .56, .2, 5.2, 1.3, -35.74, 0); A.rects.push([4.85, 5.55, -36.3, -35.7]);
   for(let i=0;i<3;i++){ glowSprite(8.5, 2.6, -37 - i*3, 1.6, pick(['#ff7ad9', '#7ab8ff', '#c9a6ff']), .5, false); }
   /* busking: a singer with a guitar, an amp, people standing around */
   A.busker = idlePerson(HD_BUSK[0], 0, HD_BUSK[1], 0, {top:'#1b1b1d', bottom:'#3b4c6b', hair:HAIRS[2], skin:SKINS[0], hairStyle:'short', fem:false, height:1.78, pose:'hold', jacket:'#5d4037'});
-  { const gtr = new THREE.Group(); add(new THREE.CylinderGeometry(.2, .2, .08, 14), std('#b9772e', .5), 0, 0, 0, gtr, true).rotation.x = Math.PI/2; add(box(.06, .5, .04), std('#3e2723', .6), 0, .34, 0, gtr); gtr.position.set(.05, .78, .22); gtr.rotation.z = -1.0; A.busker.add(gtr); }
-  add(box(.5, .5, .36), std('#1b1b1d', .6), -1.0, .25, HD_BUSK[1] - .4, LR, true); add(new THREE.CylinderGeometry(.015, .015, 1.3, 6), STEEL, .35, .65, HD_BUSK[1] + .3); add(new THREE.SphereGeometry(.045, 8, 6), DARK, .35, 1.32, HD_BUSK[1] + .3);
+  if(B){ const gtr = B.guitar(); gtr.position.set(.05, .78, .22); gtr.rotation.z = -1.0; A.busker.add(gtr); B.buskSpot(...HD_BUSK); }
+  else { const gtr = new THREE.Group(); add(new THREE.CylinderGeometry(.2, .2, .08, 14), std('#b9772e', .5), 0, 0, 0, gtr, true).rotation.x = Math.PI/2; add(box(.06, .5, .04), std('#3e2723', .6), 0, .34, 0, gtr); gtr.position.set(.05, .78, .22); gtr.rotation.z = -1.0; A.busker.add(gtr);
+  add(box(.5, .5, .36), std('#1b1b1d', .6), -1.0, .25, HD_BUSK[1] - .4, LR, true); add(new THREE.CylinderGeometry(.015, .015, 1.3, 6), STEEL, .35, .65, HD_BUSK[1] + .3); add(new THREE.SphereGeometry(.045, 8, 6), DARK, .35, 1.32, HD_BUSK[1] + .3); }
   A.crowd = []; for(let i=0;i<9;i++){ const a = -1.0 + i * .25 + (i > 4 ? .55 : 0), r = 3.3 + (i%2)*.5; const x = Math.sin(a) * r, z = HD_BUSK[1] + Math.cos(a) * r; A.crowd.push(idlePerson(x, 0, z, Math.atan2(-x, HD_BUSK[1] - z), {pose:i % 3 === 0 ? 'phone' : null})); }
   /* street snack stall */
+  if(B){ const g = new THREE.Group(); g.position.set(3.3, 0, -55.95); LR.add(g); B.cart(g, '십원빵', '3,000원', '#e86a1f', 'card'); B.coinBread(g); }
+  else {
   add(box(1.8, .95, .9), std('#c7ccd1', .3, .65), 3.3, .48, -56, LR, true); add(box(1.9, .05, 1.0), STEEL, 3.3, .98, -56);
   for(let i=0;i<5;i++) add(new THREE.CylinderGeometry(.13, .13, .05, 14), std('#d9a441', .6), 2.6 + i*.34, 1.04, -55.9, LR, true);
   for(const sx of [-.85, .85]) add(new THREE.CylinderGeometry(.025, .025, 1.5, 6), STEEL, 3.3 + sx, 1.7, -56.4);
   add(box(2.0, .06, 1.2), std('#e86a1f', .7), 3.3, 2.45, -56, LR, true);
   face(signCanvas(512, 160, '#e86a1f', [['십원빵', 90, '#fff', 92], ['3,000원 · 카드 OK', 36, '#fff3d6', 142]]), 1.8, .56, 3.3, 2.1, -55.38, 0);
+  }
   A.snackMan = idlePerson(3.3, 0, -56.8, 0, {top:'#f2f2f0', apron:'#e86a1f', bottom:'#2b2f36', hair:HAIRS[0], skin:SKINS[0], hairStyle:'short', fem:false, height:1.72, cap:'#e86a1f', pose:'cook'});
   A.rects.push([2.3, 4.3, -57.2, -55.5]);
   /* far end: exit 3 by the forest-line park */
+  if(B) B.exit(0, -71.6, 3.6, 2.8, '3', '3번 출구 · 弘大入口', 0); else {
   boxPBR(3.4, .3, 2.6, 0, 2.8, -71.4, 'concrete', 1.5, {color:'#e8ebee'}, LR, true); for(const sx of [-1.5, 1.5]) add(box(.14, 2.8, .14), STEEL, sx, 1.4, -70.3, LR, true);
   face(canvasTex(512, 128, (g)=>{ g.fillStyle = '#ffffff'; g.fillRect(0,0,512,128); lineBadge(g, 64, 64, '2', LINE_COLORS.l2, 44); g.fillStyle = '#1b2230'; g.font = `900 50px ${KO}`; g.fillText('홍대입구역', 130, 62); g.font = `700 30px ${KO}`; g.fillText('3번 출구', 132, 104); }), 3.0, .75, 0, 2.2, -70.05, 0);
+  }
   wander({x:[-3.6, 3.6], z:[-20, 4], y:0}, 8, () => ({shopping: Math.random() < .3 ? pick(['#2e7d5b', '#e9dcc4']) : null}));
   wander({x:[-3.9, -2.9], z:[-34, -22], y:0}, 2); wander({x:[2.9, 3.9], z:[-34, -22], y:0}, 2);
   wander({x:[-3.6, 3.6], z:[-68, -36], y:0}, 9, () => ({cup: Math.random() < .3}));
@@ -7045,7 +7059,7 @@ LEVELS.hongdae = {
     {id:'hd_snack', title:'十ウォンパンを買い食い', hint:'通りの右の屋台', done:()=> !!S.hd.snack},
     {id:'hd_bill', title:'千ウォン札で1曲（お札をまちがえない）', hint:'코인노래방 24', done:()=> !!S.hd.sang && !S.hd.billMiss}
   ],
-  build(){ hdBuild(this); },
+  build(){ rebuilt(5, B => hdBuild(this, B)); },
   spawn(){ S.lvl = 'G'; S.hd = {}; S.hanbok = null; return {pos:V(2.6, 0, 5.4), face:V(0,0,-1), suitcase:false, pose:'free'}; },
   ceil(x, z){ return inRoom(HD_BEAUTY, x, z) || inRoom(HD_KARA, x, z) ? 3.15 : 60; },
   objective(){
