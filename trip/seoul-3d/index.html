@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ソウル旅リハーサル</title>
 <script type="importmap">
-{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./errands.js":"./errands.js?v=dbf5cbad86","./flow.js":"./flow.js?v=f9c2bfea02","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/curves.js":"./photo/curves.js?v=febc403985","./photo/factory.js":"./photo/factory.js?v=5b6e27679b","./photo/hanok.js":"./photo/hanok.js?v=0d205ee8d8","./photo/harbor.js":"./photo/harbor.js?v=02f9888400","./photo/market.js":"./photo/market.js?v=c9bd7498b5","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/parts.js":"./photo/parts.js?v=fbc57efb60","./photo/photo.js":"./photo/photo.js?v=c6e2846fb2","./photo/port.js":"./photo/port.js?v=5283bdff83","./photo/river.js":"./photo/river.js?v=efb521eec7","./photo/summit.js":"./photo/summit.js?v=c030703801","./photo/tombs.js":"./photo/tombs.js?v=107b9c6c44","./photo/town.js":"./photo/town.js?v=746063786d","./photo/youth.js":"./photo/youth.js?v=d757f0c883","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=d853295984","./week/gyeongju.js":"./week/gyeongju.js?v=ee1de252ee","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=ccdc3752ac","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=3ff4ca7b82"}}
+{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./errands.js":"./errands.js?v=dbf5cbad86","./flow.js":"./flow.js?v=f9c2bfea02","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/curves.js":"./photo/curves.js?v=febc403985","./photo/factory.js":"./photo/factory.js?v=5b6e27679b","./photo/hanok.js":"./photo/hanok.js?v=0d205ee8d8","./photo/harbor.js":"./photo/harbor.js?v=02f9888400","./photo/market.js":"./photo/market.js?v=c9bd7498b5","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/parts.js":"./photo/parts.js?v=fbc57efb60","./photo/photo.js":"./photo/photo.js?v=b97e6f201b","./photo/port.js":"./photo/port.js?v=5283bdff83","./photo/ride.js":"./photo/ride.js?v=cded558f95","./photo/river.js":"./photo/river.js?v=efb521eec7","./photo/summit.js":"./photo/summit.js?v=c030703801","./photo/tombs.js":"./photo/tombs.js?v=107b9c6c44","./photo/town.js":"./photo/town.js?v=746063786d","./photo/youth.js":"./photo/youth.js?v=d757f0c883","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=84d2aef7df","./week/gyeongju.js":"./week/gyeongju.js?v=ee1de252ee","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=15a5956259","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=ea99dcdbbd"}}
 </script>
 <!-- asked for at once instead of one after another as each file names the next -->
 <link rel="modulepreload" href="./three-0.165.0/three.module.min.js" crossorigin>
@@ -506,6 +506,7 @@ import {curvesKit} from './photo/curves.js';
 import {marketKit} from './photo/market.js';
 import {tombsKit} from './photo/tombs.js';
 import {portKit} from './photo/port.js';
+import {rideKit} from './photo/ride.js';
 import {lightFile, nextTier, photoShelf, startTier, SURFACES, surfaceFiles, TIERS} from './flow.js';
 import {Water} from 'three/addons/objects/Water.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -526,7 +527,7 @@ const GUIDE = new URLSearchParams(location.search).get('map') === '1';
 const FLOW = new URLSearchParams(location.search).get('flow') === '1';
 /* ?hd=1 (flag tripDetail): surfaces of their own for each neighbourhood, twice as fine from 中＋ up; needs ?flow=1 and ?real=1 */
 const DETAIL = FLOW && REAL && new URLSearchParams(location.search).get('hd') === '1';
-/* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台, 3 and 麗水, 4 and 南山, 5 and 弘大, 6 and 聖水, 7 and 北村〜益善洞, 8 and 漢江公園, 9 and 東大門, 10 and 広蔵市場, 11 and 慶州と月池, 12 and チャガルチと甘川. FRONT is the kit while such a place is being built */
+/* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台, 3 and 麗水, 4 and 南山, 5 and 弘大, 6 and 聖水, 7 and 北村〜益善洞, 8 and 漢江公園, 9 and 東大門, 10 and 広蔵市場, 11 and 慶州と月池, 12 and チャガルチと甘川, 13 and のりものの中. FRONT is the kit while such a place is being built */
 const TOWN_STEP = DETAIL ? Number(new URLSearchParams(location.search).get('town')) || 0 : 0;
 let FRONT = null, FRONT_N = 0;
 /* two places may name a part alike (a road, a station): each gets the kit as it was when that place was made, never a later one */
@@ -748,7 +749,7 @@ function setEnv(k){
   ENV_KEY = k; ENV = ENVS[k];
   scene.environment = ENV.envFrom ? bakeEnv(ENV.envFrom, ENVS[ENV.envFrom]) : bakeEnv(k, ENV);
   scene.environmentIntensity = ENV.envI;
-  if(REAL) realLight(k, ENV, pmrem, tex => { if(ENV_KEY === k) scene.environment = tex; });
+  if(REAL) realLight(k, ENV, pmrem, tex => { if(ENV_KEY === k) scene.environment = tex; }, TOWN_STEP >= 13);
   if(ENV.type === 'sky'){
     setSkyUniforms(sky, ENV.sky);
     if(NATURE) sky.material.uniforms.uCloud.value = QS.key === 'low' ? 0 : ENV.sky.cloud ?? .5, sky.material.uniforms.uDeep.value = clamp((ENV.sky.elev - 12) / 18, 0, 1); sky.visible = true; scene.background = null;
@@ -1609,6 +1610,7 @@ towns(9, () => curvesKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, per
 towns(10, () => marketKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, GLASS_TINT, building, glowSprite, tree, batch:TOWN.batch, root:() => LR}));
 towns(11, () => tombsKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, GLASS_TINT, tree, hanokRoof:(...a) => hanokRoof(...a), batch:TOWN.batch, root:() => LR}));
 towns(12, () => portKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, GLASS_TINT, batch:TOWN.batch, root:() => LR}));
+towns(13, () => rideKit({THREE, add, box, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, BLACK, CHROME, GLASS, DARKGLASS, batch:TOWN.batch, root:() => LR}));
 function PBR_lazy(color){ return new THREE.MeshStandardMaterial({color, roughness:.95}); }
 keepMats.add(FOLIAGE); keepMats.add(BARK);
 /* a cut-out plant material: both sides keep the normal they were given (three.js turns the back side's normal over,
@@ -3711,7 +3713,8 @@ function lcdDraw(t, R, cur, next, mode){
   t.needsUpdate = true;
 }
 /* ---------- train interior ---------- */
-function buildTrainCar(T, R){
+/* B = the parts of photo/ride.js when the vehicles are rebuilt; seats, doors and stops stay where they are */
+function buildTrainCar(T, R, B){
   const W = 1.48, H = 2.3, LEN = 11.7;
   T.doorZ = R.seats === 'reserved' ? [-10.6, 10.6] : [-7.5, 0, 7.5];
   T.doors = []; T.lcds = []; T.seatRects = []; T.seatSpots = [];
@@ -3719,11 +3722,11 @@ function buildTrainCar(T, R){
   const ceilG = new THREE.CylinderGeometry(2.4, 2.4, 23.4, 24, 1, true, -.62, 1.24); const cm = std('#f0f2f4', .55);
   const ce = add(ceilG, new THREE.MeshStandardMaterial({color:'#f0f2f4', roughness:.55, side:THREE.BackSide}), 0, H - 2.4 + .25, 0); ce.rotation.x = Math.PI/2; ce.rotation.y = Math.PI; ce.userData.ceiling = true; ce.castShadow = true; ce.userData.keep = true;
   const roof = add(box(3.2, .12, 23.6), std('#d9dde1', .6, .3), 0, H + .32, 0); roof.castShadow = true; roof.userData.ceiling = true;
-  for(const x of [-.55, .55]) add(box(.22, .03, 22.6), glowC('#f6f8ff', 1.8), x, H + .16, 0);
+  for(const x of [-.55, .55]) add(box(.22, .03, 22.6), glowC('#f6f8ff', B ? 1.3 : 1.8), x, H + .16, 0); if(B) B.train(T, R, W, H, LEN);
   const wallM = std(R.seats === 'reserved' ? '#ece6dd' : '#e7eaee', .5);
   const accentM = std(R.color, .45);
   for(const s of [-1, 1]){
-    const segs = []; let z0 = -LEN; for(const dz of T.doorZ){ segs.push([z0, dz - .72]); z0 = dz + .72; } segs.push([z0, LEN]);
+    const segs = []; let z0 = -LEN; if(!B) for(const dz of T.doorZ){ segs.push([z0, dz - .72]); z0 = dz + .72; } if(!B) segs.push([z0, LEN]);
     for(const [a, b] of segs){ const len = b - a; if(len < .3) continue; const zc = (a+b)/2;
       add(box(.08, .92, len), wallM, s*W, .46, zc, LR, true);
       add(box(.08, .52, len), wallM, s*W, H - .26, zc, LR, true);
@@ -3749,7 +3752,7 @@ function buildTrainCar(T, R){
       add(box(.06, .36, .68), BLACK, s*(W - .05), H - .16, dz);
     }
   }
-  for(const s of [-1, 1]){ add(box(2.96, H, .1), wallM, 0, H/2, s*(LEN + .05), LR, true); add(box(.9, 1.9, .02), DARKGLASS, 0, 1.0, s*(LEN - .01)); }
+  if(!B) for(const s of [-1, 1]){ add(box(2.96, H, .1), wallM, 0, H/2, s*(LEN + .05), LR, true); add(box(.9, 1.9, .02), DARKGLASS, 0, 1.0, s*(LEN - .01)); }
   const routeT = canvasTex(2048, 96, (g,w,h)=>{
     g.fillStyle = '#ffffff'; g.fillRect(0,0,w,h); const all = [R.start, ...R.stops], step = (w - 120) / Math.max(1, all.length - 1);
     g.fillStyle = R.color; g.fillRect(60, 40, w - 120, 10);
@@ -3760,17 +3763,17 @@ function buildTrainCar(T, R){
   for(const s of [-1, 1]) face(adT, 2.2, .52, s*(W - .05), 2.04, -s*5.6, -s*Math.PI/2, null, null, false);
   for(const x of [-.74, .74]){
     add(new THREE.CylinderGeometry(.018, .018, 22.6, 8), CHROME, x, 1.9, 0).rotation.x = Math.PI/2;
-    for(let z=-10.8; z<=10.8; z+=.55){ add(box(.016, .2, .016), std('#dfe3e6', .5), x, 1.79, z); add(new THREE.TorusGeometry(.06, .012, 6, 14), std(R.color, .5), x, 1.63, z); }
+    if(!B) for(let z=-10.8; z<=10.8; z+=.55){ add(box(.016, .2, .016), std('#dfe3e6', .5), x, 1.79, z); add(new THREE.TorusGeometry(.06, .012, 6, 14), std(R.color, .5), x, 1.63, z); }
   }
   const seatColor = R.seats === 'reserved' ? '#3b4f7a' : (R.chapter === 4 ? '#3b6fb6' : '#2f5e9e');
-  T.occupied = new Set(); T.seatList = [];
+  T.occupied = new Set(); T.seatList = []; const kit = [];
   const fabric = c => PBR('fabric', .4, {color:c});
   const addSeat = (x, z, ry, kind, id) => {
     const col = kind === 'priority' ? '#d97c2b' : kind === 'pink' ? '#f08bb4' : seatColor;
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; LR.add(g);
-    add(ubox(.46, .1, .46), fabric(col), 0, .44, 0, g, true);
-    add(ubox(.46, .52, .1), fabric(col), 0, .75, -.2, g, true);
-    if(R.seats !== 'reserved') add(box(.46, .4, .4), wallM, 0, .2, -.02, g);
+    if(B) kit.push([x, z, ry + Math.PI, col]); else{ add(ubox(.46, .1, .46), fabric(col), 0, .44, 0, g, true);
+    add(ubox(.46, .52, .1), fabric(col), 0, .75, -.2, g, true); }
+    if(B); else if(R.seats !== 'reserved') add(box(.46, .4, .4), wallM, 0, .2, -.02, g);
     else { add(box(.46, .1, .14), std('#f4f1ea', .7), 0, 1.02, -.21, g); add(box(.05, .45, .4), DARK, .23, .22, 0, g); add(box(.42, .02, .3), std('#2b2f36', .5), 0, .78, .25, g); }
     if(kind === 'pink'){ const mk = canvasTex(256, 128, (c)=>{ c.fillStyle = '#f08bb4'; c.fillRect(0,0,256,128); c.fillStyle = '#fff'; c.font = `900 34px ${KO}`; c.fillText('임산부 배려석', 16, 56); c.font = `800 26px ${JA}`; c.fillText('妊婦配慮席', 16, 104); }); face(mk, .4, .2, 0, .86, -.144, 0, g, null, false); }
     if(kind === 'priority'){ const mk = canvasTex(256, 96, (c)=>{ c.fillStyle = '#d97c2b'; c.fillRect(0,0,256,96); c.fillStyle = '#fff'; c.font = `900 40px ${KO}`; c.fillText('노약자석', 30, 62); }); face(mk, .36, .13, 0, .9, -.144, 0, g, null, false); }
@@ -3785,7 +3788,7 @@ function buildTrainCar(T, R){
       const lt = canvasTex(256, 64, (g)=>{ g.fillStyle = '#1b2230'; g.fillRect(0,0,256,64); g.fillStyle = '#fff'; g.font = `800 34px ${KO}`; g.fillText(`${r}  A B │ C D`, 18, 44); });
       for(const s of [-1, 1]) face(lt, .5, .12, s*.95, 2.06, z + .25, Math.PI);
     }
-    for(const s of [-1, 1]) add(box(.5, .06, 21), std('#d4d8dc', .4, .5), s*1.15, 1.95, 0);
+    if(B) B.seats(kit, {cloth:'#f4f1ea', shell:'#3a4454', tray:'#c9ced3', arms:'#2b2f36', net:'#23272e', leg:true}); else for(const s of [-1, 1]) add(box(.5, .06, 21), std('#d4d8dc', .4, .5), s*1.15, 1.95, 0);
     T.seatSpots = T.rows.map((z, i) => ({x:0, z:z + .55, r:.5, label:`${i+1}列の席に座る`, sub:`${i+1} A·B·C·D`, run:()=> openSeatPicker(T, i+1)}));
     for(const id of ['2A','3D','4B','5C','6A','7A','7D','8B','9C','10A','11D','12B','13C','14A','15D','16B','17C']){ const st = T.seatList.find(s => s.id === id); if(!st) continue; const p = idlePerson(st.x, 0, st.z + .05, Math.PI, {district:'commute'}); p.userData.pose = rnd() < .5 ? 'sitPhone' : 'sit'; T.occupied.add(id); }
   }else{
@@ -3798,6 +3801,7 @@ function buildTrainCar(T, R){
       add(box(.04, .7, .5), std('#cfd5da', .2, .8), s*1.18, .75, a - .05); add(box(.04, .7, .5), std('#cfd5da', .2, .8), s*1.18, .75, b + .05);
     }
     for(const z of [-3.75, 3.75]) add(new THREE.CylinderGeometry(.02, .02, H, 8), CHROME, 0, H/2, z);
+    if(B) B.seats(kit, {kind:'bench', w:.44, shell:'#d3d8dc'});
     const free = T.seatList.filter(s => s.kind === 'normal');
     free.sort(() => Math.random() - .5).slice(0, Math.floor(free.length * (R.crowd || .55))).forEach(st => { const p = idlePerson(st.x * .96, 0, st.z, st.ry, {district:'commute'}); p.userData.pose = pick(['sit','sitPhone','sitPhone']); T.occupied.add(st.id); });
     T.seatSpots = T.seatList.filter(s => !T.occupied.has(s.id)).map(st => ({x:st.x > 0 ? .62 : -.62, z:st.z, r:.42, label:'席に座る', sub: st.kind === 'priority' ? '노약자석' : st.kind === 'pink' ? '분홍색 좌석' : '좌석', run:()=> sitDown(T, st)}));
@@ -3857,7 +3861,7 @@ function trainLevel(id){
     quests: id === 'arexExpress' ? [{id:'tr_7c', title:'指定席 7C に座る', hint:'通路上の列番号を見る', done:()=> !!S.ride7C}]
       : id === 'line4' ? [{id:'l4_stand', title:'ピンクと優先席を空けておく', hint:'普通の席か、立って乗る', done:()=> LEVEL.doneClean}, {id:'l4_give', title:'お年寄りに席を譲る', hint:'優先席に座っていると…', done:()=> !!S.gaveSeat}]
       : [{id:'tr_sea', title:'永宗大橋から海を見る', hint:'窓の外に注目', done:()=> !!S.sawSea}, {id:'tr_announce', title:'4か国語の車内放送を聞く', hint:'停車前の放送', done:()=> !!S.heard4}],
-    build(){ this.T = {}; buildTrainCar(this.T, R); makeConveyor(this.T, R); this.T.backdrop = R.env === 'ride' ? backdrop('sea') : null;
+    build(){ this.T = {}; rebuilt(13, B => buildTrainCar(this.T, R, B)); makeConveyor(this.T, R); this.T.backdrop = R.env === 'ride' ? backdrop('sea') : null;
       const T = this.T; T.phase = 'depart'; T.timer = 2.5; T.idx = -1; T.stn = R.start; T.target = R.target; T.doorOpen = 0; T.side = 1; T.missed = false; T.done = false; T.segIdx = 0; this.doneClean = false;
       for(const t of T.lcds) lcdDraw(t, R, R.start, R.stops[0], 'next'); },
     spawn(){ S.lvl = 'G'; this.seated = false; return {pos:V(0, 0, -6.2), face:V(0,0,1)}; },
@@ -3952,26 +3956,29 @@ LEVELS.line4 = trainLevel('line4');
 const BUS_R = {name:'リムジンバス', groundY:-1.35, types:['highway','bridgeRoad','street','busstop'],
   segments:[['highway','highway','highway','bridgeRoad','bridgeRoad','bridgeRoad','highway','highway','street'], 'street', 'street', 'street'],
   stops:['마포역','공덕역','충정로역','명동역'], target:'명동역'};
-function buildBus(T){
+function buildBus(T, B){
   const W = 1.25, H = 2.0, LEN = 5.8;
   floorPBR(2.5, 11.6, 0, 0, 0, 'rubber', .6, {color:'#5a5f66'});
   add(box(.5, .02, 11.4), std('#9b2f2f', .8), 0, .012, 0);
-  const ce = add(box(2.6, .1, 11.8), std('#e9e6df', .6), 0, H + .25, 0); ce.userData.ceiling = true; ce.castShadow = true;
+  if(B) B.coach(W, H, {wall:'#dcd8d0', curtain:'#6f7f98', pitch:1.05});
+  const ce = add(box(2.6, .1, 11.8), B ? B.pale('#e9e6df') : std('#e9e6df', .6), 0, H + .25, 0); ce.userData.ceiling = true; ce.castShadow = true;
   for(const s of [-1, 1]){
-    add(box(.06, .75, 11.6), std('#dcd8d0', .6), s*W, .37, 0, LR, true);
-    add(box(.06, .3, 11.6), std('#dcd8d0', .6), s*W, H + .05, 0, LR, true);
+    if(!B){ add(box(.06, .75, 11.6), std('#dcd8d0', .6), s*W, .37, 0, LR, true);
+    add(box(.06, .3, 11.6), std('#dcd8d0', .6), s*W, H + .05, 0, LR, true); }
     const gl = add(plane(11.4, 1.1), GLASS, s*(W - .01), 1.3, 0); gl.rotation.y = -s*Math.PI/2;
+    if(B) continue;
     for(let z=-5.6; z<=5.6; z+=1.4) add(box(.08, 1.1, .1), std('#2b2f36', .4, .4), s*W, 1.3, z, LR, true);
     add(box(.5, .12, 11), std('#cfcabf', .6), s*(W - .28), H - .08, 0, LR, true);
     for(let z=-4.4; z<=4.6; z+=.9){ add(box(.1, .02, .1), glowC('#fff3dc', 1.5), s*.6, H - .15, z); }
   }
-  add(box(2.5, .9, .1), std('#2b2f36', .5), 0, .45, 5.85, LR, true); add(box(2.5, 1.4, .08), DARKGLASS, 0, 1.6, 5.85);
-  add(box(2.5, .4, 1.2), std('#2b2f36', .5), 0, .9, -6.5, LR, true); add(plane(2.5, 1.5), GLASS, 0, 1.5, -7.0);
-  const wheel = add(new THREE.TorusGeometry(.22, .04, 8, 24), BLACK, -.6, 1.15, -5.8); wheel.rotation.x = -1.0;
+  if(!B){ add(box(2.5, .9, .1), std('#2b2f36', .5), 0, .45, 5.85, LR, true); add(box(2.5, 1.4, .08), DARKGLASS, 0, 1.6, 5.85);
+  add(box(2.5, .4, 1.2), std('#2b2f36', .5), 0, .9, -6.5, LR, true); } add(plane(2.5, 1.5), GLASS, 0, 1.5, -7.0);
+  if(!B) add(new THREE.TorusGeometry(.22, .04, 8, 24), BLACK, -.6, 1.15, -5.8).rotation.x = -1.0;
   T.led = canvasTex(512, 96, ()=>{}); const ledF = add(plane(1.4, .26), new THREE.MeshBasicMaterial({map:T.led}), 0, H - .1, -5.2); ledF.material.color.setScalar(1.5); add(box(1.5, .32, .06), BLACK, 0, H - .1, -5.24);
   const fab = PBR('fabric', .35, {color:'#33507f'});
   T.seats = [];
-  for(let r=0; r<9; r++){ const z = -4.2 + r*1.05; for(const x of [-.95, -.5, .5, .95]){ const g = new THREE.Group(); g.position.set(x, 0, z); LR.add(g); add(ubox(.42, .14, .46), fab, 0, .48, 0, g, true); const bk = add(ubox(.42, .7, .12), fab, 0, .88, .22, g, true); bk.rotation.x = .12; add(box(.42, .18, .04), std('#f4f1ea', .8), 0, 1.15, .27, g); T.seats.push({x, z}); } add(new THREE.CylinderGeometry(.02, .02, .3, 8), CHROME, -.28, 1.1, z + .25); add(new THREE.SphereGeometry(.04, 10, 8), glowC('#ff3b30', 1.2), -.28, 1.27, z + .25); }
+  for(let r=0; r<9; r++){ const z = -4.2 + r*1.05; for(const x of [-.95, -.5, .5, .95]){ if(B){ T.seats.push({x, z}); continue; } const g = new THREE.Group(); g.position.set(x, 0, z); LR.add(g); add(ubox(.42, .14, .46), fab, 0, .48, 0, g, true); const bk = add(ubox(.42, .7, .12), fab, 0, .88, .22, g, true); bk.rotation.x = .12; add(box(.42, .18, .04), std('#f4f1ea', .8), 0, 1.15, .27, g); T.seats.push({x, z}); } add(new THREE.CylinderGeometry(.02, .02, .3, 8), CHROME, -.28, 1.1, z + .25); add(new THREE.SphereGeometry(.04, 10, 8), glowC('#ff3b30', 1.2), -.28, 1.27, z + .25); }
+  if(B) B.seats(T.seats.map(p => [p.x, p.z, 0, '#4a6aa0']), {w:.43, cloth:'#f4f1ea', shell:'#2c3442', arms:'#23272e', net:'#1d2129', leg:true});
   T.seatRects = [[-1.25, -.28, -4.6, 5.0], [.28, 1.25, -4.6, 5.0]];
   T.mySeat = {x:-.5, z:-1.05};
   const occ = [[-.95,-4.2],[.5,-4.2],[.95,-3.15],[-.95,-2.1],[.5,-1.05],[.95,0],[-.95,1.05],[-.5,2.1],[.5,3.15],[.95,4.2],[-.95,5.25]];
@@ -3983,7 +3990,7 @@ LEVELS.bus = {
   name:'リムジンバス 6015', env:'ride', amb:'bus', closeCam:2.4, camDist:2.6, camPitch:.15,
   intro:{eyebrow:'空港リムジンバス 6015', title:'「명동역」の案内で降車ボタンを押そう', text:'座ったままでOK、明洞までは約1分。やることは2つだけ。①「명동역」の案内が流れたら、右下に出る「降車ボタンを押す（하차벨）」を押す（ほかの駅ではボタンは出ません）。②バスが止まったら、運転手さんに荷物札（짐표）を見せてスーツケースを受け取る。', goal:'명동역で降りて、荷物を受け取る'},
   quests:[{id:'bus_tag', title:'荷物札をもらう', hint:'乗車時に運転手から', done:()=> !!S.bus.tag}, {id:'bus_bell', title:'1回で降車ボタンを押せた', hint:'명동の案内のあとで', done:()=> !!S.bus.bellOK}],
-  build(){ BUS_R.stops = ['마포역','공덕역','충정로역','명동역']; const T = this.T = {doorZ:[0]}; buildBus(T); makeConveyor(T, BUS_R); T.backdrop = backdrop('sea'); T.phase = 'run'; T.v = 22; T.idx = 0; T.segIdx = 0; T.timer = 12; T.bell = false; T.done = false; T.stopped = false; drawBusLED(T, '공항리무진 6015', '명동 · 충정로 · 공덕 · 마포'); },
+  build(){ BUS_R.stops = ['마포역','공덕역','충정로역','명동역']; const T = this.T = {doorZ:[0]}; rebuilt(13, B => buildBus(T, B)); makeConveyor(T, BUS_R); T.backdrop = backdrop('sea'); T.phase = 'run'; T.v = 22; T.idx = 0; T.segIdx = 0; T.timer = 12; T.bell = false; T.done = false; T.stopped = false; drawBusLED(T, '공항리무진 6015', '명동 · 충정로 · 공덕 · 마포'); },
   spawn(){ S.lvl = 'G'; this.seated = true; return {pos:V(-.5, 0, -1.08), face:V(0,0,-1), pose:'sit', suitcase:false}; },
   ceil(){ return 2.2; }, floorY(){ return 0; },
   bounds(){ return [-1.15, 1.15, -5.2, 5.4]; }, rects:[], dynRects(){ return this.seated ? [] : this.T.seatRects; },
@@ -4073,18 +4080,19 @@ DLG.busArrive = {who:'リムジンバスの運転手', look:[-.6,-5.6], start:()
 /* ---------- taxi ---------- */
 const TAXI_R = {name:'タクシー', groundY:-.42, types:['highway','bridgeRoad','street'],
   segments:[['highway','highway','bridgeRoad','bridgeRoad','bridgeRoad','highway','highway','highway','street']], stops:['명동'], target:'명동'};
-function buildTaxi(T){
+function buildTaxi(T, B){
   floorPBR(1.7, 3.6, 0, 0, 0, 'rubber', .5, {color:'#2f3134'});
   const shell = std('#2a2c30', .55), trim = std('#c9c5bd', .6);
-  add(box(1.7, .06, 3.4), std('#cfcac0', .7), 0, 1.2, 0, LR, true).userData.ceiling = true;
-  for(const s of [-1, 1]){ add(box(.06, .5, 3.4), trim, s*.85, .5, 0, LR, true); const gl = add(plane(2.6, .5), GLASS, s*.84, 1.0, 0); gl.rotation.y = -s*Math.PI/2; add(box(.08, .55, .1), shell, s*.84, .98, -.1); }
+  if(B){ B.sedan(); B.seats([[-.4, -.55, 0, '#4a4c52'], [.4, -.55, 0, '#4a4c52']], {w:.5, shell:'#24262a', net:'#1b1d20'}); B.seats([[-.5, .75, 0, '#4a4c52'], [0, .75, 0, '#4a4c52'], [.5, .75, 0, '#4a4c52']], {w:.49, kind:'bench', shell:'#24262a'}); }
+  if(!B) add(box(1.7, .06, 3.4), std('#cfcac0', .7), 0, 1.2, 0, LR, true).userData.ceiling = true;
+  for(const s of [-1, 1]){ if(!B) add(box(.06, .5, 3.4), trim, s*.85, .5, 0, LR, true); if(B) continue; const gl = add(plane(2.6, .5), GLASS, s*.84, 1.0, 0); gl.rotation.y = -s*Math.PI/2; add(box(.08, .55, .1), shell, s*.84, .98, -.1); }
   const ws = add(plane(1.7, .7), GLASS, 0, 1.0, -1.65); ws.rotation.x = -.5;
   add(plane(1.6, .4), GLASS, 0, 1.0, 1.7).rotation.y = Math.PI;
-  add(box(1.7, .45, .6), shell, 0, .72, -1.5, LR, true);
-  add(new THREE.TorusGeometry(.18, .025, 8, 24), BLACK, -.38, .92, -1.2).rotation.x = -1.1;
+  if(!B) add(box(1.7, .45, .6), shell, 0, .72, -1.5, LR, true);
+  if(!B) add(new THREE.TorusGeometry(.18, .025, 8, 24), BLACK, -.38, .92, -1.2).rotation.x = -1.1;
   const fab = std('#3a3c40', .9);
-  for(const x of [-.4, .4]){ add(box(.5, .14, .5), fab, x, .38, -.55, LR, true); add(box(.5, .6, .12), fab, x, .72, -.3, LR, true); add(box(.3, .16, .08), fab, x, 1.1, -.3); }
-  add(box(1.5, .14, .5), fab, 0, .38, .75, LR, true); add(box(1.5, .6, .14), fab, 0, .72, 1.02, LR, true);
+  if(!B) for(const x of [-.4, .4]){ add(box(.5, .14, .5), fab, x, .38, -.55, LR, true); add(box(.5, .6, .12), fab, x, .72, -.3, LR, true); add(box(.3, .16, .08), fab, x, 1.1, -.3); }
+  if(!B) add(box(1.5, .14, .5), fab, 0, .38, .75, LR, true); if(!B) add(box(1.5, .6, .14), fab, 0, .72, 1.02, LR, true);
   T.meter = canvasTex(256, 96, ()=>{}); const mf = add(plane(.22, .08), new THREE.MeshBasicMaterial({map:T.meter}), .05, .98, -1.22); mf.material.color.setScalar(1.6); mf.rotation.x = -.3;
   const nav = canvasTex(256, 160, (g)=>{ g.fillStyle = '#1d2632'; g.fillRect(0,0,256,160); g.strokeStyle = '#3a7bd5'; g.lineWidth = 8; g.beginPath(); g.moveTo(30,150); g.lineTo(120,80); g.lineTo(200,40); g.stroke(); g.fillStyle = '#fff'; g.font = `700 22px ${KO}`; g.fillText('명동역 6번 출구', 70, 30); });
   const nf = add(plane(.26, .16), new THREE.MeshBasicMaterial({map:nav}), 0, 1.0, -1.25); nf.rotation.x = -.35; nf.material.color.setScalar(1.3);
@@ -4093,12 +4101,12 @@ function buildTaxi(T){
 }
 function drawMeter(T){ const c = T.meter.image, g = c.getContext('2d'); g.fillStyle = '#080808'; g.fillRect(0,0,256,96); g.fillStyle = '#ff4a3a'; g.font = `800 56px ui-monospace,monospace`; g.textAlign = 'right'; g.fillText(Math.round(T.fare).toLocaleString('en-US'), 240, 70); g.textAlign = 'left'; T.meter.needsUpdate = true; }
 LEVELS.taxi = {
-  name:'タクシー', env:'ride', amb:'car', closeCam:1.6, camDist:1.8, camPitch:.12,
+  name:'タクシー', env:'ride', amb:'car', closeCam:TOWN_STEP >= 13 ? .5 : 1.6, camDist:TOWN_STEP >= 13 ? .5 : 1.8, camPitch:TOWN_STEP >= 13 ? .04 : .12, farCam:TOWN_STEP >= 13 ? .6 : 0,   // rebuilt: seen from the back seat, not from behind the car
   intro:{eyebrow:'空港タクシー', title:'行き先を伝えて、ベルトを締めよう', text:'タクシーでは行き先を「駅名＋出口番号」で伝えると確実。韓国は後部座席もシートベルト義務です。メーターの料金に高速道路の通行料が加わります。支払いはカードでOK。', goal:'명동역 6번 출구に着いて支払う'},
   quests:[{id:'tx_belt', title:'シートベルトをすぐ締める', hint:'乗ってすぐに', done:()=> !!S.tx.beltQuick}, {id:'tx_receipt', title:'領収書をもらう', hint:'支払いのときに', done:()=> !!S.tx.receipt}],
-  build(){ const T = this.T = {doorZ:[0]}; buildTaxi(T); makeConveyor(T, TAXI_R); T.backdrop = backdrop('sea'); T.phase = 'wait'; T.v = 0; T.fare = 4800; T.t = 0; T.segIdx = 0; T.belt = false; T.done = false; drawMeter(T); },
-  spawn(){ S.lvl = 'G'; this.seated = true; return {pos:V(.4, 0, .72), face:V(0,0,-1), pose:'sit', suitcase:false}; },
-  ceil(){ return 1.15; }, floorY(){ return 0; },
+  build(){ const T = this.T = {doorZ:[0]}; rebuilt(13, B => buildTaxi(T, B)); makeConveyor(T, TAXI_R); T.backdrop = backdrop('sea'); T.phase = 'wait'; T.v = 0; T.fare = 4800; T.t = 0; T.segIdx = 0; T.belt = false; T.done = false; drawMeter(T); },
+  spawn(){ S.lvl = 'G'; this.seated = true; return {pos:V(.4, 0, .72), face:V(0,0,-1), pose:'sit', suitcase:false, yaw:TOWN_STEP >= 13 ? .3 : 0}; },
+  ceil(){ return TOWN_STEP >= 13 ? 1.52 : 1.15; }, floorY(){ return 0; },
   bounds(){ return [.3, .5, .6, .8]; }, rects:[],
   standUp(){},
   canSkip(){ const T = this.T; return T && T.phase === 'drive' && T.t < T.dur - 6; },
@@ -9000,12 +9008,13 @@ canvas.addEventListener('pointermove', e => {
     else cam.pitch = clamp(cam.pitch + dy * .005, -.12, 1.38);
   }else if(pointers.size === 2){
     const [a,b] = [...pointers.values()]; const d = Math.hypot(a.x-b.x, a.y-b.y);
-    if(pinch0) cam.distT = clamp(cam.distT * pinch0 / d, 1.4, 22); pinch0 = d;
+    if(pinch0) cam.distT = zoomTo(cam.distT * pinch0 / d); pinch0 = d;
   }
 });
 const endPtr = e => { pointers.delete(e.pointerId); pinch0 = 0; };
 canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
-canvas.addEventListener('wheel', e => { e.preventDefault(); cam.distT = clamp(cam.distT * Math.exp(e.deltaY * .0012), 1.4, 22); }, {passive:false});
+const zoomTo = d => LEVEL?.farCam ? Math.min(d, LEVEL.farCam) : clamp(d, 1.4, 22);   // farCam: a place too small to step back in
+canvas.addEventListener('wheel', e => { e.preventDefault(); cam.distT = zoomTo(cam.distT * Math.exp(e.deltaY * .0012)); }, {passive:false});
 
 /* ---------- joystick + keyboard ---------- */
 const input = {x:0, y:0}, keys = new Set();
@@ -9408,7 +9417,7 @@ function goLevel(id, resumed, noSave, shown){
     const sp = LEVEL.spawn();
     player.position.copy(sp.pos); facing.copy(sp.face); wantFace.copy(sp.face); buddyPlace(); if(BUDDY.el) BUDDY.el.hidden = true;
     player.userData.pose = sp.pose || 'pull'; suitcase.visible = sp.suitcase !== false; showCup(false);
-    cam.yaw = Math.atan2(-sp.face.x, -sp.face.z); cam.pitch = LEVEL.camPitch ?? .3; cam.distT = cam.dist = LEVEL.camDist ?? 6; cam.distSaved = null; cam.yawT = null;
+    cam.yaw = Math.atan2(-sp.face.x, -sp.face.z) + (sp.yaw || 0); cam.pitch = LEVEL.camPitch ?? .3; cam.distT = cam.dist = LEVEL.camDist ?? 6; cam.distSaved = null; cam.yawT = null;
     cam.mode = LEVEL.introCam ? 'intro' : (cam.saved || 'third'); cam.introT = 0;
     camera.position.copy(player.position).add(V(Math.sin(cam.yaw)*5, 3, Math.cos(cam.yaw)*5));
     if(LEVEL.introCam){ camera.position.copy(LEVEL.introCam.pos); camLook.copy(LEVEL.introCam.look); }

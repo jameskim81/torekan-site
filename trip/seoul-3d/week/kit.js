@@ -102,27 +102,30 @@ export function makeKit(K){
 
   /* inside: 2 + 2 seats, luggage racks, wide windows. Rows 1–14, A is the window on the left (x < 0), D on the right */
   W.rowZ = r => -9.3 + (r - 1)*1.36;
-  W.ktxCar = (T, o) => {
+  W.ktxCar = (T, o) => K.rebuilt(13, B => ktxCar(T, o, B));
+  const ktxCar = (T, o, B) => {   // B: the parts of photo/ride.js, or null
     const HW = 1.48, H = 2.3, LEN = 11.7;
     T.doorZ = [-10.6, 10.6];
     floorPBR(2.96, 23.4, 0, 0, 0, 'fabric', .8, {color:'#5b6473'}); add(box(.62, .012, 23), PBR('fabric', .6, {color:'#5d7096'}), 0, .008, 0);
     const wall = std('#ebe7df', .5), trim = std('#c9b48e', .5), ce = add(new THREE.CylinderGeometry(2.6, 2.6, 23.4, 28, 1, true, -.6, 1.2), new THREE.MeshStandardMaterial({color:'#f5f4f0', roughness:.55, side:THREE.BackSide}), 0, H - 2.35, 0);
     ce.rotation.set(Math.PI/2, Math.PI, 0); ce.userData.ceiling = true; ce.userData.keep = true; add(box(3.2, .1, 23.6), std('#d9dde1', .6, .3), 0, H + .32, 0).userData.ceiling = true;
+    if(B) B.ktx(W.rowZ, HW, H, LEN);
     for(const s of [-1, 1]){
-      add(box(.08, .86, 23.4), wall, s*HW, .43, 0, K.LR, true); add(box(.08, .5, 23.4), wall, s*HW, H - .25, 0, K.LR, true); add(box(.1, .05, 23.4), trim, s*(HW - .01), .88, 0);
+      if(!B){ add(box(.08, .86, 23.4), wall, s*HW, .43, 0, K.LR, true); add(box(.08, .5, 23.4), wall, s*HW, H - .25, 0, K.LR, true); add(box(.1, .05, 23.4), trim, s*(HW - .01), .88, 0); }
       const gl = add(plane(23, .96), GLASS, s*(HW - .02), 1.35, 0); gl.rotation.y = -s*Math.PI/2;
-      for(let r=1;r<=15;r+=2){ add(box(.1, .98, .3), wall, s*HW, 1.36, W.rowZ(r) - .5, K.LR, true); add(box(.03, .24, 2.35), std('#d8d2c2', .8), s*(HW - .05), 1.72, W.rowZ(r) + .85); }
-      add(box(.42, .03, 21), GLASS_TINT, s*1.24, 1.98, 0); add(box(.03, .06, 21), CHROME, s*1.03, 1.99, 0); add(box(.12, .02, 21), glowC('#fff6e2', 1.5), s*1.3, 1.94, 0);
+      if(!B) for(let r=1;r<=15;r+=2){ add(box(.1, .98, .3), wall, s*HW, 1.36, W.rowZ(r) - .5, K.LR, true); add(box(.03, .24, 2.35), std('#d8d2c2', .8), s*(HW - .05), 1.72, W.rowZ(r) + .85); }
+      if(!B){ add(box(.42, .03, 21), GLASS_TINT, s*1.24, 1.98, 0); add(box(.03, .06, 21), CHROME, s*1.03, 1.99, 0); add(box(.12, .02, 21), glowC('#fff6e2', 1.5), s*1.3, 1.94, 0);
       for(let i=0;i<9;i++) if(Math.random() < .7) add(box(.32, .24, .5), std(pick(['#2f4a6d', '#7a2e2e', '#30343a', '#c9a26a', '#5a7a5e']), .7), s*1.25, 2.12, -9 + i*2.2 + rand(-.3, .3));
-      add(box(2.96, H + .2, .1), wall, 0, H/2, s*(LEN + .05), K.LR, true).userData.occ = true; add(box(.86, 1.95, .03), DARKGLASS, 0, 1.0, s*(LEN - .01));
+      add(box(2.96, H + .2, .1), wall, 0, H/2, s*(LEN + .05), K.LR, true).userData.occ = true; add(box(.86, 1.95, .03), DARKGLASS, 0, 1.0, s*(LEN - .01)); }
       face(signCanvas(1024, 128, '#101820', [[o.led, 62, '#ffc24a', 86]]), 1.5, .19, 0, 2.17, s*(LEN - .04), s > 0 ? Math.PI : 0);
       add(box(.16, .02, 23), glowC('#fffaf0', 1.4), s*.42, H + .13, 0);
     }
-    const fab = PBR('fabric', .4, {color:'#7487ab'}), cloth = std('#f3f0e8', .8); T.seatRects = [];
+    const fab = PBR('fabric', .4, {color:'#7487ab'}), cloth = std('#f3f0e8', .8), kit = []; T.seatRects = [];
     for(let r=1;r<=14;r++){ const z = W.rowZ(r);
-      for(const x of [-1.08, -.6, .6, 1.08]){ const g = new THREE.Group(); g.position.set(x, 0, z); K.LR.add(g); add(ubox(.44, .13, .48), fab, 0, .42, 0, g, true); const b = add(ubox(.44, .74, .13), fab, 0, .86, .26, g, true); b.rotation.x = .16; const c = add(box(.36, .2, .03), cloth, 0, 1.14, .235, g); c.rotation.x = .16; add(box(.4, .02, .28), std('#2b2f36', .5), 0, .74, .4, g); }
-      for(const s of [-1, 1]){ for(const x of [.36, .84, 1.31]) add(box(.05, .05, .4), DARK, s*x, .62, z, K.LR, true); add(box(.9, .3, .3), DARK, s*.84, .2, z); T.seatRects.push(s < 0 ? [-1.4, -.36, z - .3, z + .36] : [.36, 1.4, z - .3, z + .36]);
+      for(const x of [-1.08, -.6, .6, 1.08]){ if(B){ kit.push([x, z, 0, '#5f76a3']); continue; } const g = new THREE.Group(); g.position.set(x, 0, z); K.LR.add(g); add(ubox(.44, .13, .48), fab, 0, .42, 0, g, true); const b = add(ubox(.44, .74, .13), fab, 0, .86, .26, g, true); b.rotation.x = .16; const c = add(box(.36, .2, .03), cloth, 0, 1.14, .235, g); c.rotation.x = .16; add(box(.4, .02, .28), std('#2b2f36', .5), 0, .74, .4, g); }
+      for(const s of [-1, 1]){ if(!B) for(const x of [.36, .84, 1.31]) add(box(.05, .05, .4), DARK, s*x, .62, z, K.LR, true); if(!B) add(box(.9, .3, .3), DARK, s*.84, .2, z); T.seatRects.push(s < 0 ? [-1.4, -.36, z - .3, z + .36] : [.36, 1.4, z - .3, z + .36]);
         face(signCanvas(256, 64, '#f4f1ea', [[s < 0 ? `${r}  A·B` : `${r}  C·D`, 42, '#1b4f9c', 47]]), .44, .11, s*1.02, 1.88, z + .05, Math.PI); } }
+    if(B) B.seats(kit, {cloth:'#f3f0e8', shell:'#cfd4d9', tray:'#aeb6be', arms:'#30353c', net:'#2a2f37', leg:true});
   };
   W.passengers = (free, n) => { const free2 = new Set(free); for(let r=1;r<=14;r++) for(const [c, x] of [['A',-1.08],['B',-.6],['C',.6],['D',1.08]]){ if(free2.has(r + c) || Math.random() > n*QS().crowd) continue; const p = idlePerson(x, 0, W.rowZ(r) - .04, Math.PI, null); p.userData.pose = pick(['sit', 'sitPhone', 'sit']); } };
   W.sit = (x, z, face=[0, -1], y=0) => { player.position.set(x, y, z); facing.set(face[0], 0, face[1]); wantFace.copy(facing); player.userData.pose = 'sit'; suitcase.visible = false; K.LEVEL.seated = true; cam.yaw = Math.atan2(-face[0], -face[1]) + .5; };

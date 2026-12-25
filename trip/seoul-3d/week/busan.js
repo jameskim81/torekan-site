@@ -111,14 +111,17 @@ export function busanScenes({K, W, L}){
   LEVELS.haeundaeRide = {
     name:'海辺列車 · 青沙浦ゆき', env:'ride', amb:'train', noIntro:true, closeCam:2.4, camDist:2.7, camPitch:.16, day:5,
     quests:[{id:'wk_hu_stop', title:'乗りすごさずに青沙浦で降りる', hint:'「이번 정거장은 청사포입니다」', done:() => !!S.wk.huOff && !S.fails.includes('wkSongjeong')}],
-    build(){
-      const T = this.T = {doorZ:[0]}, H = 2.35, LEN = 6.5; this.rects = []; T.seatRects = [[-1.3, .1, -6, 6]];
-      floorPBR(2.6, 13, 0, 0, 0, 'wood', 1.2, {color:'#c9a273'}); const ce = add(box(2.7, .1, 13), std('#fbf8f1', .6), 0, H + .1, 0); ce.userData.ceiling = true; const c = std('#e5533d', .45);
-      for(const s of [-1, 1]){ add(box(.08, .75, 13), std('#fbf8f1', .5), s*1.3, .37, 0, K.LR, true); add(box(.1, .1, 13), c, s*1.29, .78, 0); add(box(.08, .32, 13), std('#fbf8f1', .5), s*1.3, H - .1, 0, K.LR, true); const gl = add(plane(12.8, 1.35), GLASS, s*1.28, 1.45, 0); gl.rotation.y = -s*Math.PI/2; for(let z=-6;z<=6;z+=3) add(box(.09, 1.4, .1), std('#fbf8f1', .5), s*1.3, 1.45, z, K.LR, true); add(box(2.6, H, .08), std('#fbf8f1', .5), 0, H/2, s*LEN, K.LR, true).userData.occ = true; add(box(1.6, 1, .1), DARKGLASS, 0, 1.6, s*(LEN - .02)); add(box(.12, .02, 12), glowC('#fff6e2', 1.4), s*.5, H + .03, 0); }
-      const wood = PBR('wood', .8, {color:'#b98350'}); add(ubox(1.0, .4, 12), PBR('wood', 1.2, {color:'#a87949'}), -.8, .2, 0, K.LR, true); for(const [x, y] of [[-.15, .45], [-.95, .85]]){ add(ubox(.42, .07, 12), wood, x, y, 0, K.LR, true); add(ubox(.06, .4, 12), wood, x - .24, y + .32, 0, K.LR, true); for(let z=-5.6;z<6;z+=2.2) add(box(.36, y, .06), DARK, x, y/2, z); }
+    build(){ K.rebuilt(13, B => this.lay(B)); this.start(); },
+    lay(B){   // B: the parts of photo/ride.js, or null
+      const T = this.T = {doorZ:[0]}, H = 2.35, LEN = 6.5; this.rects = []; if(B) B.seaside(1.3, H, LEN); T.seatRects = [[-1.3, .1, -6, 6]];
+      floorPBR(2.6, 13, 0, 0, 0, 'wood', 1.2, {color:'#c9a273'}); const ce = add(box(2.7, .1, 13), B ? B.pale('#fbf8f1') : std('#fbf8f1', .6), 0, H + .1, 0); ce.userData.ceiling = true; const c = std('#e5533d', .45);
+      for(const s of [-1, 1]){ if(!B) add(box(.08, .75, 13), std('#fbf8f1', .5), s*1.3, .37, 0, K.LR, true); add(box(.1, .1, 13), c, s*1.29, .78, 0); if(!B) add(box(.08, .32, 13), std('#fbf8f1', .5), s*1.3, H - .1, 0, K.LR, true); const gl = add(plane(12.8, 1.35), GLASS, s*1.28, 1.45, 0); gl.rotation.y = -s*Math.PI/2; if(!B) for(let z=-6;z<=6;z+=3) add(box(.09, 1.4, .1), std('#fbf8f1', .5), s*1.3, 1.45, z, K.LR, true); add(box(2.6, H, .08), std('#fbf8f1', .5), 0, H/2, s*LEN, K.LR, true).userData.occ = true; add(box(1.6, 1, .1), DARKGLASS, 0, 1.6, s*(LEN - .02)); add(box(.12, .02, 12), glowC('#fff6e2', 1.4), s*.5, H + .03, 0); }
+      const wood = PBR('wood', .8, {color:'#b98350'}); if(!B) add(ubox(1.0, .4, 12), PBR('wood', 1.2, {color:'#a87949'}), -.8, .2, 0, K.LR, true); if(!B) for(const [x, y] of [[-.15, .45], [-.95, .85]]){ add(ubox(.42, .07, 12), wood, x, y, 0, K.LR, true); add(ubox(.06, .4, 12), wood, x - .24, y + .32, 0, K.LR, true); for(let z=-5.6;z<6;z+=2.2) add(box(.36, y, .06), DARK, x, y/2, z); }
       face(signCanvas(1024, 128, '#101820', [['해변열차   미포 → 청사포 → 송정', 58, '#ffc24a', 84]]), 1.7, .2, 0, 2.15, -LEN + .1, 0);
       for(const [x, z, y] of [[-.15, -4.4, 0], [-.15, -3.6, 0], [-.95, -4.6, .4], [-.95, -2.6, .4], [-.95, 2, .4], [-.95, 2.7, .4], [-.15, 3.6, 0], [-.15, 4.3, 0]]) if(Math.random() < .5 + QS().crowd*.4){ const p = idlePerson(x, y, z, Math.PI/2, null); p.userData.pose = pick(['sit', 'sit', 'sitPhone']); }
-      W.rideStart(this, {env:'ride', groundY:-.9, vmax:9, run:26, stop:'청사포', color:'#2f7fa0', stopType:'coastStop', announce:'이번 정거장은 청사포입니다.', types:['coast', 'coastStop'], segments:['coast'], events:[[5, () => both(L('바다가 보여요!'))], [14, () => toast('위를 보세요', '反対の窓の上に、小さなカプセル列車が見える', 2600)]], onStop:() => { T.wait = 0; }});
+    },
+    start(){
+      const T = this.T; W.rideStart(this, {env:'ride', groundY:-.9, vmax:9, run:26, stop:'청사포', color:'#2f7fa0', stopType:'coastStop', announce:'이번 정거장은 청사포입니다.', types:['coast', 'coastStop'], segments:['coast'], events:[[5, () => both(L('바다가 보여요!'))], [14, () => toast('위를 보세요', '反対の窓の上に、小さなカプセル列車が見える', 2600)]], onStop:() => { T.wait = 0; }});
     },
     spawn(){ S.lvl = 'G'; return {pos:V(.7, 0, 3), face:V(0, 0, -1), suitcase:false, pose:'free'}; },
     ceil(){ return 2.2; }, floorY(){ return 0; }, bounds(){ return [.3, 1, -6, 6]; }, circles:[],
