@@ -1776,7 +1776,7 @@ function car(color='#d8dde2', type='sedan', opts={}){
   g.userData.wheels = wheels; g.userData.L = L;
   return g;
 }
-function bus({L=11.5, W=2.5, H=3.3, color='#f2f3f5', stripe='#e86a1f', text='공항리무진', route='6015', city=false}={}){
+function bus({L=11.5, W=2.5, H=3.3, color='#f2f3f5', stripe='#e86a1f', text='공항리무진', route='6015', via=''}={}){
   const g = new THREE.Group(); markDyn(g);
   const hl = L/2, body = paint(color, .6);
   const prof = [[-hl, .45], [-hl, H - .3, -hl, H], [hl - .4, H], [hl, H - .4, hl, H - .9], [hl + .05, .9], [hl, .45]];
@@ -1787,7 +1787,7 @@ function bus({L=11.5, W=2.5, H=3.3, color='#f2f3f5', stripe='#e86a1f', text='공
     add(box(L - 1.6, H*.36, .04), DARKGLASS, -.3, H*.72, s*(W/2 + .01), g);
   }
   add(box(.05, H*.45, W - .3), DARKGLASS, hl + .03, H*.66, 0, g);
-  const led = canvasTex(512, 64, (c)=>{ c.fillStyle = '#050505'; c.fillRect(0,0,512,64); c.fillStyle = '#ffb02e'; c.font = `800 40px ${KO}`; c.fillText(`${route} ${city ? '' : '명동·서울역'}`, 12, 46); });
+  const led = canvasTex(512, 64, (c)=>{ c.fillStyle = '#050505'; c.fillRect(0,0,512,64); c.fillStyle = '#ffb02e'; c.font = `800 40px ${KO}`; c.fillText(`${route} ${via}`, 12, 46); });
   const lm = new THREE.MeshBasicMaterial({map:led}); lm.color.setScalar(1.5);
   add(plane(W - .5, .32), lm, hl + .06, H - .2, 0, g).rotation.y = Math.PI/2;
   const tire = new THREE.CylinderGeometry(.5, .5, .32, 20);
@@ -3043,7 +3043,7 @@ function apBuild(A, B){
   A.taxi = car('#f2f2ee', 'sedan', {taxi:true, taxiText:'인천 TAXI'}); A.taxi.position.set(18.9, -.15, -6.6); A.taxi.rotation.y = -Math.PI/2; LR.add(A.taxi);
   for(const [z, c, t] of [[-12.2,'#e86a1f','개인 TAXI'],[-17.8,'#1b1b1d','모범 TAXI'],[-23.4,'#f2f2ee','인천 TAXI']]){ const tx = car(c, 'sedan', {taxi:true, taxiText:t}); tx.position.set(18.9, -.15, z); tx.rotation.y = -Math.PI/2; LR.add(tx); }
   const drv = idlePerson(0, 0, 0, 0, {top:'#cfe0f5', bottom:'#2b2f36', hair:HAIRS[3], skin:SKINS[3], hairStyle:'short', height:1.7}); drv.userData.pose = 'sit'; drv.position.set(.15, -.05, -.4); drv.rotation.y = Math.PI/2; LR.remove(drv); npcs.pop(); A.taxi.add(drv); animHuman(drv, .016, 0, 0);
-  A.bus = bus({route:'6015', text:'공항리무진'}); A.bus.position.set(19.4, -.15, 7); A.bus.rotation.y = -Math.PI/2; LR.add(A.bus);
+  A.bus = bus({route:'6015', text:'공항리무진', via:'명동·서울역'}); A.bus.position.set(19.4, -.15, 7); A.bus.rotation.y = -Math.PI/2; LR.add(A.bus);
   A.busDriver = idlePerson(17.5, 0, 9.4, -Math.PI/2, {top:'#e9edf2', vest:'#e86a1f', bottom:'#1b2230', hair:HAIRS[0], skin:SKINS[3], hairStyle:'short', height:1.72, cap:'#1b2230'});
   A.dispatcher = idlePerson(15.9, 0, -5.2, Math.PI/2, {top:'#203a5c', vest:'#d7e831', bottom:'#1b2230', hair:HAIRS[1], skin:SKINS[1], hairStyle:'short', height:1.74, cap:'#203a5c'});
   // through traffic
@@ -7317,7 +7317,7 @@ function nmBuild(A, B){
   A.rects.push([9.4, 12.6, T + 12.1, T + 15.4]);
   // bus stop (the yellow loop bus 01)
   add(box(.1, 2.6, .1), STEEL, -8, 1.3, T + 22, LR, true); face(signCanvas(256, 256, '#f2c230', [['01', 120, '#1b2230', 130], ['남산순환버스', 34, '#1b2230', 200]]), .9, .9, -8, 2.4, T + 21.93, Math.PI); A.rects.push([-8.3, -7.7, T + 21.7, T + 22.3]);
-  A.busT = bus({color:'#f2c230', stripe:'#1b2230', text:'남산순환', route:'01', city:true}); A.busT.position.set(-15, 0, T + 24.6); A.busT.rotation.y = Math.PI/2; LR.add(A.busT); A.rects.push([-21, -9, T + 23.2, T + 26]);
+  A.busT = bus({color:'#f2c230', stripe:'#1b2230', text:'남산순환', route:'01'}); A.busT.position.set(-15, 0, T + 24.6); A.busT.rotation.y = Math.PI/2; LR.add(A.busT); A.rects.push([-21, -9, T + 23.2, T + 26]);
   // railings west and south, the city far below
   if(!B){
   for(const [x, z, w, d] of [[-21, T - 2, .1, 46], [0, T - 24.6, 14, .1]]){ if(x) add(box(w, 1.1, d), std('#5b6068', .5, .5), x, .75, z, LR, true); }
