@@ -32,7 +32,7 @@ export function realLight(key, env, pmrem, done, neutral = false){
   /* the lower half of an outdoor photo is a field: under a roof (or an eave) that light is wrong, so it turns grey there, and lighter indoors */
   const inside = neutral && (key === 'ride' || key === 'airport' || env.type === 'room'), file = neutral && key === 'airport' ? 'indoor' : name, slot = file + (neutral ? inside ? ' in' : ' grey' : '');
   if(BAKED[slot]){ done(BAKED[slot]); return; }
-  new EXRLoader().load(at(file + '.exr'), tex => { level(tex.image.data, file === 'night' || file === 'station' ? .1 : neutral && key === 'airport' ? .06 : .2); if(neutral) greyFloor(tex.image, inside ? .55 : 0); tex.mapping = 303; BAKED[slot] = pmrem.fromEquirectangular(tex).texture; tex.dispose(); done(BAKED[slot]); }, undefined, () => {});
+  new EXRLoader().load(at(file + '.exr'), tex => { level(tex.image.data, file === 'night' || file === 'station' ? .1 : neutral && key === 'airport' ? .06 : .2); if(neutral) greyFloor(tex.image, inside ? .55 : 0, key === 'airport' ? .4 : 1); tex.mapping = 303; BAKED[slot] = pmrem.fromEquirectangular(tex).texture; tex.dispose(); done(BAKED[slot]); }, undefined, () => {});
 }
 
 /* photos differ in brightness, and a clear sky alone tints every shadow blue: bring the mean to the same level, take out part of
@@ -45,9 +45,11 @@ function level(d, tint){
   for(let i = 0; i < n; i++) for(let c = 0; c < 3; c++) d[i*4 + c] = to(cut(d[i*4 + c]) * gain[c]);
 }
 
-/** below the horizon (the first rows of the picture) keep the brightness but hardly any colour; at least `floor` bright */
-function greyFloor({data:d, width:w, height:h}, floor){
-  for(let y = 0; y < h/2; y++){ const k = Math.min(1, (h/2 - y)/(h*.06)); for(let x = 0; x < w; x++){ const i = (y*w + x)*4, c = [0, 1, 2].map(n => DataUtils.fromHalfFloat(d[i + n])), l = c[0]*.2126 + c[1]*.7152 + c[2]*.0722, to = Math.max(l, floor); for(let n = 0; n < 3; n++) d[i + n] = DataUtils.toHalfFloat(c[n] + (to*(1 + (c[n]/Math.max(l, 1e-4) - 1)*.12) - c[n])*k); } }
+/** (a few pixels of the photographs are below zero: taken as they are, they burn black holes into glass)
+    below the horizon (the first rows of the picture) keep the brightness but hardly any colour; at least `floor` bright */
+function greyFloor({data:d, width:w, height:h}, floor, sat = 1){   // sat: how much colour the upper half keeps
+  for(let y = 0; y < h/2; y++){ const k = Math.min(1, (h/2 - y)/(h*.06)); for(let x = 0; x < w; x++){ const i = (y*w + x)*4, c = [0, 1, 2].map(n => Math.max(0, DataUtils.fromHalfFloat(d[i + n]))), l = c[0]*.2126 + c[1]*.7152 + c[2]*.0722, to = Math.max(l, floor); for(let n = 0; n < 3; n++) d[i + n] = DataUtils.toHalfFloat(c[n] + (to*(1 + (c[n]/Math.max(l, 1e-4) - 1)*.12) - c[n])*k); } }
+  if(sat < 1) for(let i = Math.floor(h/2)*w*4; i < w*h*4; i += 4){ const c = [0, 1, 2].map(n => Math.max(0, DataUtils.fromHalfFloat(d[i + n]))), l = c[0]*.2126 + c[1]*.7152 + c[2]*.0722; for(let n = 0; n < 3; n++) d[i + n] = DataUtils.toHalfFloat(l + (c[n] - l)*sat); }
 }
 
 /** photographed surfaces by the name of the drawn one they replace; a kind that did not arrive stays drawn */

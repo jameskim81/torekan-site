@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ソウル旅リハーサル</title>
 <script type="importmap">
-{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./errands.js":"./errands.js?v=dbf5cbad86","./flow.js":"./flow.js?v=f9c2bfea02","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/curves.js":"./photo/curves.js?v=febc403985","./photo/factory.js":"./photo/factory.js?v=5b6e27679b","./photo/hanok.js":"./photo/hanok.js?v=0d205ee8d8","./photo/harbor.js":"./photo/harbor.js?v=02f9888400","./photo/market.js":"./photo/market.js?v=c9bd7498b5","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/parts.js":"./photo/parts.js?v=fbc57efb60","./photo/photo.js":"./photo/photo.js?v=b97e6f201b","./photo/port.js":"./photo/port.js?v=5283bdff83","./photo/ride.js":"./photo/ride.js?v=cded558f95","./photo/river.js":"./photo/river.js?v=efb521eec7","./photo/summit.js":"./photo/summit.js?v=c030703801","./photo/tombs.js":"./photo/tombs.js?v=107b9c6c44","./photo/town.js":"./photo/town.js?v=746063786d","./photo/youth.js":"./photo/youth.js?v=d757f0c883","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=84d2aef7df","./week/gyeongju.js":"./week/gyeongju.js?v=ee1de252ee","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=15a5956259","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=ea99dcdbbd"}}
+{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./errands.js":"./errands.js?v=dbf5cbad86","./flow.js":"./flow.js?v=f9c2bfea02","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/curves.js":"./photo/curves.js?v=febc403985","./photo/factory.js":"./photo/factory.js?v=5b6e27679b","./photo/hall.js":"./photo/hall.js?v=5d4cbc4672","./photo/hanok.js":"./photo/hanok.js?v=0d205ee8d8","./photo/harbor.js":"./photo/harbor.js?v=02f9888400","./photo/market.js":"./photo/market.js?v=c9bd7498b5","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/parts.js":"./photo/parts.js?v=fbc57efb60","./photo/photo.js":"./photo/photo.js?v=33fc62f6ef","./photo/port.js":"./photo/port.js?v=5283bdff83","./photo/ride.js":"./photo/ride.js?v=cded558f95","./photo/river.js":"./photo/river.js?v=efb521eec7","./photo/summit.js":"./photo/summit.js?v=c030703801","./photo/tombs.js":"./photo/tombs.js?v=107b9c6c44","./photo/town.js":"./photo/town.js?v=746063786d","./photo/youth.js":"./photo/youth.js?v=d757f0c883","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=84d2aef7df","./week/gyeongju.js":"./week/gyeongju.js?v=1c4bb088e7","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=15a5956259","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=ea99dcdbbd"}}
 </script>
 <!-- asked for at once instead of one after another as each file names the next -->
 <link rel="modulepreload" href="./three-0.165.0/three.module.min.js" crossorigin>
@@ -507,6 +507,7 @@ import {marketKit} from './photo/market.js';
 import {tombsKit} from './photo/tombs.js';
 import {portKit} from './photo/port.js';
 import {rideKit} from './photo/ride.js';
+import {hallKit} from './photo/hall.js';
 import {lightFile, nextTier, photoShelf, startTier, SURFACES, surfaceFiles, TIERS} from './flow.js';
 import {Water} from 'three/addons/objects/Water.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -527,7 +528,7 @@ const GUIDE = new URLSearchParams(location.search).get('map') === '1';
 const FLOW = new URLSearchParams(location.search).get('flow') === '1';
 /* ?hd=1 (flag tripDetail): surfaces of their own for each neighbourhood, twice as fine from 中＋ up; needs ?flow=1 and ?real=1 */
 const DETAIL = FLOW && REAL && new URLSearchParams(location.search).get('hd') === '1';
-/* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台, 3 and 麗水, 4 and 南山, 5 and 弘大, 6 and 聖水, 7 and 北村〜益善洞, 8 and 漢江公園, 9 and 東大門, 10 and 広蔵市場, 11 and 慶州と月池, 12 and チャガルチと甘川, 13 and のりものの中. FRONT is the kit while such a place is being built */
+/* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台, 3 and 麗水, 4 and 南山, 5 and 弘大, 6 and 聖水, 7 and 北村〜益善洞, 8 and 漢江公園, 9 and 東大門, 10 and 広蔵市場, 11 and 慶州と月池, 12 and チャガルチと甘川, 13 and のりものの中, 14 and 空港と駅のホール. FRONT is the kit while such a place is being built */
 const TOWN_STEP = DETAIL ? Number(new URLSearchParams(location.search).get('town')) || 0 : 0;
 let FRONT = null, FRONT_N = 0;
 /* two places may name a part alike (a road, a station): each gets the kit as it was when that place was made, never a later one */
@@ -1611,6 +1612,7 @@ towns(10, () => marketKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, pe
 towns(11, () => tombsKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, GLASS_TINT, tree, hanokRoof:(...a) => hanokRoof(...a), batch:TOWN.batch, root:() => LR}));
 towns(12, () => portKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, GLASS_TINT, batch:TOWN.batch, root:() => LR}));
 towns(13, () => rideKit({THREE, add, box, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, BLACK, CHROME, GLASS, DARKGLASS, batch:TOWN.batch, root:() => LR}));
+towns(14, () => hallKit({THREE, add, box, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, BLACK, WHITE, GLASS, GLASS_TINT, batch:TOWN.batch, root:() => LR, shelves:storeShelves, fridge}));
 function PBR_lazy(color){ return new THREE.MeshStandardMaterial({color, roughness:.95}); }
 keepMats.add(FOLIAGE); keepMats.add(BARK);
 /* a cut-out plant material: both sides keep the normal they were given (three.js turns the back side's normal over,
@@ -2898,13 +2900,14 @@ function apEscalator(A, x){
   add(box(1.5, .03, 1.2), STEEL, x, .015, -13.5);
   add(box(1.5, .03, 1.2), STEEL, x, -4.985, -24.6);
 }
-function apBuild(A){
+/* B = the parts of photo/hall.js when the halls are rebuilt; walls, stops and people stay where they are */
+function apBuild(A, B){
   A.doors = []; A.flaps = []; A.escTex = []; A.cars = [];
   /* ---- arrivals hall floor & customs corridor ---- */
   floorPBR(24, 26, 0, 0, -1, 'terrazzo', 2.4, {refl:.3, blur:1});
   floorPBR(8, 9.4, 0, 0, 16.6, 'terrazzo', 2.4, {refl:.3});
-  const wallM = PBR('tile', 1.2, {color:'#f4f5f6', ns:.35});
-  boxPBR(.3, 11, 26, -12.15, 5.5, -1, 'tile', 1.2, {color:'#f4f5f6', ns:.35});
+  const wallM = B ? B.clad('white') : PBR('tile', 1.2, {color:'#f4f5f6', ns:.35});
+  add(ubox(.3, 11, 26), wallM, -12.15, 5.5, -1, LR, true);
   for(const s of [-1, 1]){ add(ubox(.2, 4.4, 9.2), FROST, s*4.1, 2.2, 16.6); add(box(.16, 4.4, .16), STEEL, s*4.1, 2.2, 12.1); add(box(.16, 4.4, .16), STEEL, s*4.1, 2.2, 21.1); }
   add(box(8.4, .2, 9.4), WHITE, 0, 4.5, 16.6);
   add(box(8.2, 4.4, .05), GLASS, 0, 2.2, 21.2).userData.occ = true;
@@ -2916,10 +2919,13 @@ function apBuild(A){
   for(let i=0;i<7;i++) add(box(.6, .35, .45), paint(pick(['#1f2a44','#7a1f2f','#b9c0c7','#2e2e2e','#f0c419']), .7), -3.8 + i*1.25, .65, 25.6, LR, true);
   hangSign(signTex({ko:'수하물 수취', en:'Baggage Claim', ja:'手荷物受取', bg:'#2a2f36'}), 0, 3.6, 22.6, 4, 1, 4.6);
   /* ---- ceiling: roof, skylights, trusses ---- */
-  const ceil = add(plane(24, 26), std('#f2f4f6', .85), 0, 11, -1); ceil.rotation.x = Math.PI/2; ceil.userData.ceiling = true; ceil.castShadow = true;
+  const ceil = add(plane(24, 26), std('#f2f4f6', .85), 0, B ? 11.6 : 11, -1); ceil.rotation.x = Math.PI/2; ceil.userData.ceiling = true; ceil.castShadow = true;
+  if(B){ B.vault(-12, 12, -14, 12, 9.9, 3.25, 1.2); B.trees([-7, 7].flatMap(x => [7, -1, -9].map(z => [x, z])), 10.4, .42); }
+  if(!B){
   for(const x of [-8, -4, 0, 4, 8]) add(box(.5, .05, 25), glowC('#fbfdff', 1.7), x, 10.97, -1);
   for(let z=-13; z<=11; z+=4){ add(box(24, .45, .18), std('#e6e9ec', .45, .3), 0, 10.55, z, LR, true); add(box(24, .1, .1), STEEL, 0, 10.1, z); for(let x=-11; x<=11; x+=2.2){ const d = add(box(.06, .5, .06), STEEL, x, 10.33, z); d.rotation.z = (x/2.2 % 2) ? .6 : -.6; } }
   for(let x=-10; x<=10; x+=4) for(let z=-12; z<=10; z+=4){ add(new THREE.CylinderGeometry(.22, .22, .05, 16), glowC('#fff6e6', 1.5), x + 2, 10.9, z + 2); }
+  }
   const endW = add(ubox(24, 7.8, .3), wallM, 0, 7.1, -14.15); endW.userData.occ = true;
   // arrivals wall with exit B
   for(const s of [-1, 1]){ add(box(9.7, 4.6, .08), FROST, s*7.15, 2.3, 12); add(box(9.7, .08, .14), STEEL, s*7.15, 4.6, 12); for(let x=2.3; x<12; x+=2.4) add(box(.06, 4.6, .12), STEEL, s*x, 2.3, 12); }
@@ -2939,6 +2945,7 @@ function apBuild(A){
   /* ---- columns ---- */
   const colM = std('#f3f5f7', .26, .05);
   for(const z of [7, -1, -9]) for(const x of [-7, 7]){
+    if(B){ lightPool(x, 0, z, 1.6, '#ffffff', .12); continue; }
     add(new THREE.CylinderGeometry(.55, .55, 10, 32), colM, x, 5, z, LR, true);
     add(new THREE.CylinderGeometry(1.4, .55, 1.1, 32, 1, true), colM, x, 10.45, z, LR, true);
     add(new THREE.CylinderGeometry(.62, .62, .12, 32), STEEL, x, .06, z);
@@ -2962,22 +2969,22 @@ function apBuild(A){
   });
   add(box(.2, 4.9, 9.4), DARK, -11.92, 5.6, -4.2); face(welcome, 9.2, 4.6, -11.81, 5.6, -4.2, Math.PI/2);
   /* ---- benches, info desk, SIM counter, ATMs ---- */
-  for(const z of [2.6, 5.2]){
+  if(B) B.seats([[-8.6, 2.6, 0, 7, '#2a4e7c'], [-8.6, 5.2, 0, 7, '#2a4e7c']]); else for(const z of [2.6, 5.2]){
     add(box(5.2, .08, .1), STEEL, -8.6, .42, z);
     for(let i=0;i<6;i++){ const x = -11 + i*.86 + .45; add(box(.68, .09, .62), std('#1e2226', .42), x, .48, z, LR, true); add(box(.68, .5, .08), std('#1e2226', .42), x, .77, z+.3, LR, true); }
     for(const x of [-10.8, -6.4]) add(box(.08, .44, .6), STEEL, x, .22, z, LR, true);
   }
-  add(box(3, 1.05, .9), WHITE, -8.6, .52, -9.5, LR, true); add(box(3.1, .06, 1), PBR('wood', 1.2, {color:'#c9a27a'}), -8.6, 1.07, -9.5);
+  if(B) B.counter(-8.6, -9.5, 0, 3, '#ffc629', {d:.9}); else{ add(box(3, 1.05, .9), WHITE, -8.6, .52, -9.5, LR, true); add(box(3.1, .06, 1), PBR('wood', 1.2, {color:'#c9a27a'}), -8.6, 1.07, -9.5); }
   const info = canvasTex(512, 160, (g,w,h)=>{ g.fillStyle = '#2a2f36'; g.fillRect(0,0,w,h); g.fillStyle = '#ffc629'; g.beginPath(); g.arc(70,80,46,0,7); g.fill(); g.fillStyle = '#2a2f36'; g.font = `900 64px ${KO}`; g.textAlign = 'center'; g.fillText('i', 70, 102); g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `700 52px ${KO}`; g.fillText('안내', 140, 78); g.fillStyle = '#c9d2dc'; g.font = `500 28px ${KO}`; g.fillText('Information', 140, 126); g.fillStyle = '#ffc629'; g.font = `800 36px ${JA}`; g.fillText('案内', 330, 126); });
   face(info, 2, .62, -8.6, 2.35, -9.02); add(box(.06, 1.3, .06), STEEL, -8.6, 1.7, -9.06);
-  add(box(.9, 1.1, 2.0), WHITE, -10.6, .55, -12, LR, true); add(box(1, .06, 2.1), std('#3c78c9', .5), -10.6, 1.12, -12);
+  if(B) B.counter(-10.6, -12, Math.PI/2, 2.0, '#3c78c9', {d:.9}); else{ add(box(.9, 1.1, 2.0), WHITE, -10.6, .55, -12, LR, true); add(box(1, .06, 2.1), std('#3c78c9', .5), -10.6, 1.12, -12); }
   add(box(.12, 2.4, 2.4), DARK, -11.95, 2.2, -12);
   face(canvasTex(512, 512, (g,w,h)=>{ g.fillStyle = '#3c78c9'; g.fillRect(0,0,w,h); g.fillStyle = '#fff'; g.font = `900 92px ${KO}`; g.fillText('유심', 40, 130); g.font = `900 70px ${KO}`; g.fillText('eSIM · WiFi', 40, 230); g.fillStyle = '#ffe28a'; g.font = `800 50px ${JA}`; g.fillText('SIM・eSIM', 40, 330); g.fillText('ポケットWiFi', 40, 400); }), 2.2, 2.2, -11.88, 2.2, -12, Math.PI/2);
-  for(const z of [8.2, 9.4]){ add(box(.6, 1.7, .9), std('#d9dde1', .35, .4), -11.65, .85, z, LR, true); const sc = add(plane(.5, .38), glowC('#3a7bd5', 1.2), -11.34, 1.32, z); sc.rotation.y = Math.PI/2; sc.rotation.x = 0; add(box(.62, .26, .92), std('#1f8a55', .5), -11.65, 1.83, z); }
+  if(B) for(const z of [8.2, 9.4]) B.kiosk(-11.65, z, Math.PI/2, '#1f8a55', 1.75); else for(const z of [8.2, 9.4]){ add(box(.6, 1.7, .9), std('#d9dde1', .35, .4), -11.65, .85, z, LR, true); const sc = add(plane(.5, .38), glowC('#3a7bd5', 1.2), -11.34, 1.32, z); sc.rotation.y = Math.PI/2; sc.rotation.x = 0; add(box(.62, .26, .92), std('#1f8a55', .5), -11.65, 1.83, z); }
   face(canvasTex(512, 128, (g)=>{ g.fillStyle = '#1f8a55'; g.fillRect(0,0,512,128); g.fillStyle = '#fff'; g.font = `900 64px ${KO}`; g.fillText('ATM', 24, 84); g.font = `800 34px ${KO}`; g.fillText('Global ATM · 외국카드', 170, 78); }), 2.2, .55, -11.95, 2.4, 8.8, Math.PI/2);
   /* ---- currency exchange booth ---- */
   const bx = new THREE.Group(); bx.position.set(10.75, 0, -4.5); LR.add(bx);
-  add(box(.5, 1.1, 3.4), WHITE, -1.0, .55, 0, bx, true); add(box(.62, .05, 3.5), PBR('wood', 1.2, {color:'#c9a27a'}), -1.0, 1.12, 0, bx);
+  if(B) B.counter(9.75, -4.5, -Math.PI/2, 3.4, '#e0a100', {d:.55, screens:2, shift:.5}); else{ add(box(.5, 1.1, 3.4), WHITE, -1.0, .55, 0, bx, true); add(box(.62, .05, 3.5), PBR('wood', 1.2, {color:'#c9a27a'}), -1.0, 1.12, 0, bx); }
   add(box(.04, 1.0, 3.4), GLASS, -1.05, 1.65, 0, bx);
   add(box(2.4, 2.6, .12), WHITE, 0, 1.3, -1.75, bx); add(box(2.4, 2.6, .12), WHITE, 0, 1.3, 1.75, bx); add(box(2.5, .16, 3.64), DARK, 0, 2.66, 0, bx);
   const exTex = canvasTex(1024, 220, (g)=>{ g.fillStyle = '#e0a100'; g.fillRect(0,0,1024,220); g.fillStyle = '#1b2230'; g.font = `900 104px ${KO}`; g.fillText('환전', 40, 130); g.font = `700 52px ${KO}`; g.fillText('Currency Exchange', 330, 100); g.font = `800 56px ${JA}`; g.fillText('両替', 330, 178); });
@@ -2986,7 +2993,7 @@ function apBuild(A){
   face(rateTex, 1.4, .82, 1.13, 1.9, -.6, -Math.PI/2, bx);
   idlePerson(11.1, 0, -4.5, -Math.PI/2, {top:'#f2f2f0', jacket:'#2b3445', bottom:'#1b2230', hair:HAIRS[0], skin:SKINS[1], shoe:SHOES[0], hairStyle:'short', height:1.74, collar:'#ffffff', lanyard:true});
   /* ---- airport bus ticket counter ---- */
-  add(box(.9, 1.1, 2.4), WHITE, 10.6, .55, 3.2, LR, true); add(box(1, .06, 2.5), std('#e86a1f', .5), 10.6, 1.12, 3.2);
+  if(B) B.counter(10.6, 3.2, -Math.PI/2, 2.4, '#e86a1f', {d:.9, screens:1, shift:.6}); else{ add(box(.9, 1.1, 2.4), WHITE, 10.6, .55, 3.2, LR, true); add(box(1, .06, 2.5), std('#e86a1f', .5), 10.6, 1.12, 3.2); }
   add(box(.12, 1.2, 2.6), DARK, 11.9, 2.6, 3.2);
   face(canvasTex(1024, 400, (g)=>{ g.fillStyle = '#e86a1f'; g.fillRect(0,0,1024,400); g.fillStyle = '#fff'; g.font = `900 100px ${KO}`; g.fillText('공항버스 승차권', 40, 130); g.font = `700 54px ${KO}`; g.fillText('Airport Bus Ticket', 44, 210); g.fillStyle = '#1b2230'; g.font = `800 56px ${JA}`; g.fillText('リムジンバス乗車券', 44, 300); g.fillStyle = '#fff'; g.font = `800 44px ${KO}`; g.fillText('6015 명동 · 충정로 · 공덕 · 마포  17,000원', 44, 370); }), 2.5, 1, 11.83, 2.6, 3.2, -Math.PI/2);
   idlePerson(11.5, 0, 3.2, -Math.PI/2, {top:'#f2f2f0', vest:'#e86a1f', bottom:'#1b2230', hair:HAIRS[1], skin:SKINS[0], hairStyle:'bob', fem:true, height:1.63});
@@ -3044,7 +3051,7 @@ function apBuild(A){
   for(let z=-30; z<30; z+=7) tree(30, z, {h:5.5, kind:'pine', scale:.9});
   /* ---- B1 TRANSPORTATION CENTRE ---- */
   floorPBR(28, 50, 0, -5, -39, 'granite', 2.4, {refl:.26, blur:1.2});
-  const lw = PBR('tile', 1.2, {color:'#eef0f2', ns:.4});
+  const lw = B ? B.clad('stone') : PBR('tile', 1.2, {color:'#eef0f2', ns:.4});
   for(const s of [-1, 1]){ const w = add(ubox(.3, 8.2, 50), lw, s*14.15, -.9, -39); w.userData.occ = true; }
   const ceilL = add(plane(28, 50), std('#e9ecef', .85), 0, 3.2, -39); ceilL.rotation.x = Math.PI/2; ceilL.userData.ceiling = true; ceilL.castShadow = true;
   for(let z=-16; z>-64; z-=1.25) add(box(28, .3, .08), PBR('brushed', 1, {metal:.8, rough:.6}), 0, 3.0, z);
@@ -3180,7 +3187,7 @@ LEVELS.airport = {
     {id:'ap_tout', title:'白タクの誘いを断る', hint:'声をかけてくる人に注意', done:()=> S.ap.declined},
     {id:'ap_card', title:'T-moneyにチャージする', hint:'B1のコンビニか発売機', done:()=> S.card && S.bal > 0}
   ],
-  build(){ if(S.ap.toutEvent == null) S.ap.toutEvent = Math.random() < .75; apBuild(this); this.laneOpen = GATES.map(()=>0); this.passLane = -1; this.cleared = false; this.trainIn = false; },
+  build(){ if(S.ap.toutEvent == null) S.ap.toutEvent = Math.random() < .75; rebuilt(14, B => apBuild(this, B)); this.laneOpen = GATES.map(()=>0); this.passLane = -1; this.cleared = false; this.trainIn = false; },
   spawn(){ S.lvl = 'U'; S.ap = {toutEvent:S.ap.toutEvent}; return {pos:V(0,0,17.5), face:V(0,0,-1)}; },
   ceil(x, z){ if(x > 12.2) return 6.1; if(z > 12.2) return 4.3; return z > -14 ? 10.6 : 2.9; },
   floorY(x, z){ return z < -14.2 && x < 12 ? -5 : (x > 17 ? -.15 : 0); },
@@ -4179,11 +4186,11 @@ function metroGateRow(A, lanes, z, kind){
     add(box(.22, .025, .22), glowC('#47a8ff', 1.8), c + .62, 1.05, z + .45);
   });
 }
-function ssBuild(A){
+function ssBuild(A, B){
   A.flaps = []; A.lcds = [];
   /* ---- shell ---- */
   floorPBR(26, 50, 0, 0, -5, 'granite', 2.4, {refl:.24, blur:1.1});
-  const wt = PBR('tile', 1.2, {color:'#eef0f2', ns:.35});
+  const wt = B ? B.clad('stone') : PBR('tile', 1.2, {color:'#eef0f2', ns:.35});
   for(const s of [-1, 1]){ const w = add(ubox(.3, 4.4, 50), wt, s*13.15, 2.2, -5); w.userData.occ = true; }
   add(box(26, 4.4, .3), std('#2e343b', .7), 0, 2.2, -30.15); add(ubox(26, 4.4, .3), wt, 0, 2.2, 20.15);
   const ceil = add(plane(26, 50), std('#eef1f4', .85), 0, 4.2, -5); ceil.rotation.x = Math.PI/2; ceil.userData.ceiling = true;
@@ -4198,11 +4205,11 @@ function ssBuild(A){
   arexT.wrapS = THREE.RepeatWrapping; arexT.repeat.set(2, 1);
   add(box(3, 3, 14), [paint('#e9edf1', .6), paint('#e9edf1', .6), std('#d7dde2',.35,.3), DARK, new THREE.MeshStandardMaterial({map:arexT, roughness:.3, metalness:.3, emissiveMap:arexT, emissive:'#ffffff', emissiveIntensity:.25}), paint('#e9edf1', .6)], 14.6, 1.55, 15.5);
   hangSign(signTex({ko:'공항철도 서울역', en:'AREX Seoul Station', ja:'空港鉄道 ソウル駅', bg:'#004b7a', accent:LINE_COLORS.arex}), 6, 3.5, 19.9, 5, 1.25, null, Math.PI);
-  for(const x of [3, 9]) bench(x, 18.6, Math.PI, false);
+  if(B) B.seats([3, 9].map(x => [x, 18.6, 0, 4, '#2a4e7c'])); else for(const x of [3, 9]) bench(x, 18.6, Math.PI, false);
   /* ---- dividers ---- */
-  boxPBR(.6, 4.4, 23.6, 0, 2.2, -2.2, 'tile', 1.2, {color:'#eef0f2', ns:.35});
-  boxPBR(3.2, 4.4, .8, 0, 2.2, 10, 'tile', 1.2, {color:'#eef0f2', ns:.35});
-  boxPBR(6, 4.4, 20, 10, 2.2, -4, 'tile', 1.2, {color:'#eef0f2', ns:.35});
+  add(ubox(.6, 4.4, 23.6), wt, 0, 2.2, -2.2, LR, true).userData.occ = true;
+  add(ubox(3.2, 4.4, .8), wt, 0, 2.2, 10, LR, true).userData.occ = true;
+  add(ubox(6, 4.4, 20), wt, 10, 2.2, -4, LR, true).userData.occ = true;
   /* ---- gate rows ---- */
   metroGateRow(A, SS_EXIT, 10, 'exit'); metroGateRow(A, SS_XFER, 10, 'xfer'); metroGateRow(A, SS_HALL, -14, 'hall');
   hangSign(signTex({ko:'나가는 곳', en:'Exit · Station Hall · KTX', ja:'出口（駅構内・KTX・地下鉄の発売機）', bg:'#2a2f36', dir:'up', chip:'Exit'}), -6.6, 3.45, 11.2, 5.2, 1.3, 4.2);
@@ -4224,9 +4231,9 @@ function ssBuild(A){
   stripe([[-1,18],[-5.2,11],[-5.2,-12],[-5.2,-16]], '#ffc629');
   stripe([[-5.2,-16],[-9,-19],[-10.2,-20.2]], LINE_COLORS.l1);
   /* ---- station hall (left): refund, ATM, store, machines, KTX ---- */
-  add(box(1.0, 1.7, 1.2), std('#e4e8ec', .35, .3), -12.4, .85, 6, LR, true); add(box(1.0, .25, 1.2), std('#e0a100', .5), -12.4, 1.8, 6);
-  face(canvasTex(512, 256, (g)=>{ g.fillStyle = '#e0a100'; g.fillRect(0,0,512,256); g.fillStyle = '#1b2230'; g.font = `900 54px ${KO}`; g.fillText('보증금 환급기', 24, 100); g.font = `800 34px ${JA}`; g.fillText('デポジット払戻し', 24, 170); g.font = `700 30px ${KO}`; g.fillText('Deposit Refund', 24, 222); }), 1.1, .55, -11.88, 1.45, 6, Math.PI/2);
-  add(box(.6, 1.7, .9), std('#d9dde1', .35, .4), -12.65, .85, 2.5, LR, true); const atmS = add(plane(.5, .38), glowC('#3a7bd5', 1.2), -12.34, 1.32, 2.5); atmS.rotation.y = Math.PI/2; add(box(.62, .26, .92), std('#1f8a55', .5), -12.65, 1.83, 2.5);
+  if(B) B.kiosk(-12.4, 6, Math.PI/2, '#e0a100', 1.75); else{ add(box(1.0, 1.7, 1.2), std('#e4e8ec', .35, .3), -12.4, .85, 6, LR, true); add(box(1.0, .25, 1.2), std('#e0a100', .5), -12.4, 1.8, 6); }
+  face(canvasTex(512, 256, (g)=>{ g.fillStyle = '#e0a100'; g.fillRect(0,0,512,256); g.fillStyle = '#1b2230'; g.font = `900 54px ${KO}`; g.fillText('보증금 환급기', 24, 100); g.font = `800 34px ${JA}`; g.fillText('デポジット払戻し', 24, 170); g.font = `700 30px ${KO}`; g.fillText('Deposit Refund', 24, 222); }), 1.1, .55, B ? -12.9 : -11.88, B ? 2.35 : 1.45, 6, Math.PI/2);
+  if(B) B.kiosk(-12.65, 2.5, Math.PI/2, '#1f8a55', 1.75); else{ add(box(.6, 1.7, .9), std('#d9dde1', .35, .4), -12.65, .85, 2.5, LR, true); const atmS = add(plane(.5, .38), glowC('#3a7bd5', 1.2), -12.34, 1.32, 2.5); atmS.rotation.y = Math.PI/2; add(box(.62, .26, .92), std('#1f8a55', .5), -12.65, 1.83, 2.5); }
   face(canvasTex(512, 128, (g)=>{ g.fillStyle = '#1f8a55'; g.fillRect(0,0,512,128); g.fillStyle = '#fff'; g.font = `900 64px ${KO}`; g.fillText('ATM', 24, 84); g.font = `800 32px ${KO}`; g.fillText('외국카드 · Global', 170, 78); }), 1.4, .35, -12.98, 2.35, 2.5, Math.PI/2);
   // store
   const st = new THREE.Group(); st.position.set(-11.6, 0, -1); LR.add(st);
@@ -4240,8 +4247,8 @@ function ssBuild(A){
   add(new THREE.CylinderGeometry(.12, .1, .26, 14), std('#f6d55c', .4), .95, 1.18, -.7, st, true);
   const clerk = idlePerson(-11.0, 0, -.6, Math.PI/2, {top:'#f2f2f0', bottom:'#2b2f36', skin:SKINS[0], hair:HAIRS[1], apron:'#1f8a55', hairStyle:'short', height:1.72});
   // metro ticket machines
-  for(const z of [-6.2, -7.8]){ add(box(1.0, 1.8, 1.1), std('#e4e8ec', .35, .3), -12.4, .9, z, LR, true); const s = add(plane(.6, .45), glowC('#2c78c9', 1.3), -11.88, 1.35, z); s.rotation.y = Math.PI/2; add(box(1.0, .3, 1.1), std(LINE_COLORS.l4, .5), -12.4, 1.95, z); }
-  face(canvasTex(512, 128, (g)=>{ g.fillStyle = '#0b4f6c'; g.fillRect(0,0,512,128); g.fillStyle = '#fff'; g.font = `900 52px ${KO}`; g.fillText('승차권 발매기', 22, 64); g.font = `800 30px ${JA}`; g.fillStyle = '#ffc629'; g.fillText('きっぷ・チャージ', 24, 108); }), 2.6, .65, -12.98, 2.6, -7, Math.PI/2);
+  if(B) for(const z of [-5.8, -6.6, -7.4, -8.2]) B.kiosk(-12.5, z, Math.PI/2, '#1a86a8', 1.8); else for(const z of [-6.2, -7.8]){ add(box(1.0, 1.8, 1.1), std('#e4e8ec', .35, .3), -12.4, .9, z, LR, true); const s = add(plane(.6, .45), glowC('#2c78c9', 1.3), -11.88, 1.35, z); s.rotation.y = Math.PI/2; add(box(1.0, .3, 1.1), std(LINE_COLORS.l4, .5), -12.4, 1.95, z); }
+  face(canvasTex(512, 128, (g)=>{ g.fillStyle = '#0b4f6c'; g.fillRect(0,0,512,128); g.fillStyle = '#fff'; g.font = `900 52px ${KO}`; g.fillText('승차권 발매기', 22, 64); g.font = `800 30px ${JA}`; g.fillStyle = '#ffc629'; g.fillText('きっぷ・チャージ', 24, 108); }), 2.6, .65, B ? -12.95 : -12.98, B ? 3.0 : 2.6, -7, Math.PI/2);
   // KTX stairs going up (decor) + departure board
   for(let i=0;i<9;i++) add(ubox(3.4, .2, .35), PBR('granite', 2.4), -6, .1 + i*.2, 5.5 + i*.33, LR);
   for(const s of [-1, 1]) add(box(.06, .9, 3.2), GLASS, -6 + s*1.72, 1.4, 6.9);
@@ -4253,7 +4260,7 @@ function ssBuild(A){
   const l4board = canvasTex(1024, 256, ()=>{}); A.lcds.push(l4board); drawL4Board(l4board, 0);
   add(box(4.2, 1.1, .14), DARK, 6, 3.4, -24.6, LR); face(l4board, 4, 1.0, 6, 3.4, -24.52);
   // info centre (고객안내센터)
-  add(box(1.0, 1.05, 3.0), WHITE, 11.7, .52, -17.7, LR, true); add(box(1.1, .06, 3.1), std(LINE_COLORS.l4, .5), 11.7, 1.08, -17.7);
+  if(B) B.counter(11.7, -17.7, -Math.PI/2, 3.0, LINE_COLORS.l4, {d:.95, shift:.6}); else{ add(box(1.0, 1.05, 3.0), WHITE, 11.7, .52, -17.7, LR, true); add(box(1.1, .06, 3.1), std(LINE_COLORS.l4, .5), 11.7, 1.08, -17.7); }
   add(box(.12, 1.0, 3.2), DARK, 12.95, 2.6, -17.7);
   face(canvasTex(1024, 300, (g)=>{ g.fillStyle = '#0b4f6c'; g.fillRect(0,0,1024,300); g.fillStyle = '#ffc629'; g.beginPath(); g.arc(110,150,80,0,7); g.fill(); g.fillStyle = '#0b4f6c'; g.font = `900 120px ${KO}`; g.textAlign = 'center'; g.fillText('i', 110, 192); g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `900 84px ${KO}`; g.fillText('고객안내센터', 230, 140); g.font = `800 46px ${JA}`; g.fillStyle = '#ffc629'; g.fillText('駅の案内所・忘れ物', 232, 222); }), 3.1, .9, 12.87, 2.6, -17.7, -Math.PI/2);
   A.staff = idlePerson(12.4, 0, -17.7, -Math.PI/2, {top:'#e9eef5', jacket:'#1d3b63', bottom:'#1b2230', hair:HAIRS[0], skin:SKINS[1], hairStyle:'short', height:1.74, cap:'#1d3b63'});
@@ -4311,7 +4318,7 @@ LEVELS.seoul = {
     {id:'ss_banana', title:'バナナ牛乳を買って飲む', hint:'駅のコンビニ', done:()=> !!S.ss.banana},
     {id:'ss_refund', title:'デポジット500ウォンを取り戻す', hint:'1回用カードを使った人だけ', done:()=> !!S.ss.refunded}
   ],
-  build(){ this.done = false; ssBuild(this); this.lanes = {exit:SS_EXIT.map(()=>0), xfer:SS_XFER.map(()=>0), hall:SS_HALL.map(()=>0)}; this.lcdT = 0; },
+  build(){ this.done = false; rebuilt(14, B => ssBuild(this, B)); this.lanes = {exit:SS_EXIT.map(()=>0), xfer:SS_XFER.map(()=>0), hall:SS_HALL.map(()=>0)}; this.lcdT = 0; },
   spawn(){ S.lvl = 'G'; S.ss = {exitCard:false}; return {pos:V(6, 0, 16), face:V(0,0,-1)}; },
   ceil(){ return 3.7; },
   objective(){
@@ -7586,36 +7593,44 @@ Object.assign(FAILS, {
   batteryChecked:{title:'モバイルバッテリーを預け荷物に入れた', who:'チェックインの職員', ...P('손님, 짐 안에 보조배터리가 있어요. 꺼내 주세요.','ソンニム、チム アネ ポジョベトリガ イッソヨ。ッコネ ジュセヨ','お客様、お荷物の中にモバイルバッテリーがあります。出してください。'), tip:'モバイルバッテリー（보조배터리）やライターは預け荷物に入れられません。手荷物として機内に持ちこみます。X線で見つかると、呼び出されて開けることに。'},
   liquids:{title:'コチュジャンを手荷物に入れた', who:'保安検査の職員', ...P('고추장은 액체류라서 기내에 가지고 타실 수 없어요.','コチュジャンウン エクチェリュラソ キネエ カジゴ タシル ス オプソヨ','コチュジャンは液体類なので、機内に持ちこめません。'), tip:'コチュジャン・キムチ・化粧水などは「액체류（液体類）」。100mlをこえるものは手荷物にできないので、預け荷物（부치는 짐）に入れよう。'}
 });
-function dpBuild(A){
+function dpBuild(A, B){
   A.rects = []; A.circles = [];
   floorPBR(60, 46, 0, 0, -4, 'terrazzo', 8, {color:'#ffffff', refl:.25});
-  const ceil = add(plane(62, 48), std('#f2f4f6', .85), 0, 11, -4); ceil.rotation.x = Math.PI/2; ceil.userData.ceiling = true;
-  for(let x=-24; x<=24; x+=12) for(const z of [8, -16]) { add(new THREE.CylinderGeometry(.5, .5, 11, 16), std('#e3e7ea', .5, .2), x, 5.5, z, LR, true); A.circles.push([x, z, .7]); }
+  const ceil = add(plane(62, 48), std('#f2f4f6', .85), 0, B ? 12 : 11, -4); ceil.rotation.x = Math.PI/2; ceil.userData.ceiling = true;
+  if(B){   // the building round the hall: an arched roof, planes on the west side, shops and the way to security in the north
+    B.vault(-31, 31, -23, 19, 9.6, 4.2, 1.9); B.trees([-24, -12, 0, 12, 24].flatMap(x => [8, -16].map(z => [x, z])), 10.6, .36);
+    B.glazing(-30.6, -2, Math.PI/2, 42, 10.4); B.apron(-31, -2, -1); add(ubox(.3, 10.4, 42), B.clad('white'), 30.8, 5.2, -2, LR, true);
+    for(const s of [-1, 1]) add(ubox(20, 10.4, .3), B.clad('white'), s*21, 5.2, -22.5, LR, true); add(ubox(22, 7, .3), B.clad('white'), 0, 6.9, -22.5, LR, true); add(ubox(22, 3.4, .2), B.clad('grey'), 0, 1.7, -26.8);
+    B.egates([-1.8, -.6, .6, 1.8], -23.6); B.queue([[-2.6, -18.5], [-2.6, -20.6]], [[2.6, -18.5], [2.6, -20.6]]); for(const z of [-16, -10, -4, 2, 8]) B.seats([[-29.2, z, -Math.PI/2, 7, '#2a4e7c']]);
+    for(const [x, ko, en, c] of [[-24.5, '서점', 'BOOKS · 本', '#2f5d50'], [-16.5, '카페', 'COFFEE · カフェ', '#5b3a24'], [16.5, '약국', 'PHARMACY · 薬局', '#1f7a4d'], [24.5, '환전', 'CURRENCY EXCHANGE · 両替', '#c08a00']]){ B.shop(x, -21.5, 0, 7, 1.7, c); face(shopSign(ko, en, c), 5, .9, x, 3.85, -20.62, 0); }
+    B.checkin([-8.75, -5.25, -1.75, 1.75, 5.25, 8.75], -8, 'HARU AIR'); B.shop(17.6, 9, -Math.PI/2, 5, 5, '#6a3fa0'); B.counter(14.2, 9, -Math.PI/2, 2.4, '#6a3fa0', {screens:1, shift:.7});
+  }
+  for(let x=-24; x<=24; x+=12) for(const z of [8, -16]) { if(!B) add(new THREE.CylinderGeometry(.5, .5, 11, 16), std('#e3e7ea', .5, .2), x, 5.5, z, LR, true); A.circles.push([x, z, .7]); }
   add(box(62, 9, .3), GLASS_TINT, 0, 5.5, 19); for(let x=-30; x<=30; x+=6) add(box(.2, 11, .3), STEEL, x, 5.5, 18.9);
   A.rects.push([-31, 31, 18.6, 20]);
-  for(let x=-20; x<=20; x+=10) for(const z of [0, -10]){ add(box(6, .1, .5), glowC('#ffffff', 1.5), x, 10.9, z); }
+  for(let x=-20; x<=20; x+=10) for(const z of [0, -10]){ add(box(6, .1, .5), glowC('#ffffff', 1.5), x, B ? 9.2 : 10.9, z); }
   /* check-in island (B) with staff, belts, the big board */
-  for(let i=0;i<6;i++){ const x = -8.75 + i * 3.5; add(box(1.5, 1.1, .9), std('#f4f6f8', .4), x, .55, -8, LR, true); add(box(1.2, .25, 1.6), std('#2b2f36', .5), x + 1.5, .2, -8.2, LR, true); if(i % 2 === 0) idlePerson(x, 0, -8.9, 0, {top:'#1f3a6e', bottom:'#1b2230', hair:HAIRS[0], skin:pick(SKINS), hairStyle:'bun', fem:true, height:1.64, collar:'#ffffff'}); }
+  for(let i=0;i<6;i++){ const x = -8.75 + i * 3.5; if(!B){ add(box(1.5, 1.1, .9), std('#f4f6f8', .4), x, .55, -8, LR, true); add(box(1.2, .25, 1.6), std('#2b2f36', .5), x + 1.5, .2, -8.2, LR, true); } if(i % 2 === 0) idlePerson(x, 0, -8.9, 0, {top:'#1f3a6e', bottom:'#1b2230', hair:HAIRS[0], skin:pick(SKINS), hairStyle:'bun', fem:true, height:1.64, collar:'#ffffff'}); }
   A.rects.push([-10, 11.5, -9.2, -7.3]);
   face(signCanvas(1024, 256, '#1b2230', [['B', 150, '#ffc629', 170, 120], ['하루항공 · HARU AIR', 70, '#fff', 110, 600], ['체크인 · 수하물 위탁', 44, '#cfd8dc', 190, 600]]), 9, 2.25, 0, 5.2, -9.4, 0); add(box(9.2, 2.45, .2), std('#1b2230', .5), 0, 5.2, -9.55);
   const board = canvasTex(1024, 512, (g)=>{ g.fillStyle = '#0b1220'; g.fillRect(0,0,1024,512); g.fillStyle = '#ffc629'; g.font = `900 54px ${KO}`; g.fillText('출발 DEPARTURES', 30, 70); g.font = `700 40px ${KO}`; [['10:40', '도쿄(나리타)', 'HR702', '112', '탑승수속'], ['10:55', '오사카(간사이)', 'HR512', '108', '탑승수속'], ['11:20', '후쿠오카', 'HR322', '115', '대기'], ['11:45', '삿포로', 'HR842', '121', '대기'], ['12:10', '나고야', 'HR622', '104', '대기']].forEach((r, i) => { g.fillStyle = i ? '#e8eef7' : '#7CFC9A'; r.forEach((t, k) => g.fillText(t, [30, 190, 520, 720, 830][k], 150 + i * 70)); }); });
   face(board, 7, 3.5, -16, 4.6, -15.6, 0); add(box(7.3, 3.8, .2), BLACK, -16, 4.6, -15.75);
   /* self check-in kiosks, a packing bench */
-  for(const x of [-7, -5.2]){ add(box(.6, 1.4, .5), std('#f5f5f5', .3, .2), x, .7, 1.2, LR, true); add(plane(.46, .6), glowC('#e8f1ff', 1.3), x, 1.25, 1.46).rotation.x = -.2; A.rects.push([x - .35, x + .35, .9, 1.5]); }
+  for(const x of [-7, -5.2]){ if(B) B.kiosk(x, 1.2, 0, '#1f3a6e'); else{ add(box(.6, 1.4, .5), std('#f5f5f5', .3, .2), x, .7, 1.2, LR, true); add(plane(.46, .6), glowC('#e8f1ff', 1.3), x, 1.25, 1.46).rotation.x = -.2; } A.rects.push([x - .35, x + .35, .9, 1.5]); }
   face(signCanvas(512, 128, '#1f3a6e', [['셀프 체크인', 70, '#fff', 86]]), 2.2, .55, -6.1, 2.2, 1.2, 0);
-  bench(-13, 6, 0); A.rects.push([-14, -12, 5.6, 6.4]); add(box(.5, .3, .34), std('#2d6cc4', .6), -13, .64, 6, LR, true);
+  if(B) B.seats([[-13, 6, 0, 3, '#2a4e7c']]); else bench(-13, 6, 0); A.rects.push([-14, -12, 5.6, 6.4]); add(box(.5, .3, .34), std('#2d6cc4', .6), -13, .64, 6, LR, true);
   /* tax refund kiosk, convenience store, security gate */
-  add(box(.6, 1.5, .5), std('#ffffff', .3, .2), 8.5, .75, 2, LR, true); add(plane(.46, .6), glowC('#dff3ff', 1.3), 8.5, 1.25, 2.26); face(signCanvas(512, 128, '#1565c0', [['TAX REFUND · 세금 환급', 44, '#fff', 78]]), 2.0, .5, 8.5, 2.1, 2, 0); A.rects.push([8.15, 8.85, 1.7, 2.3]);
-  boxPBR(8, 3.2, 5, 19, 1.6, 9, 'tile', 2, {color:'#f4f4f6'}, LR, true); add(box(.1, 2.2, 3.4), GLASS, 14.96, 1.3, 9); add(box(.7, 1.0, 2.4), std('#f4f4f6', .5), 14.2, .5, 9, LR, true); add(box(.8, .06, 2.5), std('#6a3fa0', .5), 14.2, 1.03, 9);
+  if(B) B.kiosk(8.5, 2, 0, '#1565c0'); else{ add(box(.6, 1.5, .5), std('#ffffff', .3, .2), 8.5, .75, 2, LR, true); add(plane(.46, .6), glowC('#dff3ff', 1.3), 8.5, 1.25, 2.26); } face(signCanvas(512, 128, '#1565c0', [['TAX REFUND · 세금 환급', 44, '#fff', 78]]), 2.0, .5, 8.5, 2.1, 2, 0); A.rects.push([8.15, 8.85, 1.7, 2.3]);
+  if(!B){ boxPBR(8, 3.2, 5, 19, 1.6, 9, 'tile', 2, {color:'#f4f4f6'}, LR, true); add(box(.1, 2.2, 3.4), GLASS, 14.96, 1.3, 9); add(box(.7, 1.0, 2.4), std('#f4f4f6', .5), 14.2, .5, 9, LR, true); add(box(.8, .06, 2.5), std('#6a3fa0', .5), 14.2, 1.03, 9); }
   face(shopSign('편의점 24', 'CONVENIENCE STORE · 교통카드 환불', '#6a3fa0'), 5, .9, 14.94, 3.7, 9, -Math.PI/2);
   for(let i=0;i<8;i++) add(box(.3, .1, .22), std(pick(['#1b5e20', '#c62828', '#f2c230', '#283593']), .6), 14.2, 1.1, 8.1 + i * .25);
   A.clerk = idlePerson(15.4, 0, 9.6, -Math.PI/2, {top:'#6a3fa0', bottom:'#1b2230', hair:HAIRS[2], skin:SKINS[0], hairStyle:'short', fem:false, height:1.72});
   A.rects.push([13.8, 23, 6.4, 11.6]);
-  for(const sx of [-1, 1]){ add(box(8, 3.4, .4), std('#e3e7ea', .5), sx * 7, 1.7, -22, LR, true); A.rects.push([sx * 7 - 4, sx * 7 + 4, -22.3, -21.7]); }
+  for(const sx of [-1, 1]){ add(ubox(8, 3.4, .4), B ? B.clad('grey') : std('#e3e7ea', .5), sx * 7, 1.7, -22, LR, true); A.rects.push([sx * 7 - 4, sx * 7 + 4, -22.3, -21.7]); }
   face(signCanvas(1024, 256, '#0f67b1', [['출국장 3', 130, '#fff', 140, 512], ['DEPARTURES · 出国', 50, '#cfe6ff', 216, 512]]), 6.4, 1.6, 0, 4.4, -21.9, 0); add(box(6.6, 1.8, .2), std('#0f67b1', .5), 0, 4.4, -22.05);
   A.guard = idlePerson(2.2, 0, -21, 0, {top:'#2b3a55', bottom:'#1b2230', hair:HAIRS[0], skin:SKINS[0], hairStyle:'short', fem:false, height:1.76, cap:'#2b3a55', lanyard:true});
-  for(const z of [-18.5, -20]) for(const x of [-2.6, 2.6]) add(new THREE.CylinderGeometry(.04, .06, .95, 8), STEEL, x, .48, z, LR, true);
-  for(const x of [-2.6, 2.6]) add(box(.04, .05, 1.5), std('#1f3a6e', .6), x, .9, -19.25);
+  if(!B) for(const z of [-18.5, -20]) for(const x of [-2.6, 2.6]) add(new THREE.CylinderGeometry(.04, .06, .95, 8), STEEL, x, .48, z, LR, true);
+  if(!B) for(const x of [-2.6, 2.6]) add(box(.04, .05, 1.5), std('#1f3a6e', .6), x, .9, -19.25);
   /* a bag-drop staff member at the first desk, travellers */
   A.agent = idlePerson(-1.75, 0, -8.9, 0, {top:'#1f3a6e', bottom:'#1b2230', hair:HAIRS[2], skin:SKINS[1], hairStyle:'pony', fem:true, height:1.64, collar:'#ffffff'});
   wander({x:[-22, 22], z:[-5, 16], y:0}, 14, () => ({trolley: Math.random() < .3, pose: Math.random() < .3 ? 'pull' : null}));
@@ -7632,7 +7647,7 @@ LEVELS.depart = {
     {id:'dp_tmoney', title:'交通カードの残高をもどしてもらう', hint:'편의점 24', done:()=> !!S.dp.tmoney},
     {id:'dp_gift', title:'残ったウォンでおみやげを買う', hint:'편의점 24 · 韓国のり', done:()=> !!S.dp.gift}
   ],
-  build(){ dpBuild(this); },
+  build(){ rebuilt(14, B => dpBuild(this, B)); },
   spawn(){ S.lvl = 'G'; S.dp = {}; return {pos:V(0, 0, 14), face:V(0,0,-1), suitcase:true, pose:'pull'}; },
   ceil(){ return 11; },
   objective(){

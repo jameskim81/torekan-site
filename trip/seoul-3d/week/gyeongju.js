@@ -22,33 +22,34 @@ export function gyeongjuScenes({K, W, L}){
       {id:'wk_ktx_board', title:'電光掲示板でホームを調べる', hint:'きっぷを買ったあと、正面の掲示板へ', done:done('ktxBoard')},
       {id:'wk_ktx_ask', title:'何番ホームか、たずねる', hint:'窓口でもうひとこと', done:done('ktxAsk')}
     ],
-    build(){
+    build(){ K.rebuilt(14, B => this.lay(B)); },
+    lay(B){   // B: the parts of photo/hall.js, or null
       const A = this; A.rects = []; A.circles = [];
       /* the hall: granite floor, a glass wall under steel trusses, the departure board */
-      floorPBR(28, 28, 100, 0, 2, 'granite', 2.4, {refl:.24});
+      if(B) for(const [w, d, x, z] of [[12.3, 28, 92.15, 2], [12.3, 28, 107.85, 2], [3.4, 20.4, 100, 5.8]]) floorPBR(w, d, x, 0, z, 'granite', 2.4, {refl:.24}); else floorPBR(28, 28, 100, 0, 2, 'granite', 2.4, {refl:.24});
       const gl = add(box(28, 10, .1), GLASS_TINT, 100, 5, -11.4); gl.userData.noOcc = true;
-      for(let x=86;x<=114;x+=3.5){ add(box(.18, 10, .3), WHITE, x, 5, -11.3, K.LR, true); for(let i=0;i<4;i++){ const t = add(box(.1, .1, 7.2), WHITE, x, 9.4 + (i % 2)*.6, -8 + i*7); t.rotation.x = (i % 2 ? 1 : -1)*.08; } add(box(.14, .14, 28), WHITE, x, 10.4, 2); add(box(.14, .14, 28), WHITE, x, 9.3, 2); }
+      for(let x=86;x<=114;x+=3.5){ add(box(.18, 10, .3), WHITE, x, 5, -11.3, K.LR, true); if(B) continue; for(let i=0;i<4;i++){ const t = add(box(.1, .1, 7.2), WHITE, x, 9.4 + (i % 2)*.6, -8 + i*7); t.rotation.x = (i % 2 ? 1 : -1)*.08; } add(box(.14, .14, 28), WHITE, x, 10.4, 2); add(box(.14, .14, 28), WHITE, x, 9.3, 2); }
       for(const y of [2.6, 5.2, 7.8]) add(box(28, .1, .16), WHITE, 100, y, -11.3);
-      const roof = add(plane(28, 28), new THREE.MeshStandardMaterial({color:'#f4f6f7', roughness:.8, emissive:'#e8eef2', emissiveIntensity:.35}), 100, 10.6, 2); roof.rotation.x = Math.PI/2; roof.userData.ceiling = true;
+      const roof = add(plane(28, 28), new THREE.MeshStandardMaterial({color:'#f4f6f7', roughness:.8, emissive:'#e8eef2', emissiveIntensity:.35}), 100, B ? 11.6 : 10.6, 2); if(B) B.vault(86, 114, -12, 16, 9.4, 3.5, 1.3); roof.rotation.x = Math.PI/2; roof.userData.ceiling = true;
       for(let i=0;i<4;i++) for(const x of [92, 100, 108]) add(box(4, .06, .5), glowC('#fffaf0', 1.6), x, 9.2, -6 + i*6);
-      for(const s of [-1, 1]) add(ubox(.3, 10, 28), PBR('tile', 1.6, {color:'#e6e8ea', ns:.3}), 100 + s*14.1, 5, 2, K.LR, true); add(ubox(28, 10, .3), PBR('tile', 1.6, {color:'#e6e8ea', ns:.3}), 100, 5, 16.1, K.LR, true);
+      const wall = B ? B.clad('stone') : PBR('tile', 1.6, {color:'#e6e8ea', ns:.3}); for(const s of [-1, 1]) add(ubox(.3, 10, 28), wall, 100 + s*14.1, 5, 2, K.LR, true); add(ubox(28, 10, .3), wall, 100, 5, 16.1, K.LR, true);
       for(const [x, z, w, h, st] of [[84, -60, 16, 34, 'glass'], [102, -72, 22, 46, 'concrete'], [122, -58, 15, 30, 'tile'], [66, -74, 18, 26, 'concrete']]) building({x, z, w, d:12, h, style:st, clutter:false});
       floorPBR(120, 60, 100, -.1, -42, 'pavers', 3, {color:'#c9c4ba'});
       A.boardTex = [board(false), board(true)]; A.board = face(A.boardTex[S.wk.ktxTicket ? 1 : 0], 11, 4, 100, 6.2, -10.6); add(box(11.4, 4.4, .3), std('#1c2430', .5, .4), 100, 6.2, -10.8, K.LR, true);
       // ticket windows (left)
-      add(box(1.1, 1.05, 10), std('#1b4f9c', .45), 88.4, .52, 2, K.LR, true); add(box(1.2, .06, 10.2), PBR('granite', 1.2), 88.4, 1.08, 2); add(box(.05, 1.3, 10), GLASS, 88.6, 1.8, 2); add(box(.9, .9, 10.2), std('#1b4f9c', .5), 88.3, 3.0, 2, K.LR, true);
+      if(B) B.counter(88.4, 2, Math.PI/2, 10, '#1b4f9c', {d:1, screens:4, shift:.7}); else{ add(box(1.1, 1.05, 10), std('#1b4f9c', .45), 88.4, .52, 2, K.LR, true); add(box(1.2, .06, 10.2), PBR('granite', 1.2), 88.4, 1.08, 2); } add(box(.05, 1.3, 10), GLASS, 88.6, 1.8, 2); add(box(.9, .9, 10.2), std('#1b4f9c', .5), 88.3, 3.0, 2, K.LR, true);
       face(signCanvas(1536, 128, '#1b4f9c', [['승차권 사는 곳   Tickets   きっぷ売り場', 74, '#fff', 88]]), 9.6, .8, 88.78, 3.0, 2, Math.PI/2);
       A.clerk = idlePerson(87.4, 0, 1.4, Math.PI/2, {top:'#23395d', bottom:'#1b2230', hair:HAIRS[0], skin:SKINS[0], hairStyle:'bun', fem:true, height:1.64, lanyard:true}); idlePerson(87.4, 0, 4.6, Math.PI/2, {top:'#23395d', bottom:'#1b2230', hair:HAIRS[1], skin:SKINS[1], hairStyle:'short', height:1.74, lanyard:true});
       A.rects.push([86, 89.1, -3.2, 7.2]);
       // ticket machines (right)
-      for(let i=0;i<4;i++){ const z = -2.6 + i*1.7; add(box(.8, 1.9, 1.0), std('#e9edf1', .35, .2), 112.6, .95, z, K.LR, true); add(box(.82, .3, 1.02), std('#1b4f9c', .45), 112.6, 1.86, z); const s = add(plane(.72, .62), glowC('#cfe4ff', 1.2), 112.18, 1.35, z); s.rotation.set(0, -Math.PI/2, 0); face(signCanvas(256, 200, '#f4f8ff', [['승차권', 58, '#1b4f9c', 76], ['발매', 58, '#1b4f9c', 146]]), .66, .5, 112.17, 1.36, z, -Math.PI/2); }
+      for(let i=0;i<4;i++){ const z = -2.6 + i*1.7; if(B){ B.kiosk(112.6, z, -Math.PI/2, '#1b4f9c', 1.85); continue; } add(box(.8, 1.9, 1.0), std('#e9edf1', .35, .2), 112.6, .95, z, K.LR, true); add(box(.82, .3, 1.02), std('#1b4f9c', .45), 112.6, 1.86, z); const s = add(plane(.72, .62), glowC('#cfe4ff', 1.2), 112.18, 1.35, z); s.rotation.set(0, -Math.PI/2, 0); face(signCanvas(256, 200, '#f4f8ff', [['승차권', 58, '#1b4f9c', 76], ['발매', 58, '#1b4f9c', 146]]), .66, .5, 112.17, 1.36, z, -Math.PI/2); }
       face(signCanvas(1024, 160, '#0f3d80', [['승차권 발매기', 88, '#fff', 88], ['Ticket machines · 券売機', 36, '#cfe0ff', 140]]), 5.6, .88, 113.8, 3.1, 0, -Math.PI/2); A.rects.push([111.8, 114, -3.4, 3.4]);
       // waiting seats, a bakery stand, planters
-      for(const z of [5, 7.6]) for(let i=0;i<6;i++){ add(box(.55, .08, .5), std('#8aa0b4', .4, .5), 96.6 + i*.68, .45, z, K.LR, true); add(box(.55, .5, .06), std('#8aa0b4', .4, .5), 96.6 + i*.68, .74, z + .25, K.LR, true); if(Math.random() < .5) idlePerson(96.6 + i*.68, 0, z - .02, Math.PI, null).userData.pose = pick(['sit', 'sitPhone']); }
+      if(B) B.seats([5, 7.6].map(z => [98.3, z, 0, 6, '#2f5f95'])); for(const z of [5, 7.6]) for(let i=0;i<6;i++){ if(!B){ add(box(.55, .08, .5), std('#8aa0b4', .4, .5), 96.6 + i*.68, .45, z, K.LR, true); add(box(.55, .5, .06), std('#8aa0b4', .4, .5), 96.6 + i*.68, .74, z + .25, K.LR, true); } if(Math.random() < .5) idlePerson(96.6 + i*.68, 0, z - .02, Math.PI, null).userData.pose = pick(['sit', 'sitPhone']); }
       A.rects.push([96.2, 100.4, 4.6, 5.5], [96.2, 100.4, 7.2, 8.1]);
       add(box(4.4, 1.1, 1.6), PBR('wood', 1.4, {color:'#a9794a'}), 108, .55, 10.6, K.LR, true); add(box(4.2, .5, 1.3), GLASS, 108, 1.36, 10.6); const bg = new THREE.Group(); bg.position.set(108, 0, 10.6); K.LR.add(bg); stallFood('bread', bg, 1.1, 0, 3.6, 1.0); face(shopSign('호두과자 · 커피', 'WALNUT CAKES & COFFEE', '#6b3f22'), 4.4, .8, 108, 3.0, 9.75, Math.PI); add(box(4.6, .9, 1.7), std('#4b2c18', .6), 108, 3.0, 10.65); for(const s of [-2.1, 2.1]) add(box(.1, 2.6, .1), DARK, 108 + s, 1.8, 10.6); idlePerson(108, 0, 12, Math.PI, {top:'#f2f2f0', apron:'#6b3f22', bottom:'#2b2f36', hair:HAIRS[2], skin:SKINS[1], hairStyle:'bob', fem:true, height:1.62}); A.rects.push([105.6, 110.4, 9.6, 11.6]);
       // the way down
-      add(box(3.4, .12, 6), std('#2b3138', .5, .4), 100, .01, -7.4); for(let i=0;i<9;i++) add(box(3, .03, .34), std('#4a525b', .4, .7), 100, .06 - i*.001, -5 - i*.6); for(const s of [-1, 1]){ add(box(.14, 1, 6), GLASS_TINT, 100 + s*1.7, .55, -7.4); add(box(.2, .08, 6.1), BLACK, 100 + s*1.7, 1.08, -7.4, K.LR, true); A.rects.push([100 + s*1.7 - .15, 100 + s*1.7 + .15, -10.4, -4.4]); }
+      if(B){ B.stairsDown(100, -4.4, 3.4, 7.6); } else add(box(3.4, .12, 6), std('#2b3138', .5, .4), 100, .01, -7.4); if(!B) for(let i=0;i<9;i++) add(box(3, .03, .34), std('#4a525b', .4, .7), 100, .06 - i*.001, -5 - i*.6); for(const s of [-1, 1]){ add(box(.14, 1, 6), GLASS_TINT, 100 + s*1.7, .55, -7.4); add(box(.2, .08, 6.1), BLACK, 100 + s*1.7, 1.08, -7.4, K.LR, true); A.rects.push([100 + s*1.7 - .15, 100 + s*1.7 + .15, -10.4, -4.4]); }
       hangSign(signTex({bg:'#1b4f9c', ko:'KTX 타는 곳', en:'Platforms 1–14', ja:'KTXのりば', dir:'down'}), 100, 3.1, -4.4, 4.6, 1.15, 9.3);
       wander({x:[90, 111], z:[-3.4, 3.8], y:0}, 9); wander({x:[90, 104], z:[9, 14], y:0}, 4);
       /* the platform: canopy, yellow line, two tracks */
