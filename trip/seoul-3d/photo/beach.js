@@ -8,7 +8,7 @@ export function beachKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, per
 
   /** a black pine: a bent trunk, flat clouds of needles on a few long boughs */
   function pine(x, z, h, i = 0){
-    i = Math.abs(i); const wood = batch();
+    i = Math.round(Math.abs(i)); const wood = batch();   // whole: it picks the green of the needles
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = hash(i)*6.28; root().add(g);
     const lean = .5 + hash(i + 9)*.9, spine = new THREE.CatmullRomCurve3([V(0, -.1, 0), V(lean*.2, h*.22, .1), V(lean*.75, h*.5, -.16), V(lean*.7, h*.74, .06), V(lean*1.05, h*.94, 0)]);
     const limb = (curve, r0, r1, n) => { const t = new THREE.TubeGeometry(curve, n, 1, 9), p = t.attributes.position, c = V(0, 0, 0); for(let k = 0; k <= n; k++){ curve.getPointAt(k/n, c); const r = r0 + (r1 - r0)*Math.pow(k/n, .8); for(let j = 0; j <= 9; j++){ const q = k*10 + j; p.setXYZ(q, c.x + (p.getX(q) - c.x)*r, c.y + (p.getY(q) - c.y)*r, c.z + (p.getZ(q) - c.z)*r); } } t.computeVertexNormals(); wood.geo(t); };
