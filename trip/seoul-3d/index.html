@@ -1530,14 +1530,15 @@ function facadeNew({w, h, style='tile', shop, shopColor='#1d232b', sub, lit=.35,
       if(fcM.b > .5){
         vec3 v = normalize(-vViewPosition), d = vec3(dot(v, fcT), dot(v, fcB), max(dot(v, -fcN), .02));
         float id = floor(fcP.x / uRoom.x), D = 3.4; vec3 p = vec3(fcP.x - id * uRoom.x, fcP.y, 0.);
-        float tx = ((d.x > 0. ? uRoom.x : 0.) - p.x) / (abs(d.x) < 1e-4 ? 1e-4 : d.x), ty = ((d.y > 0. ? uRoom.y : 0.) - p.y) / (abs(d.y) < 1e-4 ? 1e-4 : d.y), tz = D / d.z;
+        // a level look never meets floor or ceiling: with a plain small number instead, the way there turned negative and one row of pixels at eye level blazed white
+        float tx = abs(d.x) < 1e-4 ? 1e5 : ((d.x > 0. ? uRoom.x : 0.) - p.x) / d.x, ty = abs(d.y) < 1e-4 ? 1e5 : ((d.y > 0. ? uRoom.y : 0.) - p.y) / d.y, tz = D / d.z;
         vec3 q = p + d * min(tx, min(ty, tz)); float fl = mod(id, 2.) * uTurn; vec2 back = vec2(q.x / uRoom.x, q.y / uRoom.y); back.x = mix(back.x, 1. - back.x, fl);
         vec3 c;
         if(tz <= tx && tz <= ty) c = fcPic(uRoom.z, back).rgb;
         else if(tx < ty) c = fcPic(uRoom.z, vec2((d.x > 0. ? 1. - q.z / D : q.z / D) * .8 + .1, q.y / uRoom.y)).rgb * .8;   // so that writing reads the right way round on both walls
         else if(d.y > 0.){ vec2 l = abs(fract(vec2(q.x / uRoom.x * 3., q.z / D * 3.)) - .5); c = mix(vec3(.72, .69, .64), vec3(2.6, 2.3, 1.8), step(max(l.x, l.y * .7), .11)); }
         else c = vec3(.42, .33, .25) * (.82 + .18 * step(.03, fract(q.x * 5.)));
-        c *= 1. - .4 * q.z / D; c *= .75 + .25 * smoothstep(0., .5, q.y);
+        c *= 1. - .4 * clamp(q.z / D, 0., 1.); c *= .75 + .25 * smoothstep(0., .5, q.y);
         vec3 n = p + d * (.75 / d.z); if(uFront >= 0. && n.x > 0. && n.x < uRoom.x && n.y > 0. && n.y < uRoom.y){ vec4 s = fcPic(uFront, vec2(n.x / uRoom.x, n.y / uRoom.y)); c = mix(c, s.rgb, s.a); }
         fcIn = c * 1.5; diffuseColor.rgb = c * .5;
       }`)
