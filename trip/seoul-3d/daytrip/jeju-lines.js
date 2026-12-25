@@ -1,6 +1,5 @@
-// The Korean lines of the three days on Jeju: [Korean, reading, Japanese], scene by scene. Apart from daytrip/lines.js on purpose:
-// that file is the list of recordings, and a line added there is recorded and paid for on the next deploy. These wait until the owner
-// has confirmed the number (src/lib/tripJeju.test.ts watches that none of them is on the list by accident).
+// The Korean lines of the three days on Jeju: [Korean, reading, Japanese], scene by scene. They are on the recording list
+// (scripts/trip3d-texts.ts): a line added here is recorded, and paid for, on the next deploy.
 import {line as dayLine} from './lines.js';
 export const JEJU_LINES = {
   jejGimpo: [
