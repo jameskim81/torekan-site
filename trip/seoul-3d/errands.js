@@ -138,6 +138,7 @@ export function mergeHome(a, b){
     for(const d of Object.keys(out.days)) if(out.days[d] === '000') delete out.days[d];
     for(const [k, v] of Object.entries(obj(h.own))) if(FURNITURE.some(f => f.id === k) && typeof v === 'string' && !(out.own[k] <= v)) out.own[k] = v;
     for(const [k, v] of Object.entries(obj(h.been))) if(PLACES.some(p => p.id === k) && typeof v === 'string' && !(out.been[k] <= v)) out.been[k] = v;
+    for(const [k, v] of Object.entries(obj(h.trips))) if(/^[a-z]{1,20}$/.test(k) && /^\d{4}-\d\d-\d\d$/.test(String(v)) && !(out.trips?.[k] <= v)) (out.trips ||= {})[k] = v;   // day trips finished: the presents on the shelf
   }
   return out;
 }

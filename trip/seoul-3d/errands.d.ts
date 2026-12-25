@@ -5,7 +5,7 @@ export type Order = { food: Food; count: number }[];
 export interface Item { color: Words & { hex: string }; thing: Words & { id: string } }
 export interface Place { id: string; ja: string; ko: string; color: string; area: number[]; start?: number[]; first?: Record<string, unknown> }
 export interface Errand { kind: Kind; place: Place; order?: Order; orders?: Order[]; people?: (Words & { who: string })[]; items?: Item[]; target?: number }
-export interface Home { days: Record<string, string>; own: Record<string, string>; been: Record<string, string> }
+export interface Home { days: Record<string, string>; own: Record<string, string>; been: Record<string, string>; trips?: Record<string, string> }
 export const FOODS: Food[];
 export const COLORS: Item['color'][];
 export const THINGS: Item['thing'][];

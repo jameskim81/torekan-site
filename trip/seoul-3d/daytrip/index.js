@@ -1,0 +1,39 @@
+// Day trips (flag tripDay, ?go=day&place=…): one place outside Seoul in about ten minutes, there and back. A run of its own like the
+// errands: the save of the long trip is never read or written. Rules shared with the page:
+//   · S.dt holds what was done in each scene of this visit
+//   · a scene may only speak lines of lines.js
+export const PLACES = {
+  suwon:{ja:'水原', ko:'수원', scenes:['swTrain', 'suwon', 'swNight'], names:{swTrain:'1号線で水原へ', suwon:'水原華城', swNight:'行理団キル・トンダク通り'}, photos:{swPond:'訪花随柳亭の写真', swGate:'八達門の写真'},
+    end:['水原の1日、おつかれさま！', 'ソウルから1号線で約1時間。次は本物の城壁の道を歩いてみよう。'], gift:'華虹門のミニチュア'},
+};
+export const placeOf = id => Object.hasOwn(PLACES, id) ? id : 'suwon';
+
+/** loads the scenes of one place and puts them into the page's lists */
+export async function openPlace(K, id){
+  const P = PLACES[id], [{line:L}, {makeKit}, {suwonScenes}] = await Promise.all([import('./lines.js'), import('../week/kit.js'), import('./suwon.js')]);
+  const W = makeKit(K);
+  W.sign = (x, z, ko, tip, o = {}) => ({x, z, r:o.r || 1.7, label:o.label || '看板を読む', sub:ko, when:o.when, run:() => { o.run && o.run(); K.readSign([L(ko)], tip, o.look || [x, z]); }});
+  W.miss = (key, o) => { K.FAILS[key] = {title:o.title, who:o.who, ...L(o.ko), tip:o.tip}; };
+  await suwonScenes({K, W, L});
+  Object.assign(K.NAMES, P.names); K.S.dt = {};
+  for(const s of P.scenes){ const l = K.LEVELS[s], build = l.build; l.build = function(){ build.call(this); W.flatten(K.LR); }; }
+  return {id, ...P, pickHTML:() => `<div class="rd-pick"><b>とちゅうから遊ぶ</b><div class="segs">${P.scenes.slice(1).map(s => `<button class="seg" type="button" data-act="next" data-to="${s}">${P.names[s]}</button>`).join('')}</div></div>`};
+}
+
+/** the last sheet: what was seen, the photos, the present for わたしのへや */
+export function finaleHTML(K, D, {kept, fresh}){
+  const {S, PHOTOS, FAILS, esc, nekoLine, IN_TOREKAN} = K, miss = S.fails.length + S.mistakes, stars = miss <= 1 ? 3 : miss <= 4 ? 2 : 1, shots = Object.keys(D.photos).filter(k => PHOTOS[k]), learned = S.learned.slice(-16), secs = Math.round(S.elapsed/1000);
+  return `<div class="stamp"><small>DAY TRIP</small><strong>${esc(D.ja)}</strong><span>日帰り完走</span></div>
+    <div class="stars" role="img" aria-label="★${stars}">${'★'.repeat(stars)}<s>${'★'.repeat(3 - stars)}</s></div>
+    <h2>${esc(D.end[0])}</h2><p>${esc(D.end[1])}</p>
+    <p>プレイ時間 ${Math.floor(secs/60)}分${secs % 60}秒 · ミス ${miss}回 · スタンプ ${S.stamps.length}個</p>
+    ${shots.length ? `<div class="eyebrow">旅のアルバム</div><div><div class="wk-album">${shots.map(k => `<figure><img src="${PHOTOS[k].url}" alt="${esc(D.photos[k])}"><figcaption>${esc(PHOTOS[k].caption)}</figcaption></figure>`).join('')}</div></div><div class="btn-row">${shots.map(k => `<button class="btn ghost" type="button" data-act="sharePhoto" data-k="${k}">${esc(D.photos[k])}を保存</button>`).join('')}</div>` : ''}
+    <div class="mission"><em>おみやげ</em>${esc(D.gift)}${fresh ? 'をもらった！ 「わたしのへや」にかざってあります。' : '（もう「わたしのへや」にあります）'}</div>
+    ${kept ? '' : '<div class="tip">この端末では記録を保存できませんでした。プライベートブラウズや空き容量を確認してください。</div>'}
+    ${S.fails.length ? `<div class="eyebrow">失敗ノート（${S.fails.length}）</div><ul class="notes">${S.fails.map(k => `<li><b>${esc(FAILS[k].title)}</b>${esc(FAILS[k].tip)}</li>`).join('')}</ul>` : '<div class="tip">失敗ゼロ。本番の日帰り旅もきっと大丈夫！</div>'}
+    ${learned.length ? `<div class="eyebrow">使った韓国語</div><ul class="learned">${learned.map(p => `<li><b>${esc(p.ko)}</b><span>${esc(p.ja)}</span></li>`).join('')}</ul>` : ''}
+    ${nekoLine('日帰りでもいっぱい歩いたにゃ！ おみやげ、へやにかざるにゃ。', 'happy')}
+    ${IN_TOREKAN && S.learned.length ? `<button class="btn tk-note" type="button" data-act="noteSave">使った韓国語（${S.learned.length}こ）をトレ韓のノートに保存</button>` : ''}
+    <div class="btn-row"><button class="btn" type="button" data-act="dayRoom">わたしのへやへ</button><button class="btn ghost" type="button" data-act="dayAgain">もう一度行く</button>${IN_TOREKAN ? '<a class="btn ghost" href="../../#/trip3d">トレ韓にもどる</a>' : ''}</div>
+    <div class="note">場所の並びは実際の場所を参考に、近くにまとめています。料金・時間の一部はゲーム内の設定です。</div>`;
+}

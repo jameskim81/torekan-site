@@ -9,6 +9,7 @@ export const SCENE_PHOTOS = {
   gwangjang:'concrete wood', ddp:'granite concrete wood asphalt', hongdae:'concrete pavers brick asphalt', namsan:'pavers concrete wood granite asphalt', jjimjil:'wood', depart:'wood concrete', room:'wood',
   ktx:'granite concrete pavers wood', ktxRide:'concrete grass asphalt granite', gyeongju:'grass pavers sand wood asphalt granite concrete', wolji:'grass granite sand pavers wood', haeundae:'sand concrete pavers granite wood asphalt', haeundaeRide:'wood concrete grass',
   jagalchi:'concrete pavers wood', gamcheon:'pavers concrete granite wood', wbus:'granite concrete asphalt', wbusRide:'concrete grass asphalt', wbusStop:'pavers concrete asphalt wood', yeosu:'grass granite concrete pavers asphalt', yeosunight:'pavers granite concrete asphalt wood',
+  swTrain:'concrete granite asphalt grass', suwon:'grass granite sand pavers ashlar brick wood concrete', swNight:'asphalt pavers granite ashlar brick wood concrete',
   back:'concrete granite pavers', backRide:'concrete grass granite asphalt',
 };
 
@@ -29,6 +30,7 @@ export const SCENE_LOOK = {
   hongdae:{pavers:'paversBlock', brick:'brickDark'}, namsan:{pavers:'paversMix', wood:'woodDeck'},
   ktx:{granite:'graniteGrid', concrete:'concretePanel'}, gyeongju:{pavers:'paversStone', grass:'lawn', wood:'woodDark'}, wolji:{pavers:'paversStone', grass:'lawn', wood:'woodDark'}, haeundae:{pavers:'paversMix', wood:'woodDeck'}, haeundaeRide:{grass:'lawn'},
   jagalchi:{pavers:'paversBlock', concrete:'concretePanel'}, gamcheon:{concrete:'plaster', pavers:'paversBlock'}, wbusStop:{pavers:'paversBlock'}, yeosu:{pavers:'paversMix', concrete:'plaster'}, yeosunight:{pavers:'paversMix', wood:'woodDeck'}, back:{granite:'graniteGrid'},
+  suwon:{pavers:'paversStone', grass:'lawn', wood:'woodDark', brick:'brickOld'}, swNight:{pavers:'paversStone', brick:'brickOld', concrete:'plaster', wood:'woodDark'},
 };
 /** the pictures that will do for a surface in a scene, best first; the first one is what the scene asks for */
 export function surfaceFiles(kind, id, fine){
