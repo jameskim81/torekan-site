@@ -72,12 +72,14 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);overflow:hidd
 #view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 
 /* HUD */
-.hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0;display:grid;gap:8px;pointer-events:none}
+.hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;pointer-events:none}
 .hud-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .scene-tag{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:5px 12px 5px 5px;box-shadow:var(--shadow);min-width:0}
 .scene-tag b{background:var(--arex);color:#fff;font-size:10.5px;letter-spacing:.08em;border-radius:999px;padding:4px 8px;font-weight:800;white-space:nowrap}
-.scene-tag span{font-weight:800;font-size:13px;white-space:nowrap}
-.hud-actions{display:flex;gap:6px;pointer-events:auto}
+.scene-tag b{flex:none}
+.scene-word{font-style:normal}
+.scene-tag span{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hud-actions{flex:none;display:flex;gap:6px;pointer-events:auto}
 .pill-btn{font:inherit;font-size:12px;font-weight:800;border:0;border-radius:999px;padding:8px 11px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);cursor:pointer;white-space:nowrap}
 .pill-btn:focus-visible,.btn:focus-visible,.choice:focus-visible,.say:focus-visible,.act-btn:focus-visible,.mbtn:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
 .hud-main{display:flex;gap:8px;align-items:flex-start}
@@ -156,7 +158,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);overflow:hidd
 .btn-row{display:grid;gap:8px}
 /* きょうのおつかい · わたしのへや */
 .mode .sheet-inner{max-height:72vh}
-@media (max-width:420px){.mode #viewBtn{display:none}}
+@media (max-width:420px){.mode #viewBtn{display:none} .view-word,.scene-word{display:none} .pill-btn{padding:8px 9px} .scene-tag{gap:6px;padding-right:10px}}
 .chip.coin i,.coin-get i,.shop .btn i{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2a8,#f2b51d 60%,#c98508);box-shadow:inset 0 0 0 1.5px #c98508;display:inline-block;flex:none}
 .coin-get{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800}
 .coin-get i{width:24px;height:24px}.coin-get b{font-size:20px}
@@ -406,7 +408,7 @@ img.selfie{width:100%;border-radius:12px;border:6px solid #fff;box-shadow:0 8px 
     <div class="hud-row">
       <div class="hud-start"><button class="exitbtn" id="exitBtn" type="button" aria-label="旅をやめてトレ韓にもどる" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="scene-tag"><b id="sceneNum">SCENE 1</b><span id="sceneName">仁川空港</span></div></div>
       <div class="hud-actions">
-        <button class="pill-btn" id="viewBtn" type="button">視点：3人称</button>
+        <button class="pill-btn" id="viewBtn" type="button" aria-label="視点：3人称"><span class="view-word">視点：</span><span id="viewName">3人称</span></button>
         <button class="pill-btn menubtn" id="menuBtn" type="button">メニュー</button>
       </div>
     </div>
@@ -860,12 +862,14 @@ function lightPool(x, y, z, r, color='#ffe2b0', k=.5, night=false, parent){
 }
 function glowSprite(x, y, z, s, color='#ffe6b0', k=1, night=false, parent){
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:radialTex(), color:new THREE.Color(color).multiplyScalar(k), transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, fog:false}));
+  /* a glow is for looking at from a distance: right in front of the camera it would only be a haze over the picture */
+  const at = new THREE.Vector3(); sp.onBeforeRender = (r, sc, c) => { sp.material.opacity = THREE.MathUtils.smoothstep(at.setFromMatrixPosition(sp.matrixWorld).distanceTo(c.position), .9 + s*.4, 2.2 + s*1.1); };
   sp.position.set(x, y, z); sp.scale.set(s, s, 1); sp.userData.keep = true; (parent || LR).add(sp); if(night) nightObjs.push(sp); return sp;
 }
 const beamMat = (color, k) => new THREE.ShaderMaterial({
   uniforms:{uColor:{value:new THREE.Color(color)}, uK:{value:k}},
-  vertexShader:'varying float vY; varying vec3 vN; varying vec3 vV; void main(){ vY = uv.y; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-  fragmentShader:'uniform vec3 uColor; uniform float uK; varying float vY; varying vec3 vN; varying vec3 vV; void main(){ float e = pow(abs(dot(vN, vV)), 1.6); float a = uK * e * pow(vY, 1.7); gl_FragColor = vec4(uColor * a, a); }',
+  vertexShader:'varying float vY; varying vec3 vN; varying vec3 vV; varying float vD; void main(){ vY = uv.y; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vD = length(mv.xyz); gl_Position = projectionMatrix * mv; }',
+  fragmentShader:'uniform vec3 uColor; uniform float uK; varying float vY; varying vec3 vN; varying vec3 vV; varying float vD; void main(){ float e = pow(abs(dot(vN, vV)), 1.6); float a = uK * e * pow(vY, 1.7) * smoothstep(1.5, 5., vD); gl_FragColor = vec4(uColor * a, a); }',
   transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide
 });
 function beam(x, y, z, h, r0, r1, color='#ffe6b8', k=.18, night=false, parent){
@@ -7606,14 +7610,15 @@ function dpBuild(A, B){
   floorPBR(60, 46, 0, 0, -4, 'terrazzo', 8, {color:'#ffffff', refl:.25});
   const ceil = add(plane(62, 48), std('#f2f4f6', .85), 0, B ? 12 : 11, -4); ceil.rotation.x = Math.PI/2; ceil.userData.ceiling = true;
   if(B){   // the building round the hall: an arched roof, planes on the west side, shops and the way to security in the north
-    B.vault(-31, 31, -23, 19, 9.6, 4.2, 1.9); B.trees([-24, -12, 0, 12, 24].flatMap(x => [8, -16].map(z => [x, z])), 10.6, .36);
+    B.vault(-31, 31, -23, 19, 9.6, 4.2, 1.9); B.trees([-24, -12, 12, 24].flatMap(x => [8, -16].map(z => [x, z])), 10.6, .36);
     B.glazing(-30.6, -2, Math.PI/2, 42, 10.4); B.apron(-31, -2, -1); add(ubox(.3, 10.4, 42), B.clad('white'), 30.8, 5.2, -2, LR, true);
     for(const s of [-1, 1]) add(ubox(20, 10.4, .3), B.clad('white'), s*21, 5.2, -22.5, LR, true); add(ubox(22, 7, .3), B.clad('white'), 0, 6.9, -22.5, LR, true); add(ubox(22, 3.4, .2), B.clad('grey'), 0, 1.7, -26.8);
     B.egates([-1.8, -.6, .6, 1.8], -23.6); B.queue([[-2.6, -18.5], [-2.6, -20.6]], [[2.6, -18.5], [2.6, -20.6]]); for(const z of [-16, -10, -4, 2, 8]) B.seats([[-29.2, z, -Math.PI/2, 7, '#2a4e7c']]);
     for(const [x, ko, en, c] of [[-24.5, '서점', 'BOOKS · 本', '#2f5d50'], [-16.5, '카페', 'COFFEE · カフェ', '#5b3a24'], [16.5, '약국', 'PHARMACY · 薬局', '#1f7a4d'], [24.5, '환전', 'CURRENCY EXCHANGE · 両替', '#c08a00']]){ B.shop(x, -21.5, 0, 7, 1.7, c); face(shopSign(ko, en, c), 5, .9, x, 3.85, -20.62, 0); }
     B.checkin([-8.75, -5.25, -1.75, 1.75, 5.25, 8.75], -8, 'HARU AIR'); B.shop(17.6, 9, -Math.PI/2, 5, 5, '#6a3fa0'); B.counter(14.2, 9, -Math.PI/2, 2.4, '#6a3fa0', {screens:1, shift:.7});
   }
-  for(let x=-24; x<=24; x+=12) for(const z of [8, -16]) { if(!B) add(new THREE.CylinderGeometry(.5, .5, 11, 16), std('#e3e7ea', .5, .2), x, 5.5, z, LR, true); A.circles.push([x, z, .7]); }
+  for(const x of [-24, -12, 12, 24]) for(const z of [8, -16]) {   // none at 0: it would stand before the sign of the gate
+    if(!B) add(new THREE.CylinderGeometry(.5, .5, 11, 16), std('#e3e7ea', .5, .2), x, 5.5, z, LR, true); A.circles.push([x, z, .7]); }
   add(box(62, 9, .3), GLASS_TINT, 0, 5.5, 19); for(let x=-30; x<=30; x+=6) add(box(.2, 11, .3), STEEL, x, 5.5, 18.9);
   A.rects.push([-31, 31, 18.6, 20]);
   for(let x=-20; x<=20; x+=10) for(const z of [0, -10]){ add(box(6, .1, .5), glowC('#ffffff', 1.5), x, B ? 9.2 : 10.9, z); }
@@ -8793,7 +8798,7 @@ function chips(){
 function refreshHUD(){
   if(!LEVEL) return;
   const path = pathNow(), idx = path.indexOf(keyOf(LEVEL_ID));
-  $('sceneNum').textContent = `SCENE ${idx + 1}/${path.length}`; $('sceneName').textContent = LEVEL.name;
+  $('sceneNum').innerHTML = `<i class="scene-word">SCENE </i>${idx + 1}/${path.length}`; $('sceneName').textContent = LEVEL.name;
   $('objText').textContent = S.done ? 'クリア！' : LEVEL.objective();
   $('wallet').innerHTML = MODE ? coinChip() : chips();
   if(MODE) $('sceneNum').textContent = LEVEL_ID === 'room' ? 'へや' : `おつかい ${MODE_IDX.i + 1}/${PER_DAY}`;
@@ -9010,7 +9015,7 @@ const VIEW_LABEL = {third:'3人称', first:'1人称', top:'見下ろし'};
 $('viewBtn').addEventListener('click', () => {
   if(cam.mode === 'intro') return;
   cam.mode = {third:'first', first:'top', top:'third'}[cam.mode]; cam.saved = cam.mode;
-  $('viewBtn').textContent = '視点：' + VIEW_LABEL[cam.mode];
+  $('viewName').textContent = VIEW_LABEL[cam.mode]; $('viewBtn').setAttribute('aria-label', '視点：' + VIEW_LABEL[cam.mode]);
   for(const m of ceilingMeshes) m.visible = cam.mode !== 'top';
 });
 function focusOn(look){
