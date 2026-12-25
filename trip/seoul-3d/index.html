@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ソウル旅リハーサル</title>
 <script type="importmap">
-{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./daytrip/gangneung.js":"./daytrip/gangneung.js?v=192ade6365","./daytrip/index.js":"./daytrip/index.js?v=dbd63371d3","./daytrip/jeonju.js":"./daytrip/jeonju.js?v=31c53f1a1a","./daytrip/lines.js":"./daytrip/lines.js?v=606b00e8f7","./daytrip/suwon.js":"./daytrip/suwon.js?v=965e92c0d1","./errands.js":"./errands.js?v=41969f8470","./flow.js":"./flow.js?v=74286ab4d3","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/coast.js":"./photo/coast.js?v=8291159bda","./photo/curves.js":"./photo/curves.js?v=febc403985","./photo/factory.js":"./photo/factory.js?v=5b6e27679b","./photo/fortress.js":"./photo/fortress.js?v=f1b42d1a5d","./photo/hall.js":"./photo/hall.js?v=5d4cbc4672","./photo/hanok.js":"./photo/hanok.js?v=0d205ee8d8","./photo/harbor.js":"./photo/harbor.js?v=02f9888400","./photo/jeonju.js":"./photo/jeonju.js?v=151cc16e62","./photo/market.js":"./photo/market.js?v=c9bd7498b5","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/parts.js":"./photo/parts.js?v=fbc57efb60","./photo/photo.js":"./photo/photo.js?v=33fc62f6ef","./photo/port.js":"./photo/port.js?v=5283bdff83","./photo/rest.js":"./photo/rest.js?v=30a33937fb","./photo/ride.js":"./photo/ride.js?v=cded558f95","./photo/river.js":"./photo/river.js?v=efb521eec7","./photo/summit.js":"./photo/summit.js?v=c030703801","./photo/tombs.js":"./photo/tombs.js?v=107b9c6c44","./photo/town.js":"./photo/town.js?v=746063786d","./photo/youth.js":"./photo/youth.js?v=d757f0c883","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=c75e6784fe","./week/gyeongju.js":"./week/gyeongju.js?v=30880b4c43","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=fff0e2dd9e","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=edbe2d1b6e"}}
+{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./album.js":"./album.js?v=c9e558abae","./daytrip/gangneung.js":"./daytrip/gangneung.js?v=192ade6365","./daytrip/index.js":"./daytrip/index.js?v=dbd63371d3","./daytrip/jeonju.js":"./daytrip/jeonju.js?v=31c53f1a1a","./daytrip/lines.js":"./daytrip/lines.js?v=606b00e8f7","./daytrip/suwon.js":"./daytrip/suwon.js?v=965e92c0d1","./errands.js":"./errands.js?v=41969f8470","./flow.js":"./flow.js?v=74286ab4d3","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/coast.js":"./photo/coast.js?v=8291159bda","./photo/curves.js":"./photo/curves.js?v=febc403985","./photo/factory.js":"./photo/factory.js?v=5b6e27679b","./photo/fortress.js":"./photo/fortress.js?v=f1b42d1a5d","./photo/hall.js":"./photo/hall.js?v=5d4cbc4672","./photo/hanok.js":"./photo/hanok.js?v=0d205ee8d8","./photo/harbor.js":"./photo/harbor.js?v=02f9888400","./photo/jeonju.js":"./photo/jeonju.js?v=151cc16e62","./photo/market.js":"./photo/market.js?v=c9bd7498b5","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/parts.js":"./photo/parts.js?v=fbc57efb60","./photo/photo.js":"./photo/photo.js?v=33fc62f6ef","./photo/port.js":"./photo/port.js?v=5283bdff83","./photo/rest.js":"./photo/rest.js?v=30a33937fb","./photo/ride.js":"./photo/ride.js?v=cded558f95","./photo/river.js":"./photo/river.js?v=efb521eec7","./photo/summit.js":"./photo/summit.js?v=c030703801","./photo/tombs.js":"./photo/tombs.js?v=107b9c6c44","./photo/town.js":"./photo/town.js?v=746063786d","./photo/youth.js":"./photo/youth.js?v=d757f0c883","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=c75e6784fe","./week/gyeongju.js":"./week/gyeongju.js?v=30880b4c43","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=fff0e2dd9e","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=edbe2d1b6e"}}
 </script>
 <!-- asked for at once instead of one after another as each file names the next -->
 <link rel="modulepreload" href="./three-0.165.0/three.module.min.js" crossorigin>
@@ -285,6 +285,28 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);overflow:hidd
 .fourcut b{font-size:10px;letter-spacing:.12em;text-align:center;color:#1b2230;font-family:var(--f-ko)}
 .fourcut.black b{color:#fff}
 .auto-btn{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);z-index:3;font:inherit;font-size:14px;font-weight:800;border:0;border-radius:999px;padding:11px 16px;background:#ffc629;color:#1b2230;box-shadow:0 4px 0 #c99400,0 6px 14px rgba(0,0,0,.25);cursor:pointer}
+.hud-right{display:grid;gap:8px;justify-items:end;align-content:start}
+.cam-btn{pointer-events:auto;width:48px;height:48px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--card);color:var(--ink);box-shadow:var(--shadow);cursor:pointer}
+.cam-btn[hidden],.shoot[hidden],.tabs button[hidden]{display:none}
+.cam-btn:focus-visible,.shoot button:focus-visible,.shots button:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+.shooting .hud,.shooting .joy,.shooting .act-btn,.shooting .skip-btn,.shooting .auto-btn,.shooting .neko-bubble,.shooting .stamp-pop,.shooting .build-ver{display:none!important}
+.shoot{position:absolute;inset:0;z-index:4;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+.shoot button{pointer-events:auto}
+.shoot-top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:start;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0}
+.shoot-x{width:44px;height:44px;border-radius:50%;border:0;background:rgba(12,16,22,.6);color:#fff;font-size:18px;cursor:pointer}
+.shoot-place{justify-self:center;text-align:center;background:rgba(12,16,22,.6);color:#fff;border-radius:16px;padding:7px 16px;display:grid;line-height:1.3;max-width:100%}
+.shoot-place b{font-size:17px;overflow-wrap:anywhere}.shoot-place span{font-size:12px}
+.shoot-low{padding:26px 12px calc(env(safe-area-inset-bottom,0px) + 18px);background:linear-gradient(transparent,rgba(8,12,18,.62));display:grid;gap:14px}
+.shoot-pose{justify-content:center;min-height:44px}.shoot-pose .seg{min-height:44px;pointer-events:auto}
+.shoot-row{display:grid;grid-template-columns:1fr 76px 1fr;align-items:center;justify-items:center}
+.shoot-go{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#fff;background-clip:content-box;padding:4px;cursor:pointer}
+.shoot-go:active{transform:scale(.94)}.shoot-go:disabled{opacity:.5}
+.shoot-self{font:inherit;font-size:12.5px;font-weight:800;min-height:44px;border-radius:999px;border:0;padding:8px 12px;background:rgba(255,255,255,.92);color:#1b2230;cursor:pointer}
+.shoot-last{width:56px;height:56px;border-radius:12px;border:2.5px solid #fff;background:rgba(12,16,22,.6) center/cover;color:#fff;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shots button{font:inherit;text-align:left;border:0;border-radius:12px;padding:5px 5px 9px;background:var(--soft);color:var(--ink);cursor:pointer;display:grid;gap:1px;align-content:start;font-size:11px}
+.shots img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;margin-bottom:3px}.shots b{font-size:13px;overflow-wrap:anywhere}
+.shot1{display:grid;gap:10px;text-align:center}.shot1 img{width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:#11151b}.shot1 b{font-size:18px;display:block}.shot-row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.shot-row .btn{margin:0}
 .auto-btn.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
 .choice.ok{position:relative;border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card));animation:okpop .45s ease-out}
 .choice.ok::after{content:'ピンポン♪';position:absolute;right:10px;top:-11px;font-size:11px;font-weight:900;color:#fff;background:var(--ok);border-radius:999px;padding:2px 8px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
@@ -362,7 +384,7 @@ img.selfie{width:100%;border-radius:12px;border:6px solid #fff;box-shadow:0 8px 
 .phone-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px;font-weight:800;font-size:13px}
 .phone-top b{font-size:15px}
 .phone-top button{font:inherit;font-weight:800;border:0;background:var(--soft);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px 10px 8px}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px 10px 8px}
 .tabs button{font:inherit;font-size:11.5px;font-weight:800;border:0;border-radius:12px;padding:8px 4px;background:var(--soft);color:var(--muted);cursor:pointer;display:grid;gap:2px;justify-items:center}
 .tabs button i{font-style:normal;font-size:16px}
 .tabs button[aria-selected="true"]{background:var(--arex);color:#fff}
@@ -418,7 +440,8 @@ img.selfie{width:100%;border-radius:12px;border:6px solid #fff;box-shadow:0 8px 
         <div class="wallet" id="wallet"></div>
         <div class="hud-note" id="hudNote" role="status" hidden></div>
       </div>
-      <canvas id="minimap" width="216" height="216" aria-label="ミニマップ（タップで大きな地図）"></canvas>
+      <div class="hud-right"><canvas id="minimap" width="216" height="216" aria-label="ミニマップ（タップで大きな地図）"></canvas>
+        <button class="cam-btn" id="camBtn" type="button" aria-label="写真をとる" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3.4l1.5-2.4h6.2L16.6 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.4"/></svg></button></div>
     </div>
   </header>
   <div class="joy" id="joy" hidden>
@@ -427,6 +450,11 @@ img.selfie{width:100%;border-radius:12px;border:6px solid #fff;box-shadow:0 8px 
   <button class="act-btn" id="actBtn" type="button" hidden></button>
   <button class="skip-btn" id="skipBtn" type="button" hidden>次の駅へ ▶▶</button>
   <button class="auto-btn" id="autoBtn" type="button" hidden aria-label="黄色い◆まで自動で歩く">◆まで歩く</button>
+  <div class="shoot" id="shoot" hidden role="group" aria-label="カメラ">
+    <div class="shoot-top"><button type="button" class="shoot-x" id="shootX" aria-label="カメラを閉じる">✕</button><div class="shoot-place"><b id="shootKo" lang="ko"></b><span id="shootJa"></span></div></div>
+    <div class="shoot-low"><div class="segs shoot-pose" id="shootPose" role="group" aria-label="ポーズ"></div>
+      <div class="shoot-row"><button type="button" class="shoot-self" id="shootSelf"></button><button type="button" class="shoot-go" id="shootGo" aria-label="シャッター"></button><button type="button" class="shoot-last" id="shootLast" aria-label="アルバムを開く"></button></div></div>
+  </div>
   <div class="stamp-pop" id="stampPop" hidden aria-live="polite"></div>
   <div class="neko-bubble" id="nekoBubble" hidden aria-live="polite"></div>
   <div class="fade on" id="fade" aria-hidden="true"></div>
@@ -441,6 +469,7 @@ img.selfie{width:100%;border-radius:12px;border:6px solid #fff;box-shadow:0 8px 
         <button type="button" role="tab" data-tab="quest" aria-selected="false"><i>★</i>クエスト</button>
         <button type="button" role="tab" data-tab="phrase" aria-selected="false"><i>가</i>韓国語</button>
         <button type="button" role="tab" data-tab="zukan" aria-selected="false"><i>✕</i>失敗図鑑</button>
+        <button type="button" role="tab" data-tab="album" id="albumTab" aria-selected="false" hidden><i>◉</i>写真</button>
         <button type="button" role="tab" data-tab="settings" aria-selected="false"><i>⚙</i>設定</button>
       </nav>
       <div class="menu-body" id="menuBody"></div>
@@ -486,6 +515,7 @@ img.selfie{width:100%;border-radius:12px;border:6px solid #fff;box-shadow:0 8px 
 import { tripSpeechParts } from './recorded-speech.js';
 import { buyThing, coinsOf, COUNTS, dayOf as dateKey, finishErrand, FOODS, FURNITURE, itemText, KINDS, LINES, mergeHome, orderText, owns, PER_DAY, PLACES, rngOf, starsOf, starsToday, todaysErrands, trayRight, whyNot } from './errands.js';
 import { routeMapHTML } from './routes.js';
+import { addShot, dayText, LIMIT, listShots, placeOf, removeShot, shareShot } from './album.js';
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -526,6 +556,7 @@ const canvas = $('view');
 const DEBUG = /^#debug\b/.test(location.hash);
 /* 「look=new」 (トレ韓's tripNature flag): leafy trees, lit grass that sways, clouds. Without it the scenery is as before. */
 /* ?map=1 (flag tripRouteMap): a line map to read before every question about trains, and Japanese on their buttons and ticket machines from the start */
+const ALBUM = new URLSearchParams(location.search).get('album') === '1';
 const GUIDE = new URLSearchParams(location.search).get('map') === '1';
 /* ?flow=1 (flag tripFlow): photographs and days 4–7 are fetched scene by scene, the picture gets sharper on phones that keep up (flow.js) */
 const FLOW = new URLSearchParams(location.search).get('flow') === '1';
@@ -5575,7 +5606,7 @@ function suShoot(){
   function done(){
     cam.mode = prevMode; player.userData.pose = null; S.su.photo = true; learn(P('네컷사진','ネコッサジン','4カット写真'));
     const frame = S.su.frame || 'white';
-    PHOTOS.fourcut = {urls:shots.slice(), frame};
+    PHOTOS.fourcut = {urls:shots.slice(), frame}; if(ALBUM && shots.every(Boolean)) photoBlob('fourcut').then(b => b && keepShot(b, {})).catch(() => {});
     setTimeout(() => infoSheet('포토 하루 · 4CUT', '写真ができた！', `<div class="fourcut ${frame}">${shots.map(u => u ? `<img src="${u}" alt="撮影した写真">` : '<div class="noimg"></div>').join('')}<b>SEOUL REHEARSAL · 성수</b></div><p class="muted">韓国の若者に大人気の「네컷사진（4カット写真）」。友達と撮るのが定番です。</p>${shots.some(Boolean) ? '<button class="btn ghost" type="button" data-act="sharePhoto" data-k="fourcut">画像を保存・シェア</button>' : ''}`), 500);
   }
 }
@@ -5901,7 +5932,7 @@ function hgSelfie(){
   const prev = cam.mode; cam.mode = 'third'; cam.yawT = null; cam.yaw = 0; cam.distT = cam.dist = 2.0; cam.pitch = .02; player.userData.pose = 'peace';
   toast('하나, 둘, 셋!', '夕日をバックに…', 1300);
   setTimeout(() => { tone([1800], 'square', .05, .05); capture(url => { flash(); cam.mode = prev; player.userData.pose = S.hg.cooked && !S.hg.ate ? 'cup' : 'free'; S.hg.selfie = true; learn(P('셀카','セルカ','自撮り'));
-    if(url) PHOTOS.selfie = {url};
+    if(url){ PHOTOS.selfie = {url}; keepShot(url, {}); }
     setTimeout(() => infoSheet('한강 노을 · SELFIE', '漢江の夕日と1枚', `${url ? `<img class="selfie" src="${url}" alt="漢江の夕日をバックにした写真">` : ''}<p class="muted">韓国語で自撮りは「셀카（セルカ）」。</p>${url ? '<button class="btn ghost" type="button" data-act="sharePhoto" data-k="selfie">画像を保存・シェア</button>' : ''}`), 300); }); }, 1500);
 }
 function eatRamen(){
@@ -6228,7 +6259,7 @@ function snapPhoto(o){
   toast(o.count || '하나, 둘, 셋!', o.countJa || 'はい、チーズ！', 1300);
   setTimeout(() => { tone([1800], 'square', .05, .05); capture(url => {
     flash(); cam.mode = prev; player.userData.pose = prevPose === 'peace' ? 'free' : prevPose;
-    if(url) PHOTOS[o.key] = {url, caption:o.caption, text:o.text};
+    if(url){ PHOTOS[o.key] = {url, caption:o.caption, text:o.text}; keepShot(url, {ko:o.caption, title:o.title}); }
     o.done && o.done(url);
     setTimeout(() => infoSheet(o.caption, o.title, `${url ? `<img class="selfie" src="${url}" alt="${esc(o.title)}">` : ''}<p class="muted">${esc(o.note || '')}</p>${url ? `<button class="btn ghost" type="button" data-act="sharePhoto" data-k="${o.key}">画像を保存・シェア</button>` : ''}`), 300);
   }); }, 1500);
@@ -8806,10 +8837,10 @@ function refreshHUD(){
   $('wallet').innerHTML = MODE && !DAY ? coinChip() : chips();
   if(DAY) $('sceneNum').textContent = `日帰り ${idx + 1}/${path.length}`;
   else if(MODE) $('sceneNum').textContent = LEVEL_ID === 'room' ? 'へや' : `おつかい ${MODE_IDX.i + 1}/${PER_DAY}`;
-  joyEl.hidden = !!S.ui;
+  joyEl.hidden = !!S.ui; $('camBtn').hidden = !ALBUM || !!S.ui || cam.mode === 'intro';
   skipBtn.hidden = !(LEVEL.canSkip && LEVEL.canSkip() && !S.ui);
 }
-setInterval(() => { if(LEVEL && !S.ui){ $('objText').textContent = LEVEL.objective(); skipBtn.hidden = !(LEVEL.canSkip && LEVEL.canSkip()); checkQuests(); } }, 400);
+setInterval(() => { if(LEVEL && !S.ui){ $('camBtn').hidden = !ALBUM || cam.mode === 'intro'; $('objText').textContent = LEVEL.objective(); skipBtn.hidden = !(LEVEL.canSkip && LEVEL.canSkip()); checkQuests(); } }, 400);
 skipBtn.addEventListener('click', () => { if(LEVEL && LEVEL.skip) LEVEL.skip(); });
 
 /* ---------- quests & stamps ---------- */
@@ -9040,16 +9071,17 @@ canvas.addEventListener('pointermove', e => {
   if(pointers.size === 1){
     cam.yaw -= dx * .0062; cam.yawT = null;
     if(cam.mode === 'first') cam.fpPitch = clamp(cam.fpPitch - dy * .005, -1.2, 1.2);
-    else cam.pitch = clamp(cam.pitch + dy * .005, -.12, 1.38);
+    else cam.pitch = clamp(cam.pitch + dy * .005, SHOOT.on ? -.5 : -.12, 1.38);
   }else if(pointers.size === 2){
     const [a,b] = [...pointers.values()]; const d = Math.hypot(a.x-b.x, a.y-b.y);
-    if(pinch0) cam.distT = zoomTo(cam.distT * pinch0 / d); pinch0 = d;
+    if(pinch0) zoomBy(pinch0 / d); pinch0 = d;
   }
 });
 const endPtr = e => { pointers.delete(e.pointerId); pinch0 = 0; };
 canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+const zoomBy = k => { if(SHOOT.on && cam.mode === 'first'){ SHOOT.zoom = clamp(SHOOT.zoom*k, .35, 1); resize.fov(); } else cam.distT = zoomTo(cam.distT*k); };
 const zoomTo = d => LEVEL?.farCam ? Math.min(d, LEVEL.farCam) : clamp(d, 1.4, 22);   // farCam: a place too small to step back in
-canvas.addEventListener('wheel', e => { e.preventDefault(); cam.distT = zoomTo(cam.distT * Math.exp(e.deltaY * .0012)); }, {passive:false});
+canvas.addEventListener('wheel', e => { e.preventDefault(); zoomBy(Math.exp(e.deltaY * .0012)); }, {passive:false});
 
 /* ---------- joystick + keyboard ---------- */
 const input = {x:0, y:0}, keys = new Set();
@@ -9064,6 +9096,7 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase(); keys.add(k);
   if((k === 'e' || k === 'enter' || k === ' ') && curSpot && !S.ui){ e.preventDefault(); actBtn.click(); }
   if(k === 'v') $('viewBtn').click();
+  if(SHOOT.on){ if(k === 'escape') shootEnd(); else if(k === ' ' || k === 'enter'){ if(!e.target.closest?.('button')){ e.preventDefault(); shutter(); } } return; }
   if(k === 'm' || k === 'escape'){ if(S.ui === 'menu') closeMenu(); else if(!S.ui) openMenu('map'); }
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
@@ -9303,6 +9336,8 @@ function renderMenu(tab){
       <h3>スタンプ帳（${S.stamps.length}）</h3><div class="stampgrid">${S.stamps.map(s => `<div class="st"><b>★</b><span>${esc(s.title)}</span><small>${esc(s.place)}</small></div>`).join('') || '<p class="muted">サブクエストをクリアするとスタンプが押されます。</p>'}</div>`;
   }else if(tab === 'phrase'){
     body.innerHTML = S.learned.length ? `<p class="muted">この旅で使った・見た韓国語（${S.learned.length}）</p><ul class="plist">${S.learned.map(p => `<li><div><b>${esc(p.ko)}</b><small>${esc(rd(p))}</small><span>${esc(p.ja)}</span></div><button class="say" type="button" data-say="${esc(p.ko)}">▶</button></li>`).join('')}</ul>` : '<p class="muted">まだありません。人と話したり、案内を読んだりすると増えていきます。</p>';
+  }else if(tab === 'album'){
+    albumList(body);
   }else if(tab === 'zukan'){
     body.innerHTML = zukanHTML();
   }else if(tab === 'settings'){
@@ -9321,6 +9356,7 @@ menuEl.addEventListener('click', e => {
   const t = e.target.closest('[data-tab]'); if(t){ renderMenu(t.dataset.tab); return; }
   if(e.target.closest('[data-close]')){ closeMenu(); return; }
   const s = e.target.closest('[data-say]'); if(s){ say(s.dataset.say, true); return; }
+  const sh = e.target.closest('[data-shot]'); if(sh){ albumPress(sh); return; }
   const q = e.target.closest('[data-q]'); if(q){ setQuality(q.dataset.q); perfArm(); renderMenu('settings'); return; }
   const sn = e.target.closest('[data-snd]'); if(sn){ S.sound = sn.dataset.snd === '1'; unlockSound.quiet && unlockSound.quiet(); if(!S.sound){ stopAmbience(); stopVoice(); } else { audioCtx(); setAmbience(LEVEL.amb || 'hall'); } renderMenu('settings'); return; }
   const h = e.target.closest('[data-hint]'); if(h){ S.hint = h.dataset.hint === '1'; renderMenu('settings'); return; }
@@ -9366,6 +9402,79 @@ function drawBigMap(){ const bm = $('bigMap'); if(!bm) return; paintMap(bm.getCo
 /* ---------- photo capture ---------- */
 const CAPTURE = {q:[]};
 function capture(cb){ CAPTURE.q.push(cb); }
+/* ---------- a picture anywhere (?album=1): the camera button, its viewfinder, and the album in the menu ---------- */
+const SHOOT = {on:false, self:true, pose:'peace', zoom:1, prev:null, busy:false, url:null};
+const POSES = [['peace', 'ピース'], ['heart', 'ハート'], ['wave', '手をふる'], ['free', 'ふつう']];
+const still = () => ['sit', 'sitEat', 'sitPhone', 'ride'].includes(SHOOT.prev?.pose);   // seated or on a bicycle: stays as it is
+function shootStart(){
+  if(!ALBUM || !LEVEL || S.ui || cam.mode === 'intro' || SHOOT.on) return;
+  SHOOT.prev = {mode:cam.mode, pose:player.userData.pose, yaw:cam.yaw, pitch:cam.pitch, fp:cam.fpPitch, dist:cam.distT, face:wantFace.clone(), buddy:BUDDY.model?.visible};
+  S.ui = 'camera'; SHOOT.on = true; SHOOT.zoom = 1; $('app').classList.add('shooting'); $('shoot').hidden = false; cam.yawT = null;
+  const p = placeOf(LEVEL_ID); $('shootKo').textContent = p.ko; $('shootJa').textContent = p.ja;
+  cam.pitch = Math.min(cam.pitch, .1); cam.distT = zoomTo(Math.min(cam.distT, LEVEL.closeCam || 3.2));
+  shootSelf(!LEVEL.farCam); refreshHUD(); updateSpot(); autoUI(); lastShot(); $('shootGo').focus({preventScroll:true});
+}
+function shootSelf(on){
+  SHOOT.self = on; cam.mode = on ? 'third' : 'first'; for(const m of ceilingMeshes) m.visible = true;
+  if(!on) cam.fpPitch = 0; else SHOOT.zoom = 1; resize.fov();
+  $('shootSelf').textContent = on ? '景色だけにする' : 'じぶんも入る'; shootPoses();
+}
+function shootPoses(){
+  $('shootPose').innerHTML = SHOOT.self && !still() ? POSES.map(([k, n]) => `<button type="button" class="seg ${SHOOT.pose === k ? 'on' : ''}" data-pose="${k}" aria-pressed="${SHOOT.pose === k}">${n}</button>`).join('') : '';
+}
+function shootTick(){
+  if(BUDDY.model) BUDDY.model.visible = SHOOT.self && SHOOT.prev.buddy !== false;
+  if(!SHOOT.self || still()) return;
+  player.userData.pose = SHOOT.pose; wantFace.set(Math.sin(cam.yaw), 0, Math.cos(cam.yaw));   // looks into the camera
+}
+function shootEnd(){
+  if(!SHOOT.on) return; const p = SHOOT.prev; SHOOT.on = false; S.ui = null; $('app').classList.remove('shooting'); $('shoot').hidden = true;
+  cam.mode = p.mode; cam.yaw = p.yaw; cam.pitch = p.pitch; cam.fpPitch = p.fp; cam.distT = p.dist; player.userData.pose = p.pose; wantFace.copy(p.face); if(BUDDY.model && p.buddy != null) BUDDY.model.visible = p.buddy;
+  for(const m of ceilingMeshes) m.visible = cam.mode !== 'top'; resize.fov(); refreshHUD();
+}
+function shutter(){
+  if(!SHOOT.on || SHOOT.busy) return; SHOOT.busy = true; $('shootGo').disabled = true; tone([1800], 'square', .05, .05);
+  capture(async url => { flash(); try{ if(!url) toast('とれませんでした', 'もう一度ためしてね', 1600); else if(await keepShot(url, {}, true)) await lastShot(); }finally{ SHOOT.busy = false; $('shootGo').disabled = false; } });
+}
+/** into the album; `told` = the player pressed the shutter and waits for an answer */
+async function keepShot(src, o, told){
+  if(!ALBUM) return false;
+  try{
+    const blob = typeof src === 'string' ? await (await fetch(src)).blob() : src, r = await addShot(blob, {level:LEVEL_ID, ...o});
+    if(r === 'full') toast('アルバムがいっぱい', `写真は${LIMIT}枚まで。メニューの「写真」で整理しよう`, 3200);
+    else if(r === 'memory') toast('とれました', 'この端末には残せないので、アルバムから画像を保存してね', 3200);
+    else if(told) toast('とれました！', placeOf(LEVEL_ID).ja, 1100);
+    return r !== 'full';
+  }catch(_){ if(told) toast('残せませんでした', 'もう一度ためしてね', 1800); return false; }
+}
+async function lastShot(){
+  const s = (await listShots())[0], b = $('shootLast'); if(SHOOT.url){ URL.revokeObjectURL(SHOOT.url); SHOOT.url = null; }
+  if(s) SHOOT.url = URL.createObjectURL(s.blob); b.style.backgroundImage = s ? `url(${SHOOT.url})` : ''; b.textContent = s ? '' : '写真';
+}
+const SHOTS = {all:[], urls:[], i:0};
+async function albumList(body){
+  body.innerHTML = '<p class="muted">写真をひらいています…</p>'; const all = await listShots(); if(!body.isConnected || menuEl.querySelector('[data-tab="album"]').getAttribute('aria-selected') !== 'true') return;
+  SHOTS.urls.forEach(u => URL.revokeObjectURL(u)); SHOTS.all = all; SHOTS.urls = all.map(s => URL.createObjectURL(s.blob));
+  body.innerHTML = all.length ? `<h3>たびの写真（${all.length}/${LIMIT}）</h3><div class="shots">${all.map((s, i) => `<button type="button" data-shot="open" data-i="${i}"><img src="${SHOTS.urls[i]}" alt="" loading="lazy"><b lang="ko">${esc(s.ko)}</b><span>${esc(s.ja)}</span><span>${dayText(s.at)}</span></button>`).join('')}</div><p class="muted">写真はこの端末の中だけに保存されます。大切な1枚は「画像を保存」しておこう。</p>` : '<p class="muted">まだ写真がありません。画面右上のカメラのボタンで、いつでもどこでも写真がとれます。</p>';
+}
+function albumOne(ask){
+  const s = SHOTS.all[SHOTS.i], n = SHOTS.all.length, b = $('menuBody'); b.scrollTop = 0;
+  b.innerHTML = `<div class="shot1"><img src="${SHOTS.urls[SHOTS.i]}" alt="${esc(s.ja)}の写真"><div><b lang="ko">${esc(s.ko)}</b>${esc(s.ja)}<br><span class="muted">${dayText(s.at)}</span></div>
+    <div class="shot-row"><button class="btn ghost" type="button" data-shot="go" data-i="${SHOTS.i - 1}" ${SHOTS.i ? '' : 'disabled'}>前</button><button class="btn ghost" type="button" data-shot="list">一覧</button><button class="btn ghost" type="button" data-shot="go" data-i="${SHOTS.i + 1}" ${SHOTS.i < n - 1 ? '' : 'disabled'}>次</button></div>
+    <button class="btn" type="button" data-shot="share">画像を保存・シェア</button>${ask ? '<div class="shot-row"><button class="btn ghost" type="button" data-shot="keep">やめる</button><button class="btn" type="button" data-shot="delete">この写真を消す</button></div>' : '<button class="btn ghost" type="button" data-shot="ask">消す</button>'}</div>`;
+}
+async function albumPress(b){
+  const k = b.dataset.shot, s = SHOTS.all[SHOTS.i];
+  if(k === 'open' || k === 'go'){ SHOTS.i = +b.dataset.i; albumOne(); }
+  else if(k === 'ask' || k === 'keep') albumOne(k === 'ask');
+  else if(k === 'list') renderMenu('album');
+  else if(k === 'delete'){ try{ await removeShot(s.id); }catch(_){ toast('消せませんでした', '', 1500); } renderMenu('album'); }
+  else if(k === 'share'){ b.disabled = true; try{ if(await shareShot(s) === 'saved') b.textContent = '保存しました ✓'; }catch(_){ toast('保存できませんでした', '', 1500); } b.disabled = false; }
+}
+$('camBtn').addEventListener('click', shootStart); $('shootX').addEventListener('click', shootEnd); $('shootGo').addEventListener('click', shutter); $('shootSelf').addEventListener('click', () => shootSelf(!SHOOT.self));
+$('shootPose').addEventListener('click', e => { const b = e.target.closest('[data-pose]'); if(b){ SHOOT.pose = b.dataset.pose; shootPoses(); } });
+$('shootLast').addEventListener('click', () => { shootEnd(); openMenu('album'); });
+$('albumTab').hidden = !ALBUM;
 function flash(){ const f = document.createElement('div'); f.className = 'flash'; $('app').appendChild(f); setTimeout(() => f.remove(), 450); }
 
 /* ---------- levels: load / clear / finale ---------- */
@@ -9668,21 +9777,22 @@ function step(now){
     if(NATURE && !STILL){ WIND.value = clock % 3600; sky.material.uniforms.uCloudT.value = clock; }
     camera.updateMatrixWorld();
     fadeTick();
-    buddyTick(dt, clock);
+    buddyTick(dt, clock); if(SHOOT.on) shootTick();
     drawMap();
     perfTick(dt);
     if(gradePass) gradePass.uniforms.uTime.value = clock % 100;
     reflUpdate();
   }
   composer.render(dt);
-  if(CAPTURE.q.length){ const q = CAPTURE.q.splice(0); let url = null; try{ url = canvas.toDataURL('image/jpeg', .82); }catch(_){} for(const cb of q) cb(url); }
+  if(CAPTURE.q.length){ const q = CAPTURE.q.splice(0); let url = null; try{ url = canvas.toDataURL('image/jpeg', ALBUM ? .9 : .82); }catch(_){} for(const cb of q) cb(url); }
   requestAnimationFrame(step);
 }
 function resize(){
   const [w, h] = viewSize();
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < .8 ? 64 : 52; camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false); camera.aspect = w / h; resize.fov();
   if(composer) composer.setSize(w, h);
 }
+resize.fov = () => { camera.fov = (camera.aspect < .8 ? 64 : 52)*(SHOOT.on && cam.mode === 'first' ? SHOOT.zoom : 1); camera.updateProjectionMatrix(); };
 addEventListener('resize', resize);
 
 /* =========================================================================
