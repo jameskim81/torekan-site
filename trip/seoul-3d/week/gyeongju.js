@@ -22,7 +22,12 @@ export function gyeongjuScenes({K, W, L}){
       {id:'wk_ktx_board', title:'電光掲示板でホームを調べる', hint:'きっぷを買ったあと、正面の掲示板へ', done:done('ktxBoard')},
       {id:'wk_ktx_ask', title:'何番ホームか、たずねる', hint:'窓口でもうひとこと', done:done('ktxAsk')}
     ],
-    build(){ K.rebuilt(14, B => this.lay(B)); },
+    build(){ K.rebuilt(14, B => this.lay(B)); K.rebuilt(15, B => this.roof(B)); },
+    roof(B){   // over the platform; B: the parts of photo/rest.js, or null
+      const zs = Array.from({length:12}, (_, i) => 14 - i*8); for(const z of zs) this.circles.push([0, z, .28]); if(B){ B.canopy(zs, 4.6, 4.7); B.platform([10, 2, -11, -27, -35, -43], [[0, -18.6, 0], [0, -46.6, 0]]); return; }
+      for(let z=14;z>=-74;z-=8){ add(new THREE.CylinderGeometry(.16, .16, 4.4, 12), std('#dfe4e8', .4, .4), 0, 2.2, z, K.LR, true); for(const s of [-1, 1]){ const b = add(box(4.4, .16, .2), std('#dfe4e8', .4, .4), s*2.1, 4.55, z, K.LR, true); b.rotation.z = s*.09; } add(box(5, .05, .2), glowC('#fffbf0', 1.5), 0, 4.3, z + 4); }
+      for(const s of [-1, 1]){ const r = add(box(4.9, .1, 94), std('#e8ecee', .5, .3), s*2.35, 4.75, -30, K.LR, true); r.rotation.z = s*.09; r.userData.ceiling = true; }
+    },
     lay(B){   // B: the parts of photo/hall.js, or null
       const A = this; A.rects = []; A.circles = [];
       /* the hall: granite floor, a glass wall under steel trusses, the departure board */
@@ -55,8 +60,6 @@ export function gyeongjuScenes({K, W, L}){
       /* the platform: canopy, yellow line, two tracks */
       add(ubox(7.6, 1.2, 96), PBR('granite', 2.2, {color:'#c9cccd'}), 0, -.6, -30, K.LR); for(const s of [-1, 1]){ add(box(.34, .02, 96), std('#e8b512', .6), s*2.9, .012, -30); add(box(.12, .1, 96), WHITE, s*3.76, -.04, -30); }
       floorPBR(90, 260, 0, -1.55, -60, 'concrete', 3, {color:'#8f877a'}); for(const s of [-1, 1]) for(const q of [-.72, .72]) add(box(.08, .16, 260), STEEL, s*5.4 + q, -1.36, -60);
-      for(let z=14;z>=-74;z-=8){ add(new THREE.CylinderGeometry(.16, .16, 4.4, 12), std('#dfe4e8', .4, .4), 0, 2.2, z, K.LR, true); A.circles.push([0, z, .28]); for(const s of [-1, 1]){ const b = add(box(4.4, .16, .2), std('#dfe4e8', .4, .4), s*2.1, 4.55, z, K.LR, true); b.rotation.z = s*.09; } add(box(5, .05, .2), glowC('#fffbf0', 1.5), 0, 4.3, z + 4); }
-      for(const s of [-1, 1]){ const r = add(box(4.9, .1, 94), std('#e8ecee', .5, .3), s*2.35, 4.75, -30, K.LR, true); r.rotation.z = s*.09; r.userData.ceiling = true; }
       for(const [z, n] of [[-6, 0], [-30, 1], [-54, 2]]) for(const s of [-1, 1]){ const t = signCanvas(1024, 200, '#1b4f9c', [[s > 0 ? '4   부산행  Busan' : '5   목포행  Mokpo', 100, '#fff', 126]]); const f = hangSign(t, s*1.9, 3.3, z, 2.9, .57, 4.4); f.userData.k = n; }
       face(signCanvas(1024, 320, '#ffffff', [['서울', 150, '#1b2230', 170], ['Seoul · ソウル', 54, '#1b4f9c', 262]]), 2.6, .81, .19, 2.4, -14, Math.PI/2); face(signCanvas(1024, 320, '#ffffff', [['서울', 150, '#1b2230', 170], ['Seoul · ソウル', 54, '#1b4f9c', 262]]), 2.6, .81, -.19, 2.4, -22, -Math.PI/2);
       for(let i=0;i<9;i++){ const s = i % 2 ? 1 : -1; building({x:s*rand(28, 46), z:-100 + i*16, w:14, d:12, h:rand(22, 52), ry:-s*Math.PI/2, style:pick(['glass', 'concrete', 'tile']), clutter:false}); }

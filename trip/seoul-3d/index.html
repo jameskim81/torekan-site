@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ソウル旅リハーサル</title>
 <script type="importmap">
-{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./errands.js":"./errands.js?v=dbf5cbad86","./flow.js":"./flow.js?v=f9c2bfea02","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/curves.js":"./photo/curves.js?v=febc403985","./photo/factory.js":"./photo/factory.js?v=5b6e27679b","./photo/hall.js":"./photo/hall.js?v=5d4cbc4672","./photo/hanok.js":"./photo/hanok.js?v=0d205ee8d8","./photo/harbor.js":"./photo/harbor.js?v=02f9888400","./photo/market.js":"./photo/market.js?v=c9bd7498b5","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/parts.js":"./photo/parts.js?v=fbc57efb60","./photo/photo.js":"./photo/photo.js?v=33fc62f6ef","./photo/port.js":"./photo/port.js?v=5283bdff83","./photo/ride.js":"./photo/ride.js?v=cded558f95","./photo/river.js":"./photo/river.js?v=efb521eec7","./photo/summit.js":"./photo/summit.js?v=c030703801","./photo/tombs.js":"./photo/tombs.js?v=107b9c6c44","./photo/town.js":"./photo/town.js?v=746063786d","./photo/youth.js":"./photo/youth.js?v=d757f0c883","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=84d2aef7df","./week/gyeongju.js":"./week/gyeongju.js?v=1c4bb088e7","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=15a5956259","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=ea99dcdbbd"}}
+{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./errands.js":"./errands.js?v=dbf5cbad86","./flow.js":"./flow.js?v=0d65c62a6e","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/curves.js":"./photo/curves.js?v=febc403985","./photo/factory.js":"./photo/factory.js?v=5b6e27679b","./photo/hall.js":"./photo/hall.js?v=5d4cbc4672","./photo/hanok.js":"./photo/hanok.js?v=0d205ee8d8","./photo/harbor.js":"./photo/harbor.js?v=02f9888400","./photo/market.js":"./photo/market.js?v=c9bd7498b5","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/parts.js":"./photo/parts.js?v=fbc57efb60","./photo/photo.js":"./photo/photo.js?v=33fc62f6ef","./photo/port.js":"./photo/port.js?v=5283bdff83","./photo/rest.js":"./photo/rest.js?v=30a33937fb","./photo/ride.js":"./photo/ride.js?v=cded558f95","./photo/river.js":"./photo/river.js?v=efb521eec7","./photo/summit.js":"./photo/summit.js?v=c030703801","./photo/tombs.js":"./photo/tombs.js?v=107b9c6c44","./photo/town.js":"./photo/town.js?v=746063786d","./photo/youth.js":"./photo/youth.js?v=d757f0c883","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=84d2aef7df","./week/gyeongju.js":"./week/gyeongju.js?v=30880b4c43","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=15a5956259","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=edbe2d1b6e"}}
 </script>
 <!-- asked for at once instead of one after another as each file names the next -->
 <link rel="modulepreload" href="./three-0.165.0/three.module.min.js" crossorigin>
@@ -508,6 +508,7 @@ import {tombsKit} from './photo/tombs.js';
 import {portKit} from './photo/port.js';
 import {rideKit} from './photo/ride.js';
 import {hallKit} from './photo/hall.js';
+import {restKit} from './photo/rest.js';
 import {lightFile, nextTier, photoShelf, startTier, SURFACES, surfaceFiles, TIERS} from './flow.js';
 import {Water} from 'three/addons/objects/Water.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -528,7 +529,7 @@ const GUIDE = new URLSearchParams(location.search).get('map') === '1';
 const FLOW = new URLSearchParams(location.search).get('flow') === '1';
 /* ?hd=1 (flag tripDetail): surfaces of their own for each neighbourhood, twice as fine from 中＋ up; needs ?flow=1 and ?real=1 */
 const DETAIL = FLOW && REAL && new URLSearchParams(location.search).get('hd') === '1';
-/* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台, 3 and 麗水, 4 and 南山, 5 and 弘大, 6 and 聖水, 7 and 北村〜益善洞, 8 and 漢江公園, 9 and 東大門, 10 and 広蔵市場, 11 and 慶州と月池, 12 and チャガルチと甘川, 13 and のりものの中, 14 and 空港と駅のホール. FRONT is the kit while such a place is being built */
+/* ?town=n: places rebuilt with real depth, one after the other (needs the photo look): 1 明洞, 2 and 海雲台, 3 and 麗水, 4 and 南山, 5 and 弘大, 6 and 聖水, 7 and 北村〜益善洞, 8 and 漢江公園, 9 and 東大門, 10 and 広蔵市場, 11 and 慶州と月池, 12 and チャガルチと甘川, 13 and のりものの中, 14 and 空港と駅のホール, 15 and チムジルバン・ターミナル・休憩所. FRONT is the kit while such a place is being built */
 const TOWN_STEP = DETAIL ? Number(new URLSearchParams(location.search).get('town')) || 0 : 0;
 let FRONT = null, FRONT_N = 0;
 /* two places may name a part alike (a road, a station): each gets the kit as it was when that place was made, never a later one */
@@ -1613,6 +1614,7 @@ towns(11, () => tombsKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, per
 towns(12, () => portKit({THREE, add, box, ubox, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, GLASS_TINT, batch:TOWN.batch, root:() => LR}));
 towns(13, () => rideKit({THREE, add, box, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, BLACK, CHROME, GLASS, DARKGLASS, batch:TOWN.batch, root:() => LR}));
 towns(14, () => hallKit({THREE, add, box, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, BLACK, WHITE, GLASS, GLASS_TINT, batch:TOWN.batch, root:() => LR, shelves:storeShelves, fridge}));
+towns(15, () => restKit({THREE, add, box, PBR, std, glowC, canvasTex, persistTex, keepMats, KO, STEEL, DARK, BLACK, GLASS, GLASS_TINT, batch:TOWN.batch, root:() => LR, hall:TOWNS[14]}));
 function PBR_lazy(color){ return new THREE.MeshStandardMaterial({color, roughness:.95}); }
 keepMats.add(FOLIAGE); keepMats.add(BARK);
 /* a cut-out plant material: both sides keep the normal they were given (three.js turns the back side's normal over,
@@ -7447,7 +7449,8 @@ function sheepTowel(h){
   for(const sx of [-1, 1]) add(new THREE.SphereGeometry(hc * .42, 12, 10), m, sx * hc * 1.08, hc * 1.5, 0, g, true);
   u.head.add(g); u.sheep = g; (u.hanbok = u.hanbok || []).push(g);
 }
-function jjBuild(A){
+/* B = the parts of photo/rest.js when it is rebuilt; walls, stops and people stay where they are */
+function jjBuild(A, B){
   A.rects = []; A.circles = [];
   /* lobby (z 2..12) and the big hall (z -36..-6) */
   floorPBR(16, 11, 0, 0, 7, 'tile', 3, {color:'#e9e2d6'});
@@ -7459,24 +7462,29 @@ function jjBuild(A){
   wall(26, .3, 0, -6.2);
   for(const [x0, x1] of [[-8, -5.2], [-2.8, 2.8], [5.2, 8]]) wall(x1 - x0, .3, (x0 + x1)/2, -1.8);   // two bath doors at x=±4
   const ceil = add(plane(28, 52), std('#f6f1e6', .9), 0, 3.4, -12); ceil.rotation.x = Math.PI/2; ceil.userData.ceiling = true;
-  for(let z=10; z>-36; z-=5) for(const x of [-5, 0, 5]){ add(new THREE.CylinderGeometry(.2, .2, .03, 14), glowC('#ffe2b0', 1.6), x, 3.38, z); lightPool(x, .01, z, 2.4, '#ffe0b0', .14); }
+  if(B){
+    B.beams(-13, 13, -36.5, 12.5, 3.4, [10, 5, 0, -5, -10, -15, -20, -25, -30, -35].flatMap(z => [-5, 0, 5].map(x => [x, z]))); B.panelling([[0, 12.44, Math.PI, 15.6], [-7.83, 3, Math.PI/2, 9], [7.83, 0, -Math.PI/2, 7], [-7.4, -36.43, 0, 10.6], [7.4, -36.43, 0, 10.6], [-12.83, -23, Math.PI/2, 26], [12.83, -26, -Math.PI/2, 20], [-9.6, -6.37, Math.PI, 6.4], [5, -6.37, Math.PI, 15.6]]);
+    B.lockers(-7.84, 5.8, 11); B.bar(5.6, 7, -Math.PI/2, 3.4, .7); B.bar(11.2, -11, -Math.PI/2, 3.6, .7); B.curtain(-4, -1.8, 2.2, 2.4, '#c62828'); B.curtain(4, -1.8, 2.2, 2.4, '#1f5fb4'); B.kiln(-9, -32, 3.4); B.iceroom(9.4, -33.2, 5, 3, 4.4);
+    B.comforts(Array.from({length:10}, (_, i) => [-9 + (i % 5) * 4.4, -13 - Math.floor(i / 5) * 6.4]), [[-12.1, -15.4], [-12.1, -21.6], [12.1, -17.6], [12.1, -23.4]], [[-12.4, -7, .9], [12.4, -7.1, .9], [7.3, 11.9, .8], [-2.3, -36, .8], [2.3, -36, .8], [12.4, -28.6, 1]]);
+  }
+  for(let z=10; z>-36; z-=5) for(const x of [-5, 0, 5]){ if(!B) add(new THREE.CylinderGeometry(.2, .2, .03, 14), glowC('#ffe2b0', 1.6), x, 3.38, z); lightPool(x, .01, z, 2.4, '#ffe0b0', .14); }
   /* lobby: shoe lockers, the desk, the yellow line */
-  for(let i=0;i<10;i++) for(let r=0;r<4;r++) add(box(.44, .34, .4), std(r % 2 ? '#c9b79c' : '#b9a582', .6), -7.5, .22 + r * .36, 10.6 - i * .5, LR, true);
+  if(!B) for(let i=0;i<10;i++) for(let r=0;r<4;r++) add(box(.44, .34, .4), std(r % 2 ? '#c9b79c' : '#b9a582', .6), -7.5, .22 + r * .36, 10.6 - i * .5, LR, true);
   A.rects.push([-7.8, -7.2, 5.8, 11]);
   face(signCanvas(256, 96, '#4a3426', [['신발장', 56, '#fff', 68]]), 1.2, .45, -7.82, 2.3, 8.4, Math.PI/2);
-  add(box(.7, 1.05, 3.4), PBR('wood', 1.4, {color:'#8e6a4a'}), 5.6, .52, 7, LR, true); add(box(.8, .06, 3.5), std('#3e2723', .6), 5.6, 1.08, 7); A.rects.push([5.2, 6, 5.2, 8.8]);
+  if(!B){ add(box(.7, 1.05, 3.4), PBR('wood', 1.4, {color:'#8e6a4a'}), 5.6, .52, 7, LR, true); add(box(.8, .06, 3.5), std('#3e2723', .6), 5.6, 1.08, 7); } A.rects.push([5.2, 6, 5.2, 8.8]);
   A.desk = idlePerson(6.6, 0, 7, -Math.PI/2, {top:'#f1ece1', bottom:'#4a3426', hair:HAIRS[0], skin:SKINS[1], hairStyle:'bun', fem:true, height:1.6, apron:'#8a2a20'});
   face(signCanvas(512, 256, '#8a2a20', [['한증막 찜질방', 70, '#fff', 84], ['주간 12,000 · 야간 15,000', 36, '#ffe0db', 150], ['24시간 영업', 36, '#ffe0db', 210]]), 2.6, 1.3, 7.82, 2.4, 7, -Math.PI/2);
   const line = add(plane(16, .25), std('#f2c230', .6), 0, .012, 3.2); line.rotation.x = -Math.PI/2;
   face(signCanvas(512, 96, '#f2c230', [['신발을 벗고 들어오세요', 44, '#1b2230', 64]]), 2.6, .5, 0, 2.7, -1.62, 0);
   /* bath doors */
-  for(const [x, c, t, sub] of [[-4, '#c62828', '여탕', '女湯 WOMEN'], [4, '#1f5fb4', '남탕', '男湯 MEN']]){ add(box(2.2, 2.4, .06), std(c, .8), x, 1.2, -1.9); face(signCanvas(256, 256, c, [[t, 110, '#fff', 130], [sub, 34, '#fff', 200]]), 1.2, 1.2, x, 1.5, -1.66, 0); }
+  for(const [x, c, t, sub] of [[-4, '#c62828', '여탕', '女湯 WOMEN'], [4, '#1f5fb4', '남탕', '男湯 MEN']]){ add(box(2.2, 2.4, .06), std(c, .8), x, 1.2, -1.9); face(signCanvas(256, 256, c, [[t, 110, '#fff', 130], [sub, 34, '#fff', 200]]), 1.2, 1.2, x, 1.5, B ? -1.55 : -1.66, 0); }
   /* the hall: mats, people, TV, snack bar, towel basket, kiln and ice room */
   const matC = ['#b9d3a8', '#e8cfa0', '#c9c0e0'];
   A.mats = [];
   for(let i=0;i<10;i++){ const x = -9 + (i % 5) * 4.4, z = -13 - Math.floor(i / 5) * 6.4; add(box(1.9, .05, 1.0), std(matC[i % 3], .9), x, .03, z); if(i === 2) continue; const p = idlePerson(x + .1, -.28, z, pick([0, Math.PI, Math.PI/2]), null); p.userData.pose = pick(['sit', 'sitPhone', 'sitEat']); wearJjim(p); if(i % 3 === 0) sheepTowel(p); A.mats.push(p); }
   add(box(2.6, 1.5, .1), BLACK, 0, 2.2, -36.3); add(plane(2.4, 1.3), glowC('#9fc4ff', 1.1), 0, 2.2, -36.22);
-  add(box(.7, 1.0, 3.6), PBR('wood', 1.4, {color:'#8e6a4a'}), 11.2, .5, -11, LR, true); add(box(.8, .06, 3.7), std('#3e2723', .6), 11.2, 1.03, -11); A.rects.push([10.8, 11.6, -12.9, -9.1]);
+  if(!B){ add(box(.7, 1.0, 3.6), PBR('wood', 1.4, {color:'#8e6a4a'}), 11.2, .5, -11, LR, true); add(box(.8, .06, 3.7), std('#3e2723', .6), 11.2, 1.03, -11); } A.rects.push([10.8, 11.6, -12.9, -9.1]);
   for(let i=0;i<5;i++) add(new THREE.CylinderGeometry(.07, .06, .16, 10), std('#f4e9c8', .4), 11.2, 1.14, -12.4 + i * .3);
   for(let i=0;i<6;i++) add(new THREE.SphereGeometry(.06, 8, 6), std('#8a5a3a', .7), 11.1, 1.1, -10.4 + i * .16).scale.y = 1.25;
   face(signCanvas(512, 256, '#2e7d5b', [['매점', 84, '#fff', 92], ['식혜 4,000 · 구운 계란 3개 2,000', 32, '#e0f5e9', 160], ['열쇠로 결제 (후불)', 32, '#e0f5e9', 214]]), 2.4, 1.2, 12.82, 2.3, -11, -Math.PI/2);
@@ -7484,10 +7492,10 @@ function jjBuild(A){
   add(new THREE.CylinderGeometry(.5, .4, .7, 14), std('#c9a27a', .8), -11.6, .35, -9, LR, true); for(let i=0;i<5;i++) add(box(.5, .08, .34), std('#fbfbf6', .9), -11.6, .74 + i * .06, -9).rotation.y = i * .5; A.circles.push([-11.6, -9, .7]);
   face(signCanvas(256, 96, '#4a3426', [['수건', 56, '#fff', 68]]), .9, .34, -12.82, 1.8, -9, Math.PI/2);
   // hot kiln (불가마): a clay dome with a low door; ice room: a blue cabin
-  { const d = add(new THREE.SphereGeometry(3.4, 20, 12, 0, Math.PI * 2, 0, Math.PI/2), std('#b9825a', .9), -9, 0, -32, LR, true); add(box(1.2, 1.5, .3), std('#3e2723', .8), -9, .75, -28.7, LR, true); A.circles.push([-9, -32, 3.5]);
-    face(signCanvas(384, 192, '#b03a2e', [['불가마', 84, '#fff', 86], ['82℃', 56, '#ffe082', 160]]), 1.6, .8, -9, 2.3, -28.5, 0); glowSprite(-9, 1.0, -28.4, 2.2, '#ff8a4a', .5, false); }
-  { boxPBR(5, 3, 4.4, 9.4, 1.5, -33.2, 'tile', 2, {color:'#cfe8f5'}, LR, true); add(box(1.2, 2.1, .1), std('#7fb7d9', .5), 9.4, 1.05, -30.95, LR, true); A.rects.push([6.9, 11.9, -35.4, -31]);
-    face(signCanvas(384, 192, '#1f6fb4', [['얼음방', 84, '#fff', 86], ['-5℃', 56, '#cfe8ff', 160]]), 1.6, .8, 9.4, 2.6, -30.94, 0); glowSprite(9.4, 1.0, -30.6, 2.2, '#8fd0ff', .5, false); }
+  { if(!B){ add(new THREE.SphereGeometry(3.4, 20, 12, 0, Math.PI * 2, 0, Math.PI/2), std('#b9825a', .9), -9, 0, -32, LR, true); add(box(1.2, 1.5, .3), std('#3e2723', .8), -9, .75, -28.7, LR, true); } A.circles.push([-9, -32, 3.5]);
+    face(signCanvas(384, 192, '#b03a2e', [['불가마', 84, '#fff', 86], ['82℃', 56, '#ffe082', 160]]), 1.6, .8, -9, B ? 2.55 : 2.3, B ? -28.05 : -28.5, 0); glowSprite(-9, 1.0, -28.4, 2.2, '#ff8a4a', .5, false); }
+  { if(!B){ boxPBR(5, 3, 4.4, 9.4, 1.5, -33.2, 'tile', 2, {color:'#cfe8f5'}, LR, true); add(box(1.2, 2.1, .1), std('#7fb7d9', .5), 9.4, 1.05, -30.95, LR, true); } A.rects.push([6.9, 11.9, -35.4, -31]);
+    face(signCanvas(384, 192, '#1f6fb4', [['얼음방', 84, '#fff', 86], ['-5℃', 56, '#cfe8ff', 160]]), 1.6, .8, B ? 11.0 : 9.4, B ? 1.9 : 2.6, B ? -30.9 : -30.94, 0); glowSprite(9.4, 1.0, -30.6, 2.2, '#8fd0ff', .5, false); }
   face(signCanvas(512, 96, '#3e2723', [['나가는 곳 · 탈의실', 50, '#fff', 66]]), 2.4, .45, -4, 2.6, -6.36, Math.PI); add(box(1.6, 2.2, .06), std('#c62828', .8), -4, 1.1, -6.38);
   for(const p of wander({x:[-11, 9.5], z:[-27, -8], y:0}, 6)) wearJjim(p);
 }
@@ -7516,7 +7524,7 @@ LEVELS.jjimjil = {
     {id:'jj_egg', title:'焼き卵をおでこで割る', hint:'食べるときにえらぶ', done:()=> !!S.jj.crack},
     {id:'jj_hotice', title:'プルガマのあとに氷の部屋へ', hint:'불가마 → 얼음방', done:()=> !!S.jj.ice}
   ],
-  build(){ jjBuild(this); },
+  build(){ rebuilt(15, B => jjBuild(this, B)); },
   spawn(){ S.lvl = 'G'; S.jj = {}; return {pos:V(0, 0, 10.6), face:V(0,0,-1), suitcase:false, pose:'free'}; },
   ceil(){ return 3.3; },
   objective(){
