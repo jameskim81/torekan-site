@@ -7,10 +7,12 @@ export const PLACES = {
     end:['水原の1日、おつかれさま！', 'ソウルから1号線で約1時間。次は本物の城壁の道を歩いてみよう。'], gift:'華虹門のミニチュア'},
   gangneung:{ja:'江陵', ko:'강릉', scenes:['gnTrain', 'gnStation', 'gnBeach', 'gnTofu'], names:{gnTrain:'KTXで江陵へ', gnStation:'江陵駅・タクシー', gnBeach:'安木海辺 コーヒー通り', gnTofu:'草堂 豆腐の村'}, photos:{gnLight:'赤い灯台の写真', gnMeal:'スンドゥブの写真'},
     end:['江陵の1日、おつかれさま！', 'ソウルからKTXで約2時間。次は本物の海を見ながらコーヒーを飲もう。'], gift:'コーヒー豆のびんと赤い灯台'},
+  jeonju:{ja:'全州', ko:'전주', scenes:['jjBus', 'jeonju', 'jjView', 'jjBibim'], names:{jjBus:'町のバスで韓屋村へ', jeonju:'韓屋村・紙すき', jjView:'梧木台の夕日', jjBibim:'ビビンバの夜'}, photos:{jjChurch:'殿洞聖堂の写真', jjRoofs:'屋根の海の写真', jjMeal:'ビビンバの写真'},
+    end:['全州の1日、おつかれさま！', 'ソウルからKTXで約1時間40分〜2時間。次は本物の屋根の海を見に行こう。'], gift:'韓紙のあかり'},
 };
 export const placeOf = id => Object.hasOwn(PLACES, id) ? id : 'suwon';
 
-const SCENES = {suwon:() => import('./suwon.js').then(m => m.suwonScenes), gangneung:() => import('./gangneung.js').then(m => m.gangneungScenes)};
+const SCENES = {suwon:() => import('./suwon.js').then(m => m.suwonScenes), gangneung:() => import('./gangneung.js').then(m => m.gangneungScenes), jeonju:() => import('./jeonju.js').then(m => m.jeonjuScenes)};
 /** loads the scenes of one place and puts them into the page's lists */
 export async function openPlace(K, id){
   const P = PLACES[id], [{line:L}, {makeKit}, scenes] = await Promise.all([import('./lines.js'), import('../week/kit.js'), SCENES[id]()]);

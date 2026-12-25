@@ -211,7 +211,7 @@ export function gangneungScenes({K, W, L}){
   const T1 = () => LEVELS.gnTofu;
   DLG.gnOrder = {who:'「초당 할머니 순두부」の人', look:() => at(T1().cook), color:'#4a2f1c', start:() => 'a', nodes:{
     a:{npc:L('어서 오세요. 몇 분이세요?'), choices:[{...L('혼자예요.'), next:'b'}, {...L('한 명이요.'), next:'b'}]},
-    b:{npc:L('뭐 드릴까요?'), choices:[{...L('순두부전골 하나 주세요.'), reply:L('죄송해요, 전골은 이 인분부터예요.')}, {...L('순두부백반 하나 주세요.'), next:'c'}, {...L('이 두부는 어떻게 만들어요?'), act:() => { S.dt.toHow = true; }, info:L('동해 바닷물로 만들어요. 그래서 고소해요.')}]},
+    b:{npc:L('뭐 드릴까요?'), choices:[{...L('순두부전골 하나 주세요.'), reply:L('죄송해요, 전골은 이 인분부터예요.')}, {...L('순두부백반 하나 주세요.'), next:'c'}, {...L('이 두부는 어떻게 만들어요?'), info:() => { S.dt.toHow = true; return L('동해 바닷물로 만들어요. 그래서 고소해요.'); }}]},
     c:{npc:L('네, 여기 있어요.'), choices:[{...L('맵지 않아요?'), next:'d'}, {...L('네, 감사합니다.'), next:'d'}]},
     d:{npc:L('안 매워요. 간장을 조금 넣어서 드세요.'), end:true, endLabel:'席にすわって食べる', onEnd:() => { S.won -= 11000; S.dt.toAte = true; closeUI(); snapPhoto({pos:[-4.0, -16.1], face:[.1, 1], yaw:-.12, dist:2.7, pitch:.34, key:'gnMeal', count:'하나, 둘, 셋!', caption:'초당 순두부백반', title:'白いスンドゥブの定食', note:'豆のやさしい味。まずそのまま一口、それからしょうゆを少し。 −11,000ウォン', done:() => refreshHUD()}); }}}};
   DLG.gnMore = {who:'「초당 할머니 순두부」の人', look:() => at(T1().cook), color:'#4a2f1c', start:() => S.dt.toMore ? 'z' : 'a', nodes:{
