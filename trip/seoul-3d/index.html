@@ -10168,7 +10168,7 @@ async function dayBoot(){
     if(!TOWNS[15] || !PALACE) throw new Error('needs the rebuilt scenery');
     DAY_KIT = weekKit(); const got = await Promise.race([DAYS.openPlace(DAY_KIT, DAYS.placeOf(new URLSearchParams(location.search).get('place'))), new Promise((_, no) => setTimeout(() => no(new Error('too slow')), 15000))]);
     DAY = got; if(DAY.stay) $('exitAsk').querySelector('p').textContent = 'いまの場面のはじめから、次に「つづきから」で遊べます。';
-  }catch(e){ console.warn('day trip not loaded', e); S.ui = 'info'; fade(false); loaderEl.hidden = true; showSheet(`<div class="eyebrow">日帰り旅</div><h2>うまく読みこめませんでした</h2><p>電波のよいところで、もう一度ためしてください。</p><button class="btn" type="button" data-act="dayRetry">もう一度読みこむ</button>${IN_TOREKAN ? '<a class="btn ghost" href="../../#/trip3d">トレ韓にもどる</a>' : ''}`); return; }
+  }catch(e){ console.warn('day trip not loaded', e); S.ui = 'info'; fade(false); loaderEl.hidden = true; showSheet(`<div class="eyebrow">地方の旅</div><h2>うまく読みこめませんでした</h2><p>電波のよいところで、もう一度ためしてください。</p><button class="btn" type="button" data-act="dayRetry">もう一度読みこむ</button>${IN_TOREKAN ? '<a class="btn ghost" href="../../#/trip3d">トレ韓にもどる</a>' : ''}`); return; }
   document.title = `${DAY.stay ? '2泊3日' : '日帰り旅'} ${DAY.ja}｜トレ韓`; dayStart();
 }
 function dayStart(){ freshState(); Object.assign(S, {won:80000, card:true, bal:15000, dt:{}, chStart:performance.now()}); goLevel(DAY.scenes[0]); }
