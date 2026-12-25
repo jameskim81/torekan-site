@@ -1,6 +1,6 @@
 // Every new Korean line of the day trips: [Korean, reading, Japanese], scene by scene. A day trip may only speak lines from here or
-// sentences that already have a recording (RECORDED). These lines are NOT in the list of recordings yet (scripts/trip3d-texts.ts):
-// all day trips are recorded together once they are finished and the number has been agreed on. src/lib/tripDay.test.ts watches both.
+// sentences that already have a recording (RECORDED). scripts/trip3d-texts.ts puts both on the list of recordings: a line added here
+// is recorded, and paid for, on the next deploy. src/lib/tripDay.test.ts watches both.
 export const DAY_LINES = {
   // 日帰り 水原 1. 地下鉄1号線
   swTrain: [
