@@ -257,7 +257,7 @@ export function busanScenes({K, W, L}){
       {x:-1.5, z:-13, r:1.6, label:'店の人に聞く', sub:'길 묻기', run:() => openDialog('wkWay')},
       {x:-2.4, z:-26, r:1.4, label:'門の前で動画を撮る', sub:'동영상', run:() => fail('wkAlley')},
       {x:4.6, z:-57.4, r:1.7, label:'王子さまのとなりで写真', sub:'어린 왕자', when:() => !s().gcPhoto, run:() => { snapPhoto({face:[-.86, .5], dist:3.4, pitch:.12, key:'gamcheon', caption:'부산 · 감천문화마을', title:'星の王子さまと、坂の町', note:'王子さまとキツネは、町をながめて座っています。', done:() => { s().gcPhoto = true; }}); player.position.y = 5; }},
-      {x:-1.6, z:-57, r:2, label:'宿へ帰る（1日の終わり）', sub:'숙소', when:() => !!s().gcPhoto, run:() => tripFinale(5)}
+      {x:-1.6, z:-57, r:2, label:K.alone() ? '駅へもどる（旅の終わり）' : '宿へ帰る（1日の終わり）', sub:K.alone() ? '부산역' : '숙소', when:() => !!s().gcPhoto, run:() => tripFinale(5)}
     ]; },
     update(){},
     map(){ return {label:'甘川文化村', x0:-12, x1:14, z0:-64, z1:8, blocks:[[-9, -3.4, -40, 8]], stripes:[[-1.5, 1.5, -53, -43, '#d9d2c4']], pois:[[-2.4, -13, '店', '#2f6f86', '店の人'], [0, -48, '階', '#c98a1a', '階段'], [5.6, -57.4, '★', '#e07a3a', '星の王子さま']]}; }
