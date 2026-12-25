@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-25T04:31:25.605Z",
+ "updatedAt": "2026-12-25T05:31:41.198Z",
  "voice": "gpt-audio-1.5 / marin",
  "texts": 9607,
  "recordedV1": 6243,
@@ -7,7 +7,7 @@
  "generated": 3364,
  "missing": [],
  "lastRun": {
-  "created": 96,
+  "created": 0,
   "failed": 0,
   "keySet": true
  }

@@ -7,7 +7,7 @@ export const REAL = new URLSearchParams(location.search).get('real') === '1';
 const at = name => new URL(name, import.meta.url).href;
 
 /* which photographed surroundings light which preset; `ev` evens out how bright the photos are */
-const LIGHT = {day:['day', 1], sea:['city', 1], ride:['city', 1], sunset:['sunset', 1], dusk:['dusk', .8], rain:['night', 1], night:['night', 1], indoor:['indoor', 1], station:['station', 1], tunnel:['station', .8]};
+const LIGHT = {day:['day', 1], sea:['city', 1], ride:['city', 1], sunset:['sunset', 1], dawn:['sunset', .9], dusk:['dusk', .8], rain:['night', 1], night:['night', 1], indoor:['indoor', 1], station:['station', 1], tunnel:['station', .8]};
 const BAKED = {};
 
 /** presets tuned for the film curve: more sun, less grey fill, clearer air */

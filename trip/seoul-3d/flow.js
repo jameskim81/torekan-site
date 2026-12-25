@@ -11,6 +11,7 @@ export const SCENE_PHOTOS = {
   jagalchi:'concrete pavers wood', gamcheon:'pavers concrete granite wood', wbus:'granite concrete asphalt', wbusRide:'concrete grass asphalt', wbusStop:'pavers concrete asphalt wood', yeosu:'grass granite concrete pavers asphalt', yeosunight:'pavers granite concrete asphalt wood',
   swTrain:'concrete granite asphalt grass', suwon:'grass granite sand pavers ashlar brick wood concrete', swNight:'asphalt pavers granite ashlar brick wood concrete',
   gnTrain:'concrete grass asphalt granite', gnStation:'asphalt granite pavers grass concrete brick', gnBeach:'sand concrete pavers granite wood asphalt brick', gnTofu:'grass asphalt pavers granite brick wood concrete',
+  jejGimpo:'concrete granite asphalt', jejPlane:'grass', jejRent:'grass granite asphalt pavers concrete', jejDrive1:'grass sand concrete asphalt granite', jejSea:'grass sand concrete asphalt pavers brick wood granite', jejSeongsan:'grass sand concrete wood', jejDrive2:'grass concrete asphalt granite', jejFarm:'grass sand concrete pavers wood', jejSeogwipo:'grass wood pavers brick concrete granite', jejDrive3:'grass sand concrete asphalt granite', jejHyeopjae:'grass sand concrete pavers wood', jejReturn:'grass concrete asphalt pavers',
   jjBus:'concrete asphalt pavers', jeonju:'grass pavers granite brick wood concrete ashlar asphalt', jjView:'wood pavers grass granite brick concrete', jjBibim:'pavers granite asphalt ashlar brick wood concrete',
   back:'concrete granite pavers', backRide:'concrete grass granite asphalt',
 };
@@ -34,6 +35,7 @@ export const SCENE_LOOK = {
   jagalchi:{pavers:'paversBlock', concrete:'concretePanel'}, gamcheon:{concrete:'plaster', pavers:'paversBlock'}, wbusStop:{pavers:'paversBlock'}, yeosu:{pavers:'paversMix', concrete:'plaster'}, yeosunight:{pavers:'paversMix', wood:'woodDeck'}, back:{granite:'graniteGrid'},
   suwon:{pavers:'paversStone', grass:'lawn', wood:'woodDark', brick:'brickOld'}, swNight:{pavers:'paversStone', brick:'brickOld', concrete:'plaster', wood:'woodDark'},
   gnStation:{granite:'graniteGrid', pavers:'paversStone'}, gnBeach:{pavers:'paversMix', wood:'woodDeck', brick:'brickOld'}, gnTofu:{pavers:'paversStone', wood:'woodDark', brick:'brickOld'},
+  jejSea:{brick:'brickOld', concrete:'plaster', wood:'woodDeck'}, jejFarm:{pavers:'paversStone', wood:'woodDark'}, jejSeogwipo:{wood:'woodDeck', brick:'brickOld', pavers:'paversStone'}, jejHyeopjae:{pavers:'paversMix', wood:'woodDark'}, jejRent:{pavers:'paversMix'},
   jeonju:{pavers:'paversStone', wood:'woodDark', brick:'brickOld', concrete:'plaster'}, jjView:{wood:'woodDeck', brick:'brickOld', concrete:'plaster'}, jjBibim:{pavers:'paversStone', wood:'woodDark', brick:'brickOld', concrete:'plaster'},
 };
 /** the pictures that will do for a surface in a scene, best first; the first one is what the scene asks for */
@@ -43,7 +45,7 @@ export function surfaceFiles(kind, id, fine){
 }
 
 /* the photographed light behind each preset: the same choice as realLight() in photo/photo.js */
-export const LIGHT = {day:'day', sea:'city', ride:'city', sunset:'sunset', dusk:'dusk', rain:'night', night:'night', indoor:'indoor', station:'station', tunnel:'station'};
+export const LIGHT = {day:'day', sea:'city', ride:'city', sunset:'sunset', dawn:'sunset', dusk:'dusk', rain:'night', night:'night', indoor:'indoor', station:'station', tunnel:'station'};
 export const lightFile = (key, env) => LIGHT[key] || (env.night ? 'night' : env.type === 'room' ? 'indoor' : 'day');
 
 /* ---------- picture quality in 自動 ---------- */
