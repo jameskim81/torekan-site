@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ソウル旅リハーサル</title>
 <script type="importmap">
-{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./daytrip/index.js":"./daytrip/index.js?v=4345f85668","./daytrip/lines.js":"./daytrip/lines.js?v=bfb00a5c99","./daytrip/suwon.js":"./daytrip/suwon.js?v=965e92c0d1","./errands.js":"./errands.js?v=41969f8470","./flow.js":"./flow.js?v=6e65dfa902","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/curves.js":"./photo/curves.js?v=febc403985","./photo/factory.js":"./photo/factory.js?v=5b6e27679b","./photo/fortress.js":"./photo/fortress.js?v=f1b42d1a5d","./photo/hall.js":"./photo/hall.js?v=5d4cbc4672","./photo/hanok.js":"./photo/hanok.js?v=0d205ee8d8","./photo/harbor.js":"./photo/harbor.js?v=02f9888400","./photo/market.js":"./photo/market.js?v=c9bd7498b5","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/parts.js":"./photo/parts.js?v=fbc57efb60","./photo/photo.js":"./photo/photo.js?v=33fc62f6ef","./photo/port.js":"./photo/port.js?v=5283bdff83","./photo/rest.js":"./photo/rest.js?v=30a33937fb","./photo/ride.js":"./photo/ride.js?v=cded558f95","./photo/river.js":"./photo/river.js?v=efb521eec7","./photo/summit.js":"./photo/summit.js?v=c030703801","./photo/tombs.js":"./photo/tombs.js?v=107b9c6c44","./photo/town.js":"./photo/town.js?v=746063786d","./photo/youth.js":"./photo/youth.js?v=d757f0c883","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=84d2aef7df","./week/gyeongju.js":"./week/gyeongju.js?v=30880b4c43","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=15a5956259","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=edbe2d1b6e"}}
+{"imports":{"three":"./three-0.165.0/three.module.min.js","three/addons/":"./three-0.165.0/jsm/","./daytrip/gangneung.js":"./daytrip/gangneung.js?v=428f67dc02","./daytrip/index.js":"./daytrip/index.js?v=24c972e344","./daytrip/lines.js":"./daytrip/lines.js?v=fb1e7763a7","./daytrip/suwon.js":"./daytrip/suwon.js?v=965e92c0d1","./errands.js":"./errands.js?v=41969f8470","./flow.js":"./flow.js?v=83c5894c91","./photo/beach.js":"./photo/beach.js?v=4aae94e820","./photo/coast.js":"./photo/coast.js?v=8291159bda","./photo/curves.js":"./photo/curves.js?v=febc403985","./photo/factory.js":"./photo/factory.js?v=5b6e27679b","./photo/fortress.js":"./photo/fortress.js?v=f1b42d1a5d","./photo/hall.js":"./photo/hall.js?v=5d4cbc4672","./photo/hanok.js":"./photo/hanok.js?v=0d205ee8d8","./photo/harbor.js":"./photo/harbor.js?v=02f9888400","./photo/market.js":"./photo/market.js?v=c9bd7498b5","./photo/palace.js":"./photo/palace.js?v=2e44ad3729","./photo/parts.js":"./photo/parts.js?v=fbc57efb60","./photo/photo.js":"./photo/photo.js?v=33fc62f6ef","./photo/port.js":"./photo/port.js?v=5283bdff83","./photo/rest.js":"./photo/rest.js?v=30a33937fb","./photo/ride.js":"./photo/ride.js?v=cded558f95","./photo/river.js":"./photo/river.js?v=efb521eec7","./photo/summit.js":"./photo/summit.js?v=c030703801","./photo/tombs.js":"./photo/tombs.js?v=107b9c6c44","./photo/town.js":"./photo/town.js?v=746063786d","./photo/youth.js":"./photo/youth.js?v=d757f0c883","./recorded-speech.js":"./recorded-speech.js?v=2e0479d052","./routes.js":"./routes.js?v=3b8977b141","./week/busan.js":"./week/busan.js?v=c75e6784fe","./week/gyeongju.js":"./week/gyeongju.js?v=30880b4c43","./week/index.js":"./week/index.js?v=2f852dfb0d","./week/kit.js":"./week/kit.js?v=fff0e2dd9e","./week/lines.js":"./week/lines.js?v=ad8534177e","./week/yeosu.js":"./week/yeosu.js?v=edbe2d1b6e"}}
 </script>
 <!-- asked for at once instead of one after another as each file names the next -->
 <link rel="modulepreload" href="./three-0.165.0/three.module.min.js" crossorigin>
@@ -1503,7 +1503,7 @@ function facadeNew({w, h, style='tile', shop, shopColor='#1d232b', sub, lit=.35,
         vec3 q = p + d * min(tx, min(ty, tz)); float fl = mod(id, 2.) * uTurn; vec2 back = vec2(q.x / uRoom.x, q.y / uRoom.y); back.x = mix(back.x, 1. - back.x, fl);
         vec3 c;
         if(tz <= tx && tz <= ty) c = fcPic(uRoom.z, back).rgb;
-        else if(tx < ty) c = fcPic(uRoom.z == 0. ? 5. : uRoom.z, vec2((d.x > 0. ? 1. - q.z / D : q.z / D) * .8 + .1, q.y / uRoom.y)).rgb * .8;   // so that writing reads the right way round on both walls
+        else if(tx < ty) c = fcPic(uRoom.z, vec2((d.x > 0. ? 1. - q.z / D : q.z / D) * .8 + .1, q.y / uRoom.y)).rgb * .8;   // so that writing reads the right way round on both walls
         else if(d.y > 0.){ vec2 l = abs(fract(vec2(q.x / uRoom.x * 3., q.z / D * 3.)) - .5); c = mix(vec3(.72, .69, .64), vec3(2.6, 2.3, 1.8), step(max(l.x, l.y * .7), .11)); }
         else c = vec3(.42, .33, .25) * (.82 + .18 * step(.03, fract(q.x * 5.)));
         c *= 1. - .4 * q.z / D; c *= .75 + .25 * smoothstep(0., .5, q.y);
@@ -2011,12 +2011,12 @@ const C_JACKETS = ['#3f5b8c','#e07a5f','#2e3440','#8bb174','#f2cc8f','#9c7fd1','
 const C_HAIRS = ['#3a2a22','#2b1f1a','#5a3b28','#1f1a18','#7a4e2d','#a0663a'];
 const C_SKINS = ['#fbe1c8','#f6d3b3','#f0c8a4','#ffe7d3','#e9bf9b'];
 const C_SHOES = ['#ffffff','#3c3f46','#e66a5c','#f2c14e','#6aa4d9','#8a6a52'];
-const TRAVEL_HAIR = new Set(['wavy','straight','bobBang','twin','bunHigh','sideSwept','mash','curly','spiky']);
+const TRAVEL_HAIR = new Set(['wavy','straight','bobBang','twin','bunHigh','sideSwept','mash','curly','spiky','ponytail']);
 function travelHair(parts, style, color, rx, ry, rz, cy, fem){
   const low = QS.key === 'low', sides = low ? 48 : 64, rows = low ? 18 : 24;
   const crown = rows - 6, hem = rows - 2;
   const geo = new THREE.SphereGeometry(1,sides,rows), points = geo.attributes.position;
-  const length = {wavy:1.24,straight:1.14,bobBang:.50,twin:.19,bunHigh:.13}[style] ?? .06;
+  const length = {wavy:1.24,straight:1.14,bobBang:.50,twin:.19,bunHigh:.13,ponytail:.13}[style] ?? .06;
   const swept = style === 'sideSwept';
   const parting = swept ? -.52 : style === 'bobBang' ? .25 : .44;
   const base = new THREE.Color(color), light = base.clone().lerp(new THREE.Color('#d6ad86'),.16);
@@ -2263,7 +2263,7 @@ function makeChibi(o){
   //  (a closed shape, so the ink outline has no open edge to show through)
   if(hs === 'bob'){ part(L, new THREE.SphereGeometry(1, 17, 11), hair, 0, cy - .07, -.09, 0,0,0, rx * 1.12, ry * .74, rz * .86); }
   if(hs === 'bun') part(L, new THREE.SphereGeometry(.13, 10, 7), hair, 0, cy + ry * .9, -.12);
-  if(hs === 'pony'){ part(L, new THREE.SphereGeometry(.07, 7, 6), hair, 0, cy + .1, -rz * 1.0); part(L, new THREE.CapsuleGeometry(.07, .2, 3, 8), hair, 0, cy - .08, -rz * 1.08, .2); }
+  if(hs === 'pony' || hs === 'ponytail'){ part(L, new THREE.SphereGeometry(.07, 7, 6), hair, 0, cy + .1, -rz * 1.0); part(L, new THREE.CapsuleGeometry(.07, .2, 3, 8), hair, 0, cy - .08, -rz * 1.08, .2); }
   if(hs === 'bald') part(L, new THREE.SphereGeometry(1, 14, 7, 0, Math.PI*2, Math.PI*.36, Math.PI*.26), '#d9d9d9', 0, cy, -.02, 0,0,0, rx * 1.03, ry * 1.04, rz * 1.04);
   // under a cap the hair is pressed flat, or it comes through in patches
   if(o.cap) for(const g of L.slice(hair0)){ const p = g.attributes.position, y0 = cy + .04;
@@ -2731,7 +2731,7 @@ function wander(b, n, extra){ n = Math.max(1, Math.round(n * QS.crowd)); const o
   if(Math.random() < .22){ const c = randomPerson(typeof extra === 'function' ? extra(i) : extra); c.position.copy(p.position).add(V(.7, 0, .3)); c.userData.leader = p; c.userData.off = V(rand(.55,.75) * (Math.random()<.5 ? -1 : 1), 0, rand(-.2,.2)); c.userData.speed = p.userData.speed; c.userData.b = b; LR.add(c); npcs.push(c); out.push(c); } }
   return out; }
 function idlePerson(x, y, z, ry, opts){ const p = opts?.top ? makeHuman(freshCharacters ? {...opts,
-    hairStyle:({short:'sideSwept',long:'straight',bob:'bobBang',bun:opts.cap?'bun':'bunHigh'})[opts.hairStyle] || opts.hairStyle} : opts) : randomPerson(opts || {}); p.position.set(x, y, z); p.rotation.y = ry; p.userData.idle = true; LR.add(p); npcs.push(p); return p; }
+    hairStyle:({short:'sideSwept',long:'straight',bob:'bobBang',bun:opts.cap?'bun':'bunHigh',pony:opts.cap?'pony':'ponytail'})[opts.hairStyle] || opts.hairStyle} : opts) : randomPerson(opts || {}); p.position.set(x, y, z); p.rotation.y = ry; p.userData.idle = true; LR.add(p); npcs.push(p); return p; }
 function pickTarget(p){ const b = p.userData.b; if(!b) return; p.userData.t = new THREE.Vector3(rand(...b.x), b.y || 0, rand(...b.z)); p.userData.wait = Math.random() < .35 ? rand(.5, 4) : 0; p.userData.stuck = 0; }
 const _st = V(0,0,0), _np = V(0,0,0);
 let shadowTick = 0;
@@ -9958,6 +9958,7 @@ const ROOM_ORDER = Object.keys(ROOM_THINGS);
 /* presents from the day trips, on their own shelf under the magnets */
 const GIFTS = [
   {id:'suwon', ja:'水原：華虹門のミニチュア', g(o){ const st = std('#d9cfbb', .8), rf = std('#4a5054', .7); add(box(.3, .03, .12), std('#7a5a3c', .6), 0, .015, 0, o, true); add(box(.28, .07, .09), st, 0, .065, 0, o, true); for(let i = 0; i < 7; i++){ const m = add(new THREE.CylinderGeometry(.013, .013, .094, 14, 1, false), std('#2d3a40', .5), -.114 + i*.038, .055, 0, o); m.rotation.x = Math.PI/2; } for(const x of [-.05, 0, .05]) for(const z of [-.025, .025]) add(new THREE.CylinderGeometry(.005, .005, .05, 8), std('#9c2f22', .6), x, .125, z, o, true); add(box(.13, .012, .07), std('#2c7d68', .7), 0, .152, 0, o); const r = add(new THREE.ConeGeometry(.115, .05, 4), rf, 0, .182, 0, o, true); r.rotation.y = Math.PI/4; r.scale.set(1.15, 1, .72); }},
+  {id:'gangneung', ja:'江陵：コーヒー豆と赤い灯台', g(o){ add(new THREE.CylinderGeometry(.042, .042, .1, 24), std('#4a2a16', .7), -.06, .055, 0, o, true); add(new THREE.CylinderGeometry(.046, .046, .125, 24, 1, true), GLASS, -.06, .064, 0, o); add(new THREE.CylinderGeometry(.047, .047, .022, 24), std('#b98d5c', .6), -.06, .137, 0, o, true); const r = std('#d3372b', .4), w = std('#f6f5f1', .5); add(new THREE.CylinderGeometry(.045, .05, .02, 24), w, .07, .01, 0, o, true); add(new THREE.CylinderGeometry(.02, .034, .13, 24), r, .07, .085, 0, o, true); add(new THREE.CylinderGeometry(.03, .03, .008, 24), w, .07, .153, 0, o, true); add(new THREE.SphereGeometry(.012, 12, 8), glowC('#fff0c0', 1.6), .07, .168, 0, o); add(new THREE.ConeGeometry(.022, .02, 20), r, .07, .188, 0, o, true); }},
 ];
 const roomShows = id => owns(HOME, id) && !(id === 'ibul' && owns(HOME, 'bed'));
 let ROOM_AT = {};

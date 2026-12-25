@@ -173,7 +173,7 @@ export function makeKit(K){
   W.rideTick = (A, dt) => {
     const T = A.T, R = T.R; if(T.phase === 'wait') return;
     if(T.phase === 'run'){ T.v = Math.min(R.vmax, T.v + dt*3.2); if(!S.ui) T.timer += dt; const e = R.events[T.said]; if(e && T.timer > e[0] && !S.ui){ T.said++; e[1](); }
-      if(T.timer > R.run && !S.ui){ T.phase = 'arrive'; const a = L(R.announce); chime(); say(a.ko); toast(a.ko, a.ja, 3600); learn(a);
+      if(T.timer > R.run && !S.ui){ T.phase = 'arrive'; const a = typeof R.announce === 'string' ? L(R.announce) : R.announce; chime(); say(a.ko); toast(a.ko, a.ja, 3600); learn(a);
         if(R.stopType){ const D = placeStation(T, R, T.v*T.v/(2*3), R.stopType); T.brake = T.v*T.v/(2*D); for(const n of T.stationChunk.userData.o.names || []) drawStationName(n, R.stop, R.color); } else { T.brake = 4; } } }
     else if(T.phase === 'arrive'){ const rem = R.stopType ? -(T.stationChunk?.position.z ?? 0) : null; T.v = rem == null ? Math.max(0, T.v - T.brake*dt) : Math.max(0, Math.sqrt(Math.max(0, 2*T.brake*rem))); if(T.v < .06 || (rem != null && rem < .05)){ T.v = 0; T.phase = 'stop'; T.timer = 0; R.onStop && R.onStop(); } }
     if(T.stationChunk && T.phase === 'stop') for(const d of T.stationChunk.userData.o.psd || []){ const w = d.userData.side === 1 ? d.userData.open : d.userData.home; d.position.z += (w - d.position.z)*(1 - Math.exp(-dt*5)); }
@@ -194,6 +194,7 @@ export function makeKit(K){
     for(let i=0;i<4;i++) add(new THREE.TorusGeometry(.26, .1, 6, 14), BLACK, w*.5, .8, -len*.2 + i*len*.16, g).rotation.y = Math.PI/2;
     W.pack(g); g.userData.y0 = g.position.y; return g;
   };
+  W.gull = () => { const g = new THREE.Group(), w = std('#fafaf8', .7), gr = std('#9aa6b0', .7); K.markDyn(g); K.LR.add(g); const b = add(new THREE.SphereGeometry(.13, 14, 10), w, 0, .2, 0, g, true); b.scale.set(.8, .8, 1.6); add(new THREE.SphereGeometry(.075, 12, 8), w, 0, .36, .17, g, true); add(new THREE.ConeGeometry(.022, .1, 6), std('#f0a52a', .5), 0, .35, .27, g).rotation.x = Math.PI/2; for(const s of [-1, 1]){ add(new THREE.SphereGeometry(.011, 6, 5), BLACK, s*.055, .38, .22, g); add(new THREE.CylinderGeometry(.008, .008, .12, 5), std('#f0a52a', .5), s*.05, .06, 0, g); } g.userData.wings = [-1, 1].map(s => { const p = new THREE.Group(); p.position.set(s*.08, .26, 0); g.add(p); const m = add(box(.42, .015, .16), gr, s*.21, 0, -.02, p, true); m.rotation.y = s*.12; return p; }); g.userData.seed = Math.random()*9; W.pack(g); return g; };
   W.bob = (list, t) => list.forEach((b, i) => { b.position.y = b.userData.y0 + Math.sin(t*.9 + i*1.7)*.09; b.rotation.z = Math.sin(t*.7 + i)*.025; });
   W.lighthouse = (x, y, z, color, h=9, parent) => { const g = new THREE.Group(); g.position.set(x, y, z); (parent || K.LR).add(g); const m = std(color, .5); add(new THREE.CylinderGeometry(h*.09, h*.15, h*.75, 20), m, 0, h*.375, 0, g, true); add(new THREE.CylinderGeometry(h*.14, h*.12, h*.05, 20), m, 0, h*.77, 0, g, true); add(new THREE.CylinderGeometry(h*.07, h*.07, h*.13, 14), GLASS_TINT, 0, h*.86, 0, g); add(new THREE.SphereGeometry(h*.085, 16, 8, 0, 7, 0, Math.PI/2), m, 0, h*.92, 0, g); add(new THREE.SphereGeometry(h*.03, 8, 6), glowC('#fff3c0', 2.4), 0, h*.86, 0, g); return g; };
   W.island = (x, z, r, h, color='#5f7f58') => mountain(x, z, r, h, color);

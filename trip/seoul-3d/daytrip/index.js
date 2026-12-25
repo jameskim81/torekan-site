@@ -5,16 +5,19 @@
 export const PLACES = {
   suwon:{ja:'水原', ko:'수원', scenes:['swTrain', 'suwon', 'swNight'], names:{swTrain:'1号線で水原へ', suwon:'水原華城', swNight:'行理団キル・トンダク通り'}, photos:{swPond:'訪花随柳亭の写真', swGate:'八達門の写真'},
     end:['水原の1日、おつかれさま！', 'ソウルから1号線で約1時間。次は本物の城壁の道を歩いてみよう。'], gift:'華虹門のミニチュア'},
+  gangneung:{ja:'江陵', ko:'강릉', scenes:['gnTrain', 'gnStation', 'gnBeach', 'gnTofu'], names:{gnTrain:'KTXで江陵へ', gnStation:'江陵駅・タクシー', gnBeach:'安木海辺 コーヒー通り', gnTofu:'草堂 豆腐の村'}, photos:{gnLight:'赤い灯台の写真', gnMeal:'スンドゥブの写真'},
+    end:['江陵の1日、おつかれさま！', 'ソウルからKTXで約2時間。次は本物の海を見ながらコーヒーを飲もう。'], gift:'コーヒー豆のびんと赤い灯台'},
 };
 export const placeOf = id => Object.hasOwn(PLACES, id) ? id : 'suwon';
 
+const SCENES = {suwon:() => import('./suwon.js').then(m => m.suwonScenes), gangneung:() => import('./gangneung.js').then(m => m.gangneungScenes)};
 /** loads the scenes of one place and puts them into the page's lists */
 export async function openPlace(K, id){
-  const P = PLACES[id], [{line:L}, {makeKit}, {suwonScenes}] = await Promise.all([import('./lines.js'), import('../week/kit.js'), import('./suwon.js')]);
+  const P = PLACES[id], [{line:L}, {makeKit}, scenes] = await Promise.all([import('./lines.js'), import('../week/kit.js'), SCENES[id]()]);
   const W = makeKit(K);
   W.sign = (x, z, ko, tip, o = {}) => ({x, z, r:o.r || 1.7, label:o.label || '看板を読む', sub:ko, when:o.when, run:() => { o.run && o.run(); K.readSign([L(ko)], tip, o.look || [x, z]); }});
   W.miss = (key, o) => { K.FAILS[key] = {title:o.title, who:o.who, ...L(o.ko), tip:o.tip}; };
-  await suwonScenes({K, W, L});
+  await scenes({K, W, L});
   Object.assign(K.NAMES, P.names); K.S.dt = {};
   for(const s of P.scenes){ const l = K.LEVELS[s], build = l.build; l.build = function(){ build.call(this); W.flatten(K.LR); }; }
   return {id, ...P, pickHTML:() => `<div class="rd-pick"><b>とちゅうから遊ぶ</b><div class="segs">${P.scenes.slice(1).map(s => `<button class="seg" type="button" data-act="next" data-to="${s}">${P.names[s]}</button>`).join('')}</div></div>`};
